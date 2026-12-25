@@ -15,7 +15,7 @@
   let quiz = null;     // {goal, case, t0}
   let playing = false, mode = 'learn', epoch = 0;
   const queue = [];
-  let busy = false;
+  let busy = false, swapping = false, shown = false, playId = 0;
 
   const view = (() => {
     try {
@@ -24,7 +24,7 @@
       return v;
     } catch (e) {
       $('loading').textContent = 'Trình duyệt này không bật được WebGL nên chưa vẽ được khối 3D.';
-      return { turn: async () => {}, paint() {}, setAngle() {}, stop() {}, setHint() {}, reset() {}, flip() { return false; }, dragging: () => false };
+      return { turn: async () => {}, swap: async () => {}, paint() {}, setAngle() {}, stop() {}, setHint() {}, reset() {}, flip() { return false; }, dragging: () => false };
     }
   })();
 
@@ -60,9 +60,15 @@
   function setState(s, m) {
     epoch++; queue.length = 0; playing = false;
     view.stop();
-    state = s; mask = m || null; undoStack = [];
-    view.paint(state, mask);
+    const jump = shown && s.some((v, i) => v !== state[i]);
+    state = s; mask = m || null; undoStack = []; shown = true;
+    if (!jump) { view.paint(state, mask); return; }
+    // Thế khối nhảy sang chỗ khác: cho thấy rõ đây là một khối mới.
+    const e = epoch;
+    swapping = true;
+    run(async () => { await view.swap(s, mask); if (e === epoch) swapping = false; });
   }
+  const idle = async () => { while (busy) await new Promise((ok) => setTimeout(ok, 20)); };
   let toastTimer;
   function toast(msg, ms = 2200) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), ms); }
 
@@ -130,7 +136,7 @@
     }
   }
   function stepForward() {
-    if (busy || !expected()) return Promise.resolve();
+    if ((busy && !swapping) || !expected()) return Promise.resolve();
     return new Promise((ok) => run(async () => {
       const m = expected();
       if (m && (await turn(m.axis, m.layers, remaining(), 0, duration() * (Math.abs(remaining()) === 2 ? 1.35 : 1)))) advance();
@@ -153,15 +159,18 @@
   }
   async function play() {
     if (playing) { playing = false; renderPlayer(); return; }
-    if (!player || busy) return;
+    if (!player || (busy && !swapping)) return;
     if (player.i === player.tokens.length) restart();
+    const id = ++playId, fresh = swapping;
     playing = true; renderPlayer(); view.setHint(null);
-    const p = player;
-    while (playing && player === p && expected()) {
+    const p = player, alive = () => playing && player === p && id === playId;
+    await idle();
+    if (fresh) await new Promise((ok) => setTimeout(ok, 250)); // kịp nhìn thế ban đầu
+    while (alive() && expected()) {
       await stepForward();
       await new Promise((ok) => setTimeout(ok, duration() * 0.25));
     }
-    if (player === p) { playing = false; renderPlayer(); refreshHint(); }
+    if (player === p && id === playId) { playing = false; renderPlayer(); refreshHint(); }
   }
   function restart() {
     if (!player) return;
@@ -215,6 +224,7 @@
     current = null; player = null; quizAgain = null;
     setState(s, maskOf(st)); view.setHint(null);
     quiz = { goal, case: c, t0: performance.now(), hint, start: s, again: st };
+    run(async () => { if (quiz) quiz.t0 = performance.now(); });
     caption('Tự nhận ra và giải', st.title);
     render(); renderPlayer();
   }

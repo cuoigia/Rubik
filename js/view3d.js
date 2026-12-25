@@ -37,10 +37,11 @@
     for (const k in COLORS) palette[k] = new T.MeshStandardMaterial({ color: hex(COLORS[k]), roughness: 0.38 });
     palette.none = new T.MeshStandardMaterial({ color: hex(HIDDEN), roughness: 0.7 });
 
+    const root = new T.Group(); scene.add(root); // cả khối và bóng, để trượt ra/vào khi đổi thế
     const cubies = [], stickers = [];
     for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) {
       const pivot = new T.Group(), m = new T.Mesh(body, plastic);
-      m.position.set(x, y, z); pivot.add(m); scene.add(pivot);
+      m.position.set(x, y, z); pivot.add(m); root.add(pivot);
       cubies.push({ pivot, pos: [x, y, z] });
     }
     R.facelets.forEach((f, i) => {
@@ -56,7 +57,7 @@
     const g = sc.getContext('2d'), grad = g.createRadialGradient(64, 64, 8, 64, 64, 64);
     grad.addColorStop(0, 'rgba(0,0,0,.42)'); grad.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = grad; g.fillRect(0, 0, 128, 128);
     const shadow = new T.Mesh(new T.PlaneGeometry(4.9, 4.9), new T.MeshBasicMaterial({ map: new T.CanvasTexture(sc), transparent: true, depthWrite: false }));
-    shadow.rotation.x = -Math.PI / 2; shadow.position.y = -1.62; scene.add(shadow);
+    shadow.rotation.x = -Math.PI / 2; shadow.position.y = -1.62; root.add(shadow);
 
     // Mũi tên chỉ nước kế tiếp: dải cong ôm quanh lớp cần xoay
     const arrow = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ color: 0xffffff, side: T.DoubleSide }));
@@ -130,6 +131,31 @@
       dirty = true;
     }
 
+    /** Đổi sang một thế khối khác: khối cũ trượt ra bên trái, khối mới trượt vào từ bên phải. */
+    function swap(state, mask) {
+      return new Promise((done) => {
+        const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, dur = 560, start = performance.now();
+        const right = new T.Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
+        const far = dist * Math.tan((camera.fov * Math.PI) / 360) * camera.aspect + 3.4;
+        let painted = false;
+        const shift = (x) => {
+          if (calm) canvas.style.opacity = 1 - Math.abs(x);
+          else root.position.copy(right).multiplyScalar(x * far);
+          dirty = true;
+        };
+        const show = () => { if (!painted) { painted = true; paint(state, mask); } };
+        const finish = () => { if (stop !== finish) return; clearTimeout(timer); anim = null; stop = null; show(); shift(0); done(); };
+        const timer = setTimeout(finish, dur + 120);
+        stop = finish;
+        anim = (now) => {
+          const k = Math.min(1, Math.max(0, (now - start) / dur));
+          if (k < 0.45) shift(-((k / 0.45) ** 2));
+          else { show(); shift((1 - (k - 0.45) / 0.55) ** 3); }
+          if (k === 1) finish();
+        };
+      });
+    }
+
     // Kéo thả
     const ray = new T.Raycaster(), box = new T.Mesh(new T.BoxGeometry(3, 3, 3)), ndc = new T.Vector2();
     const project = (v) => { const p = v.clone().project(camera); return [(p.x + 1) / 2 * canvas.clientWidth, (1 - p.y) / 2 * canvas.clientHeight]; };
@@ -196,7 +222,7 @@
     })(performance.now());
     resize();
     return {
-      turn, paint, setAngle, stop: () => stop && stop(),
+      turn, paint, swap, setAngle, stop: () => stop && stop(),
       dragging: () => !!(active && active.turn),
       setHint(m) { hint = m; dirty = true; },
       reset() { back = false; glide(HOME.theta, HOME.phi); },

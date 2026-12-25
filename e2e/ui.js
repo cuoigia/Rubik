@@ -8,6 +8,7 @@ const { chromium } = require('playwright'), assert = require('node:assert'), pat
   const idle = () => p.waitForFunction(() => !Rubik.app.busy);
   const same = (alg) => p.evaluate((a) => Rubik.app.state.join() === Rubik.apply(Rubik.solved(), a).join(), alg);
   const drag = async (from, to) => {
+    await idle();
     const [a, c] = await p.evaluate(([f, t]) => [Rubik.app.view.project(...f), Rubik.app.view.project(...t)], [from, to]);
     await p.mouse.move(...a); await p.mouse.down(); await p.mouse.move((a[0] + c[0]) / 2, (a[1] + c[1]) / 2, { steps: 4 }); await p.mouse.move(...c, { steps: 4 }); await p.mouse.up();
     await p.waitForTimeout(60); await idle();
@@ -38,12 +39,21 @@ const { chromium } = require('playwright'), assert = require('node:assert'), pat
   await p.click('#play'); await p.waitForFunction(() => Rubik.app.player.i === Rubik.app.player.tokens.length); await idle(); assert.ok(await same(''));
   await p.click('#prev'); await p.waitForTimeout(60); await idle(); assert.ok(await same('F'));
 
+  // Bấm Xem mẫu khi đã chạy xong: khối mới trượt vào trước, rồi mới xoay
+  await p.click('#next'); await p.waitForTimeout(60); await idle();
+  await p.click('#play'); await p.waitForTimeout(300);
+  assert.equal(await p.evaluate(() => Rubik.app.busy && Rubik.app.player.i), 0, 'đang đổi khối, chưa xoay');
+  await p.screenshot({ path: process.env.SHOT || '/dev/null', type: 'png' });
+  await p.waitForFunction(() => Rubik.app.player.i === Rubik.app.player.tokens.length); await idle(); assert.ok(await same(''));
+  // Bấm Xem mẫu ngay khi khối đang đổi thì không bị bỏ qua
+  await p.click('[data-case=pllUa]'); await p.click('#play'); await p.waitForFunction(() => Rubik.app.player.i === 7); await idle(); assert.ok(await same(''));
+
   // Luyện ngẫu nhiên: giải bằng phím
   await p.click('[data-act=quiz]'); await p.waitForTimeout(100);
   await p.click('[data-act=reveal]'); await p.click('#play'); await p.waitForFunction(() => Rubik.app.player.i === Rubik.app.player.tokens.length); await idle();
   assert.ok(await p.evaluate(() => Rubik.GOALS.solved(Rubik.app.state)), 'lời giải luyện tập');
   await p.click('[data-step=cross3]'); await p.click('[data-act=quiz]');
-  const press = async (alg) => { for (const t of alg) for (let i = 0; i < (t.includes('2') ? 2 : 1); i++) { await p.keyboard.press((t.includes("'") ? 'Shift+' : '') + 'Key' + t[0].toUpperCase()); await p.waitForTimeout(30); await idle(); } };
+  const press = async (alg) => { await idle(); for (const t of alg) for (let i = 0; i < (t.includes('2') ? 2 : 1); i++) { await p.keyboard.press((t.includes("'") ? 'Shift+' : '') + 'Key' + t[0].toUpperCase()); await p.waitForTimeout(30); await idle(); } };
   await press(await p.evaluate(() => Rubik.crossOptimal(Rubik.app.state)));
   assert.match(await p.textContent('#toast'), /Xong trong/);
 
