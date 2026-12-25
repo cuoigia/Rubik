@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Tập xoay Rubik</title>
+<meta name="claude:search" content="Ứng dụng tập giải khối Rubik 3x3 bằng tiếng Việt với khối 3D xoay được bằng tay. Người học đi qua bốn flow từ làm quen, từng tầng, CFOP rút gọn đến CFOP đầy đủ, xem mẫu và tự làm từng công thức, được dẫn giải khối xáo ngẫu nhiên và bấm giờ. Nền xanh dương, khối nhựa đen. Rubik's cube trainer, speedcubing timer, OLL PLL F2L.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <h1>Tập xoay Rubik</h1>
+  <nav aria-label="Chế độ">
+    <a href="#learn" data-view="learn">Lộ trình</a>
+    <a href="#solve" data-view="solve">Giải khối</a>
+    <a href="#timer" data-view="timer">Bấm giờ</a>
+  </nav>
+</header>
+<main>
+  <section class="stage" aria-label="Khối 3D">
+    <div class="top">
+      <div id="caption"><strong></strong><span></span></div>
+      <div class="tools">
+        <button id="undo" type="button">Lùi</button>
+        <button id="flip" type="button" aria-pressed="false">Mặt khuất</button>
+        <button id="home" type="button">Góc chuẩn</button>
+      </div>
+    </div>
+    <output id="clock" hidden></output>
+    <div id="cube"><p id="loading">Đang dựng khối 3D…</p></div>
+    <p id="toast" role="status" aria-live="polite"></p>
+    <div id="player">
+      <ol id="tokens"></ol>
+      <div class="row">
+        <button id="restart" type="button">Làm lại</button>
+        <button id="prev" type="button" aria-label="Lùi một nước">‹</button>
+        <button id="play" type="button" class="main">Xem mẫu</button>
+        <button id="next" type="button" aria-label="Tiến một nước">›</button>
+        <label>Tốc độ <input id="speed" type="range" min="1" max="10" value="4"></label>
+      </div>
+    </div>
+    <div id="pad"></div>
+  </section>
+  <section id="panel" aria-label="Nội dung"></section>
+</main>
+<script src="vendor/three-r128.min.js"></script>
+<script src="js/cube.js"></script>
+<script src="js/algs.js"></script>
+<script src="js/solver.js"></script>
+<script src="js/lessons.js"></script>
+<script src="js/view3d.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,1 +1,34 @@
-# Rubik
+# Tập xoay Rubik
+
+Web app tập giải khối Rubik 3x3 với khối 3D xoay được bằng tay. Mở `index.html` là chạy, không cần build hay có mạng.
+
+## Bốn flow
+
+| Flow | Số nước trung bình | Phải nhớ |
+| --- | --- | --- |
+| Làm quen | – | Ký hiệu và 4 cụm tay |
+| Từng tầng | khoảng 152 | 8 bước, vài công thức ngắn |
+| CFOP rút gọn | khoảng 69 | F2L trực giác và 16 công thức |
+| CFOP đầy đủ | khoảng 56 | 41 F2L, 57 OLL, 21 PLL |
+
+Số nước đo từ bộ giải trong app trên 300 khối xáo ngẫu nhiên (`npm test`), không tính xoay cả khối.
+
+## Ba chế độ
+
+- **Lộ trình**: xem mẫu, tự xoay theo từng nước, che công thức, luyện thế ngẫu nhiên.
+- **Giải khối**: dẫn giải một khối xáo theo từng chặng, so sánh ba flow trên cùng một khối.
+- **Bấm giờ**: cho khối 3D hoặc khối thật, có trung bình 5 và 12 lượt. Dữ liệu lưu trong trình duyệt.
+
+Kéo trên khối để xoay lớp, kéo ngoài khối để đổi góc nhìn, bấm đúp để về góc chuẩn. Bàn phím: `R L U D F B M E S X Y Z`, giữ `Shift` để xoay ngược, `←` `→` để lùi hoặc tiến.
+
+## Mã nguồn
+
+- `js/cube.js`: mô hình 54 ô dán, đọc công thức
+- `js/algs.js`: bảng OLL và PLL
+- `js/solver.js`: bộ giải theo từng flow, sinh 41 ca F2L
+- `js/lessons.js`: nội dung bài học
+- `js/view3d.js`: khối 3D và hình nhỏ
+- `js/app.js`: giao diện
+- `vendor/`: Three.js r128 (MIT) và font Be Vietnam Pro (OFL)
+
+`npm test` kiểm tra mọi công thức và bộ giải. `npm run e2e` kiểm tra giao diện trong trình duyệt (cần Playwright).

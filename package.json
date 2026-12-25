@@ -1,0 +1,9 @@
+{
+  "name": "rubik-trainer",
+  "private": true,
+  "scripts": {
+    "start": "npx --yes http-server -c-1 .",
+    "test": "node --test",
+    "e2e": "node e2e/ui.js"
+  }
+}
