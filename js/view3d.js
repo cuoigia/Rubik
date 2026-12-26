@@ -13,7 +13,7 @@
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
     const canvas = renderer.domElement;
     canvas.setAttribute('role', 'img');
-    canvas.setAttribute('aria-label', 'Khối Rubik 3D. Kéo trên khối để xoay lớp, kéo ngoài khối để đổi góc nhìn.');
+    canvas.setAttribute('aria-label', 'Khối Rubik 3D. Kéo chuột trái trên khối để xoay lớp, kéo chuột phải để đổi góc nhìn, bấm chuột giữa để về góc chuẩn.');
     host.appendChild(canvas);
     scene.add(new T.HemisphereLight(0xffffff, 0x8890a8, 0.85));
     const sun = new T.DirectionalLight(0xffffff, 0.55);
@@ -156,22 +156,27 @@
       });
     }
 
-    // Kéo thả
+    // Chuột trái xoay lớp, chuột phải đổi góc nhìn, chuột giữa về góc chuẩn.
+    // Màn hình cảm ứng không có chuột phải nên kéo ngoài khối vẫn đổi góc nhìn.
     const ray = new T.Raycaster(), box = new T.Mesh(new T.BoxGeometry(3, 3, 3)), ndc = new T.Vector2();
     const project = (v) => { const p = v.clone().project(camera); return [(p.x + 1) / 2 * canvas.clientWidth, (1 - p.y) / 2 * canvas.clientHeight]; };
     box.updateMatrixWorld();
     canvas.addEventListener('pointerdown', (e) => {
       if (active) return;
+      if (e.button === 1) { e.preventDefault(); hooks.onHome(); return; }
       const r = canvas.getBoundingClientRect();
       ndc.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2);
       ray.setFromCamera(ndc, camera);
-      const hit = ray.intersectObject(box)[0];
+      const hit = ray.intersectObject(box)[0], orbit = e.button === 2 || (e.pointerType === 'touch' && !hit);
+      if (!orbit && (!hit || e.button !== 0)) return;
+      tween = orbit ? null : tween;
       canvas.setPointerCapture(e.pointerId);
-      active = { id: e.pointerId, x: e.clientX, y: e.clientY, theta, phi, hit: !hooks.busy() && hit, orbit: !hit };
+      active = { id: e.pointerId, x: e.clientX, y: e.clientY, theta, phi, hit: !orbit && !hooks.busy() && hit, orbit };
+      if (orbit) canvas.style.cursor = 'move';
     });
     canvas.addEventListener('pointermove', (e) => {
       if (!active) {
-        if (e.pointerType === 'mouse') { const r = canvas.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2); ray.setFromCamera(ndc, camera); canvas.style.cursor = ray.intersectObject(box).length ? 'grab' : 'move'; }
+        if (e.pointerType === 'mouse') { const r = canvas.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2); ray.setFromCamera(ndc, camera); canvas.style.cursor = ray.intersectObject(box).length ? 'grab' : 'default'; }
         return;
       }
       if (e.pointerId !== active.id) return;
@@ -209,7 +214,8 @@
     };
     canvas.addEventListener('pointerup', release);
     canvas.addEventListener('pointercancel', release);
-    canvas.addEventListener('dblclick', () => glide(HOME.theta, HOME.phi));
+    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+    canvas.addEventListener('mousedown', (e) => { if (e.button === 1) e.preventDefault(); }); // chặn tự cuộn
 
     (function loop(now) {
       requestAnimationFrame(loop);

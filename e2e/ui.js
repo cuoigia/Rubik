@@ -24,6 +24,14 @@ const { chromium } = require('playwright'), assert = require('node:assert'), pat
   await p.keyboard.press('KeyF'); await p.waitForTimeout(60); await idle(); assert.ok(await same('R U F'));
   assert.equal(await p.locator('[data-tick=p-centre]').getAttribute('aria-pressed'), 'true');
 
+  // Chuột: trái ngoài khối không làm gì, phải đổi góc nhìn (cả khi bắt đầu trên khối), giữa về góc chuẩn
+  const corner = () => p.evaluate(() => Rubik.app.view.project(1.5, 1.5, 1.5).map(Math.round).join());
+  const pull = async (x, y, button) => { await p.mouse.move(x, y); await p.mouse.down({ button }); await p.mouse.move(x + 90, y + 20, { steps: 4 }); await p.mouse.up({ button }); await p.waitForTimeout(350); };
+  const home0 = await corner();
+  await pull(40, 300, 'left'); assert.equal(await corner(), home0, 'chuột trái ngoài khối');
+  await pull(345, 420, 'right'); assert.notEqual(await corner(), home0, 'chuột phải'); assert.ok(await same('R U F'));
+  await p.mouse.click(345, 420, { button: 'middle' }); await p.waitForTimeout(400); assert.equal(await corner(), home0, 'chuột giữa');
+
   // Nước 180° bằng hai lần 90°, xoay đôi và xoay khối bằng cách kéo một lớp
   await p.click('[data-step=faces]'); await p.click('[data-case=n-R2]');
   await p.keyboard.press('KeyR'); await p.waitForTimeout(60); await idle(); await p.keyboard.press('KeyR'); await p.waitForTimeout(60); await idle(); assert.ok(await same('R2'));
@@ -79,6 +87,25 @@ const { chromium } = require('playwright'), assert = require('node:assert'), pat
   await p.click('[data-p2]'); assert.match(await p.textContent('.times b'), /\+2/);
   await p.reload(); assert.equal(await p.locator('.times li').count(), 1, 'lưu qua lần mở sau');
   await p.locator('[data-del]').first().click(); assert.equal(await p.locator('.times li').count(), 0);
+
+  // Accordion: mở đúng một mục mỗi cấp, chi tiết ngay dưới tiêu đề, mọi tiêu đề nằm trong khung nhìn
+  for (const [w, h] of [[1280, 800], [1600, 1000], [390, 844], [360, 640], [720, 780]]) {
+    await p.setViewportSize({ width: w, height: h }); await p.goto(url + '#learn');
+    for (const f of ['basics', 'lbl', 'cfop2', 'cfop']) {
+      if (await p.getAttribute(`[data-flow=${f}]`, 'aria-expanded') === 'false') await p.click(`[data-flow=${f}]`);
+      await p.locator('.shead').last().click(); // có thể đang mở sẵn: bấm lại để mở
+      if (!(await p.locator('.body').count())) await p.locator('.shead').last().click();
+      const r = await p.evaluate(() => {
+        const q = (s) => [...document.querySelectorAll(s)], box = (e) => e.getBoundingClientRect(), P = document.getElementById('panel');
+        return { open: [q('.fhead[aria-expanded=true]').length, q('.shead[aria-expanded=true]').length, q('.body').length],
+          under: q('.fhead[aria-expanded=true]')[0].nextElementSibling.className, scroll: P.scrollHeight - P.clientHeight, room: box(q('.body')[0]).height,
+          out: q('.fhead,.shead').filter((e) => box(e).bottom > innerHeight || box(e).top < box(P).top).length };
+      });
+      assert.deepEqual([r.open, r.under, r.out, r.scroll <= 0], [[1, 1, 1], 'fbody', 0, true], `${w}x${h} ${f} ${JSON.stringify(r)}`);
+      console.log(`${w}x${h} ${f}: chi tiết cao ${Math.round(r.room)}px`);
+    }
+  }
+  await p.click('[data-flow=cfop]'); assert.equal(await p.locator('.fbody').count(), 0); await p.click('[data-flow=cfop]');
 
   // Không tràn ngang ở các khổ hẹp
   for (const w of [360, 720]) for (const h of ['learn', 'solve', 'timer']) { await p.setViewportSize({ width: w, height: 780 }); await p.goto(url + '#' + h); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.getElementById('panel').scrollWidth <= document.getElementById('panel').clientWidth), `${h} ${w}`); }

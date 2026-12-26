@@ -19,7 +19,7 @@
 
   const view = (() => {
     try {
-      const v = R.createView($('cube'), { busy: () => busy || playing, layersFor, onDrag });
+      const v = R.createView($('cube'), { busy: () => busy || playing, layersFor, onDrag, onHome: () => $('home').click() });
       $('loading').remove();
       return v;
     } catch (e) {
@@ -194,7 +194,7 @@
   const caption = (a, b = '') => { $('caption').firstElementChild.textContent = a; $('caption').lastElementChild.textContent = b; };
 
   // ---------- Lộ trình ----------
-  let current = null, hideAlg = false, quizAgain = null;
+  let current = null, hideAlg = false, closed = false, quizAgain = null;
   const flow = () => R.FLOWS.find((f) => f.id === store.flow) || R.FLOWS[0];
   const openStep = () => { const f = flow(), id = store.step[f.id]; return id === '' ? null : f.steps.find((s) => s.id === id) || f.steps[0]; };
   const maskOf = (st, c) => { const m = (c && c.mask) || st.mask; return m ? new Set(m) : null; };
@@ -243,19 +243,25 @@
   function renderLearn() {
     const f = flow(), st = openStep(), max = Math.max(...R.FLOWS.map((x) => x.moves));
     const known = (s) => s.cases.filter((c) => store.known[c.id]).length;
-    let html = `<div class="flows">${R.FLOWS.map((x) => `<button type="button" data-flow="${x.id}" aria-pressed="${x === f}"><b>${x.name}</b><span>${x.level}</span><span>${x.moves ? `khoảng ${x.moves} nước, ${x.time}` : x.time}</span>${x.moves ? `<i style="width:${(x.moves / max) * 100}%"></i>` : ''}</button>`).join('')}</div>
-      <h2>${f.name}</h2><p>${f.intro}</p><div class="steps">`;
-    for (const s of f.steps) {
-      const k = known(s), open = s === st;
-      html += `<div class="step"><button type="button" data-step="${s.id}" aria-expanded="${open}">${s.title}<span class="${k === s.cases.length ? 'full' : ''}">${k === s.cases.length ? 'Đã thuộc' : `${k}/${s.cases.length} đã thuộc`}</span></button>`;
+    const n = f.steps.length, at = f.steps.indexOf(st);
+    let html = '';
+    for (const x of R.FLOWS) {
+      const on = x === f && !closed;
+      html += `<button type="button" class="fhead" data-flow="${x.id}" aria-expanded="${on}"><b>${x.name}</b><span>${x.moves ? `${x.moves} nước, ${x.time}` : x.time}</span>${x.moves ? `<i style="width:${(x.moves / max) * 100}%"></i>` : ''}</button>`;
+      if (on) html += `<div class="fbody"><p class="intro">${f.level}. ${f.intro}</p><div class="steps" style="--n:${n};--rows:${at < 0 ? 'none' : `repeat(${at + 1},auto) minmax(0,1fr)`}">%STEPS%</div></div>`;
+    }
+    let steps = '';
+    for (const s of closed ? [] : f.steps) {
+      const k = known(s), open = s === st, full = k === s.cases.length, status = full ? 'Đã thuộc' : `${k}/${s.cases.length} đã thuộc`;
+      steps += `<button type="button" class="shead ${full ? 'full' : ''}" data-step="${s.id}" aria-expanded="${open}" aria-label="${s.title}, ${status}" title="${s.title}"><b>${f.steps.indexOf(s) + 1}</b><span class="t">${s.title}</span><span class="k">${status}</span></button>`;
       if (open) {
-        html += `<div class="body">${s.text.map((t) => `<p>${esc(t)}</p>`).join('')}<div class="bar">`;
-        if (quiz) html += `<button type="button" data-act="reveal" class="main">Xem lời giải</button><button type="button" data-act="quit">Thôi luyện</button>`;
+        steps += `<div class="body" data-body="${s.id}"><h3>${s.title}</h3>${s.text.map((t) => `<p>${esc(t)}</p>`).join('')}<div class="bar">`;
+        if (quiz) steps += `<button type="button" data-act="reveal" class="main">Xem lời giải</button><button type="button" data-act="quit">Thôi luyện</button>`;
         else {
-          if (s.goal && (s.cases.length > 2 || s.drill)) html += `<button type="button" data-act="quiz" class="main">${quizAgain ? 'Luyện thế khác' : 'Luyện ngẫu nhiên'}</button>`;
-          html += `<button type="button" data-act="hide" aria-pressed="${hideAlg}">${hideAlg ? 'Hiện công thức' : 'Che công thức'}</button>`;
+          if (s.goal && (s.cases.length > 2 || s.drill)) steps += `<button type="button" data-act="quiz" class="main">${quizAgain ? 'Luyện thế khác' : 'Luyện ngẫu nhiên'}</button>`;
+          steps += `<button type="button" data-act="hide" aria-pressed="${hideAlg}">${hideAlg ? 'Hiện công thức' : 'Che công thức'}</button>`;
         }
-        html += '</div>';
+        steps += '</div>';
         let group = null, cards = '';
         for (const c of s.cases) {
           if (c.group && c.group !== group) { group = c.group; cards += `${cards ? '</div>' : ''}<p class="group">${group} (${s.cases.filter((x) => x.group === group).length})</p><div class="cases">`; }
@@ -264,10 +270,13 @@
           const pic = R.diagram(c.from ? R.apply(R.solved(), c.alg) : R.caseState(c), s.diagram, m);
           cards += `<div class="case" data-id="${c.id}"><button type="button" data-case="${c.id}">${pic}<b>${esc(c.name)}</b><small>${esc(c.note || '')}</small>${c.alg !== c.name ? `<code>${esc(c.alg)}</code>` : ''}</button><button type="button" class="tick" data-tick="${c.id}" aria-pressed="${!!store.known[c.id]}" aria-label="Đánh dấu đã thuộc ${esc(c.name)}"></button></div>`;
         }
-        html += `<div class="${hideAlg || quiz ? 'hidealg' : ''}">${cards}</div></div></div>`;
-      } else html += '</div>';
+        steps += `<div class="${hideAlg || quiz ? 'hidealg' : ''}">${cards}</div></div></div>`;
+      }
     }
-    panel.innerHTML = html + '</div>';
+    // Vẽ lại cùng một bước thì giữ nguyên chỗ đang cuộn.
+    const old = panel.querySelector('.body'), keep = old && st && old.dataset.body === st.id ? old.scrollTop : 0;
+    panel.innerHTML = html.replace('%STEPS%', () => steps);
+    if (keep) panel.querySelector('.body').scrollTop = keep;
     markCase();
   }
   function enterLearn() {
@@ -389,7 +398,7 @@
     cancelAnimationFrame(T.raf); T.phase = 'idle'; T.holdAt = 0; quiz = null; player = null; playing = false; quizAgain = null;
     document.querySelectorAll('nav a').forEach((a) => (a.dataset.view === mode ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
     $('clock').hidden = mode !== 'timer';
-    panel.scrollTop = 0;
+    panel.scrollTop = 0; panel.classList.toggle('learn', mode === 'learn');
     ({ learn: enterLearn, solve: enterSolve, timer: newRound })[mode]();
   }
   addEventListener('hashchange', go);
@@ -398,12 +407,17 @@
     const b = e.target.closest('button');
     if (!b) return;
     const d = b.dataset, st = mode === 'learn' && openStep();
-    if (d.flow) { store.flow = d.flow; save(); quiz = null; enterLearn(); }
+    if (d.flow) {
+      const same = !closed && d.flow === store.flow;
+      closed = same; quiz = null;
+      if (same) render(); else { store.flow = d.flow; save(); enterLearn(); }
+      panel.querySelector(`[data-flow="${d.flow}"]`).focus({ preventScroll: true });
+    }
     else if (d.step !== undefined) {
       const same = st && st.id === d.step;
       store.step[store.flow] = same ? '' : d.step; save(); quiz = null;
       if (same) render(); else enterLearn();
-      const el = panel.querySelector(`[data-step="${d.step}"]`); if (el) { el.scrollIntoView({ block: 'nearest' }); el.focus({ preventScroll: true }); }
+      const el = panel.querySelector(`[data-step="${d.step}"]`); if (el) el.focus({ preventScroll: true });
     }
     else if (d.case) { const was = quiz; quiz = null; if (was) render(); openCase(st, st.cases.find((c) => c.id === d.case)); }
     else if (d.tick) { if (store.known[d.tick]) delete store.known[d.tick]; else store.known[d.tick] = 1; save(); b.setAttribute('aria-pressed', !!store.known[d.tick]); }
