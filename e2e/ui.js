@@ -1,10 +1,10 @@
 /* Kiểm thử giao diện trong trình duyệt thật: npm run e2e (cần playwright). */
 const { chromium } = require('playwright'), assert = require('node:assert'), path = require('node:path');
-(async () => {
-  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
+const url = 'file://' + path.resolve(__dirname, '../index.html');
+
+async function open(b) {
   const p = await b.newPage({ viewport: { width: 1280, height: 800 } }), errors = [];
   p.on('pageerror', (e) => errors.push(e.message));
-  const url = 'file://' + path.resolve(__dirname, '../index.html');
   const idle = () => p.waitForFunction(() => !Rubik.app.busy);
   const same = (alg) => p.evaluate((a) => Rubik.app.state.join() === Rubik.apply(Rubik.solved(), a).join(), alg);
   const drag = async (from, to) => {
@@ -13,7 +13,12 @@ const { chromium } = require('playwright'), assert = require('node:assert'), pat
     await p.mouse.move(...a); await p.mouse.down(); await p.mouse.move((a[0] + c[0]) / 2, (a[1] + c[1]) / 2, { steps: 4 }); await p.mouse.move(...c, { steps: 4 }); await p.mouse.up();
     await p.waitForTimeout(60); await idle();
   };
+  const press = async (alg) => { await idle(); for (const t of alg) for (let i = 0; i < (t.includes('2') ? 2 : 1); i++) { await p.keyboard.press((t.includes("'") ? 'Shift+' : '') + 'Key' + t[0].toUpperCase()); await p.waitForTimeout(30); await idle(); } };
   await p.goto(url); await p.waitForTimeout(500);
+  return { p, errors, idle, same, drag, press };
+}
+const parts = {
+  async co_ban({ p, idle, same, drag, press }) {
 
   // Kéo đúng: mặt trước cột phải đi lên = R; sau đó tầng trên sang trái = U
   await drag([1, -1, 1.5], [1, 1, 1.5]); assert.ok(await same('R'), 'kéo R');
@@ -61,10 +66,11 @@ const { chromium } = require('playwright'), assert = require('node:assert'), pat
   await p.click('[data-act=reveal]'); await p.click('#play'); await p.waitForFunction(() => Rubik.app.player.i === Rubik.app.player.tokens.length); await idle();
   assert.ok(await p.evaluate(() => Rubik.GOALS.solved(Rubik.app.state)), 'lời giải luyện tập');
   await p.click('[data-step=cross3]'); await p.click('[data-act=quiz]');
-  const press = async (alg) => { await idle(); for (const t of alg) for (let i = 0; i < (t.includes('2') ? 2 : 1); i++) { await p.keyboard.press((t.includes("'") ? 'Shift+' : '') + 'Key' + t[0].toUpperCase()); await p.waitForTimeout(30); await idle(); } };
   await press(await p.evaluate(() => Rubik.crossOptimal(Rubik.app.state)));
   assert.match(await p.textContent('#toast'), /Xong trong/);
-
+  },
+  async giai_va_gio({ p, idle, same, drag, press }) {
+  await p.goto(url + '#solve'); await p.setViewportSize({ width: 1000, height: 600 }); await p.fill('#speed', '10'); await p.waitForTimeout(300);
   // Giải khối: chạy hết mọi chặng, cả ba flow
   await p.click('[data-view=solve]'); await p.waitForTimeout(200);
   await p.fill('#scr-in', "R U2 F' D L2 B U' R2 F D2"); await p.click('#own button'); await p.waitForTimeout(100);
@@ -87,14 +93,16 @@ const { chromium } = require('playwright'), assert = require('node:assert'), pat
   await p.click('[data-p2]'); assert.match(await p.textContent('.times b'), /\+2/);
   await p.reload(); assert.equal(await p.locator('.times li').count(), 1, 'lưu qua lần mở sau');
   await p.locator('[data-del]').first().click(); assert.equal(await p.locator('.times li').count(), 0);
-
+  },
+  async menu({ p, idle, same, drag, press }) {
   // Accordion: mở đúng một mục mỗi cấp, chi tiết ngay dưới tiêu đề, mọi tiêu đề nằm trong khung nhìn
   for (const [w, h] of [[1280, 800], [1600, 1000], [390, 844], [360, 640], [720, 780]]) {
     await p.setViewportSize({ width: w, height: h }); await p.goto(url + '#learn');
     for (const f of ['basics', 'lbl', 'cfop2', 'cfop']) {
       if (await p.getAttribute(`[data-flow=${f}]`, 'aria-expanded') === 'false') await p.click(`[data-flow=${f}]`);
-      await p.locator('.shead').last().click(); // có thể đang mở sẵn: bấm lại để mở
-      if (!(await p.locator('.body').count())) await p.locator('.shead').last().click();
+      await p.waitForTimeout(230); await p.locator('.shead').last().click(); // có thể đang mở sẵn: bấm lại để mở
+      await p.waitForTimeout(450);
+      if (!(await p.locator('.body').count())) await p.locator('.shead').last().click(), await p.waitForTimeout(450);
       const r = await p.evaluate(() => {
         const q = (s) => [...document.querySelectorAll(s)], box = (e) => e.getBoundingClientRect(), P = document.getElementById('panel');
         return { open: [q('.fhead[aria-expanded=true]').length, q('.shead[aria-expanded=true]').length, q('.body').length],
@@ -105,11 +113,46 @@ const { chromium } = require('playwright'), assert = require('node:assert'), pat
       console.log(`${w}x${h} ${f}: chi tiết cao ${Math.round(r.room)}px`);
     }
   }
-  await p.click('[data-flow=cfop]'); assert.equal(await p.locator('.fbody').count(), 0); await p.click('[data-flow=cfop]');
-
-  // Không tràn ngang ở các khổ hẹp
-  for (const w of [360, 720]) for (const h of ['learn', 'solve', 'timer']) { await p.setViewportSize({ width: w, height: 780 }); await p.goto(url + '#' + h); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.getElementById('panel').scrollWidth <= document.getElementById('panel').clientWidth), `${h} ${w}`); }
-  assert.deepEqual(errors, []);
-  console.log('ui ok', done ? '(gồm giải 3D bấm giờ)' : '(bỏ qua giải 3D bấm giờ: lời giải có xoay đôi)');
-  await b.close();
-})().catch((e) => { console.error(e); process.exit(1); });
+  await p.click('[data-flow=cfop]');
+  assert.ok(await p.evaluate(() => document.getAnimations().length > 0), 'menu có hiệu ứng');
+  await p.waitForTimeout(450); assert.equal(await p.locator('.fbody').count(), 0);
+  await p.click('[data-flow=lbl]'); await p.click('[data-flow=cfop2]'); await p.click('[data-flow=basics]'); await p.waitForTimeout(450); // bấm dồn dập
+  assert.equal(await p.locator('.fbody').count(), 1); assert.equal(await p.locator('[inert]').count(), 0);
+  },
+  async tay({ p, idle, same, drag, press }) {
+  // Tay và ngón: bật lên, xem mẫu, nước 180° hai nhịp, lùi, luyện tự do
+  await p.setViewportSize({ width: 1280, height: 800 }); await p.click('[data-step=triggers]'); await p.waitForTimeout(450); await p.click('#hands');
+  await p.click('[data-case=t-sexy]'); assert.match(await p.textContent('#finger'), /^R: Cầm ngón cái phải ở đáy/);
+  const tall = await p.evaluate(() => document.getElementById('cube').clientHeight);
+  await p.click('#next'); await p.waitForTimeout(60); await idle(); assert.match(await p.textContent('#finger'), /^U: Ngón trỏ phải kéo/);
+  assert.equal(await p.evaluate(() => document.getElementById('cube').clientHeight), tall, 'khối không nhảy cỡ');
+  await drag([1, 1, 1.5], [-1, 1, 1.5]); assert.ok(await same('R U'));
+  await p.click('#prev'); await p.waitForTimeout(60); await idle(); assert.ok(await same('R')); assert.match(await p.textContent('#finger'), /^U:/);
+  await p.click('[data-case=t-sune]'); await p.click('#play'); await p.waitForFunction(() => Rubik.app.player.i === 7); await idle(); assert.ok(await same("R U R' U R U2 R'"));
+  await p.click('#prev'); await p.waitForTimeout(60); await idle(); await p.click('#prev'); await p.waitForTimeout(60); await idle();
+  await p.keyboard.press('KeyU'); await p.waitForTimeout(60); await idle(); assert.match(await p.textContent('#finger'), /^U2:/); await p.click('#prev'); await p.waitForTimeout(60); await idle(); assert.ok(await same("R U R' U R"));
+  await p.click('[data-view=solve]'); await p.waitForTimeout(700); await p.click('[data-act=free]'); await press(['R', "U'", 'R2']);
+  await p.reload(); assert.ok(await p.isChecked('#hands'), 'nhớ lựa chọn'); await p.uncheck('#hands'); assert.equal(await p.textContent('#finger'), '');
+  },
+  async tran_ngang({ p }) {
+  for (const w of [360, 720]) for (const h of ['learn', 'solve', 'timer']) {
+    await p.setViewportSize({ width: w, height: 780 }); await p.goto(url + '#' + h); await p.waitForTimeout(100);
+    const wide = await p.evaluate(() => { const P = document.getElementById('panel'); return document.documentElement.scrollWidth > innerWidth || P.scrollWidth > P.clientWidth ? [...document.querySelectorAll('body *')].filter((e) => e.getBoundingClientRect().right > innerWidth + 0.5).map((e) => e.outerHTML.slice(0, 80)) : null; });
+    assert.equal(wide, null, `${h} ${w}: ${wide}`);
+  }
+  },
+};
+(async () => {
+  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
+  let bad = 0;
+  // Ba luồng song song, mỗi phần một phiên trình duyệt riêng.
+  const queue = Object.entries(parts);
+  await Promise.all([1, 2, 3].map(async () => {
+    while (queue.length) {
+      const [name, fn] = queue.shift(), t0 = Date.now(), c = await b.newContext(), t = await open(c);
+      try { await fn(t); assert.deepEqual(t.errors, []); console.log('ok', name, Math.round((Date.now() - t0) / 1000) + 's'); } catch (e) { bad++; console.error('LỖI', name, e); }
+      await c.close();
+    }
+  }));
+  await b.close(); process.exit(bad ? 1 : 0);
+})();

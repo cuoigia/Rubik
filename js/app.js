@@ -24,7 +24,7 @@
       return v;
     } catch (e) {
       $('loading').textContent = 'Trình duyệt này không bật được WebGL nên chưa vẽ được khối 3D.';
-      return { turn: async () => {}, swap: async () => {}, paint() {}, setAngle() {}, stop() {}, setHint() {}, reset() {}, flip() { return false; }, dragging: () => false };
+      return { turn: async () => {}, swap: async () => {}, paint() {}, setAngle() {}, stop() {}, setHint() {}, showHands() {}, setHands() {}, reset() {}, flip() { return false; }, dragging: () => false };
     }
   })();
 
@@ -32,7 +32,25 @@
   const expected = () => (player && player.i < player.tokens.length ? R.move(player.tokens[player.i]) : null);
   const mod4 = (n) => ((n % 4) + 4) % 4;
   /** Số phần tư còn phải xoay cho nước hiện tại (đã tính nửa đầu của nước 180°). */
-  const remaining = () => { const m = expected(); return m && (player.pending ? player.pending : m.turns); };
+  const remaining = () => { const m = expected(); return m && (player.pending ? player.pending : turnsAt(player.i)); };
+  /** Nước 180° xoay chiều nào cũng được: khi hiện tay thì theo chiều thuận tay. */
+  const turnsAt = (i) => (store.hands ? planOf(player)[i].turns : R.move(player.tokens[i]).turns);
+  const planOf = (p) => (p.plan = p.plan || R.fingerPlan(p.tokens));
+
+  // ---------- Tay và ngón ----------
+  let grip = R.HOME_GRIP; // thế cầm khi xoay tự do
+  function showStep(plan, i, done) {
+    view.setHands(plan[i].grip, plan[i], done);
+    $('finger').textContent = `${plan[i].token}: ${R.fingerText(plan, i)}`;
+  }
+  function syncHands() {
+    if (!store.hands) return;
+    if (!quiz && player && !player.covered) {
+      const plan = planOf(player);
+      if (player.i < plan.length) showStep(plan, player.i, player.pending ? player.pending : 0);
+      else { view.setHands(plan.length ? plan[plan.length - 1].after : R.HOME_GRIP, null); $('finger').textContent = 'Xong'; }
+    } else { view.setHands(grip, null); $('finger').textContent = player && player.covered ? 'Hiện công thức để xem ngón' : ''; }
+  }
   /** Khi nước cần làm là xoay đôi hoặc xoay khối, kéo một lớp trong đó là đủ. */
   function layersFor(axis, layers) {
     const m = !quiz && expected();
@@ -43,7 +61,7 @@
     busy = true;
     while (queue.length) await queue.shift()();
     busy = false;
-    refreshHint();
+    refreshHint(); if (player) syncHands();
   }
   async function turn(axis, layers, turns, from, dur) {
     const e = epoch;
@@ -61,7 +79,7 @@
     epoch++; queue.length = 0; playing = false;
     view.stop();
     const jump = shown && s.some((v, i) => v !== state[i]);
-    state = s; mask = m || null; undoStack = []; shown = true;
+    state = s; mask = m || null; undoStack = []; shown = true; grip = R.HOME_GRIP; syncHands();
     if (!jump) { view.paint(state, mask); return; }
     // Thế khối nhảy sang chỗ khác: cho thấy rõ đây là một khối mới.
     const e = epoch;
@@ -90,13 +108,20 @@
           return;
         }
         if (!(await turn(axis, layers, turns, angle, snap))) return;
-        if (half) { player.pending = mod4(turns) === 1 ? 1 : -1; return; }
+        if (half) { player.pending = mod4(turns) === 1 ? 1 : -1; syncHands(); return; }
         player.byHand++;
         advance();
         return;
       }
       const token = R.tokenOf(axis, layers, turns);
+      let step = null;
+      if (store.hands && !(player && player.covered)) {
+        const plan = R.fingerPlan([token], grip);
+        step = plan[0]; showStep(plan, 0);
+        if (Math.abs(turns) === 2 && !angle) turns = step.turns;
+      }
       if (!(await turn(axis, layers, turns, angle, snap))) return;
+      if (step) { grip = step.after; view.setHands(grip, null); }
       undoStack.push(token);
       afterFree(token);
     });
@@ -126,7 +151,7 @@
     renderPlayer(); refreshHint();
   }
   function advance() {
-    player.i++; player.pending = 0;
+    player.i++; player.pending = 0; syncHands();
     renderPlayer();
     if (player.i === player.tokens.length) {
       playing = false;
@@ -149,10 +174,11 @@
     run(async () => {
       if (player.pending) { // đang dở nửa đầu của nước 180°
         const m = expected(), q = player.pending; player.pending = 0;
-        await turn(m.axis, m.layers, -q, 0, 160);
+        await turn(m.axis, m.layers, -q, 0, 160); syncHands();
       } else if (player.i > 0) {
-        const m = R.move(player.tokens[player.i - 1]);
-        if (await turn(m.axis, m.layers, -m.turns, 0, 200)) { player.i--; player.byHand = Math.min(player.byHand, player.i); }
+        const m = R.move(player.tokens[player.i - 1]), q = turnsAt(player.i - 1);
+        if (store.hands && !player.covered) showStep(planOf(player), player.i - 1, q);
+        if (await turn(m.axis, m.layers, -q, 0, 200)) { player.i--; player.byHand = Math.min(player.byHand, player.i); syncHands(); }
       }
       renderPlayer();
     });
@@ -181,6 +207,7 @@
   function renderPlayer() {
     const has = !!player && !quiz && mode !== 'timer';
     $('player').hidden = !has; $('pad').hidden = has || real();
+    syncHands();
     $('undo').hidden = has || mode === 'timer';
     if (!has) return;
     const list = $('tokens');
@@ -403,9 +430,34 @@
   }
   addEventListener('hashchange', go);
 
+  /** Đóng/mở menu: tiêu đề trượt tới chỗ mới, phần cũ khép lại, phần mới mở ra. */
+  function animateMenu(change) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !panel.animate) return change();
+    panel.querySelectorAll('[inert]').forEach((x) => x.remove());
+    const heads = () => [...panel.querySelectorAll('.fhead,.shead')], key = (h) => h.dataset.flow || 's' + h.dataset.step;
+    const was = new Map(heads().map((h) => [key(h), h.getBoundingClientRect().top]));
+    const oldF = panel.querySelector('.fbody'), oldB = panel.querySelector('.body'), flowWas = oldF && store.flow, r = panel.getBoundingClientRect();
+    const boxes = new Map([oldF, oldB].filter(Boolean).map((x) => [x, x.getBoundingClientRect()])), scroll = oldB ? oldB.scrollTop : 0;
+    change();
+    const newF = panel.querySelector('.fbody'), sameFlow = newF && flowWas === store.flow, opt = { duration: 190, easing: 'cubic-bezier(.2,.8,.3,1)' };
+    for (const h of heads()) { const dy = was.has(key(h)) && was.get(key(h)) - h.getBoundingClientRect().top; if (dy) h.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], opt); }
+    const fresh = sameFlow ? panel.querySelector('.body') : newF, ghost = sameFlow ? oldB : oldF;
+    if (fresh) fresh.animate([{ clipPath: 'inset(0 0 100% 0)', opacity: 0 }, { clipPath: 'inset(0)', opacity: 1 }], opt);
+    if (!ghost) return;
+    const b = boxes.get(ghost);
+    ghost.inert = true;
+    Object.assign(ghost.style, { position: 'absolute', zIndex: 0, margin: 0, left: b.left - r.left + 'px', top: b.top - r.top + 'px', width: b.width + 'px', height: b.height + 'px', flex: 'none' });
+    panel.append(ghost); if (oldB) oldB.scrollTop = scroll;
+    const drop = () => ghost.remove();
+    ghost.animate([{ clipPath: 'inset(0)', opacity: 1 }, { clipPath: 'inset(0 0 100% 0)', opacity: 0 }], opt).onfinish = drop;
+    setTimeout(drop, 400);
+  }
   panel.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
+    if (b.matches('.fhead,.shead')) animateMenu(() => onPanel(b)); else onPanel(b);
+  });
+  function onPanel(b) {
     const d = b.dataset, st = mode === 'learn' && openStep();
     if (d.flow) {
       const same = !closed && d.flow === store.flow;
@@ -437,7 +489,7 @@
     else if (d.act === 'free') { queue.length = 0; playing = false; player = null; undoStack = []; view.setHint(null); caption('Tự giải', 'Bí thì bấm Dẫn từ thế này'); render(); renderPlayer(); }
     else if (d.act === 'guide') { if (busy) return; solve.start = state; plan(); }
     else if (d.act === 'round') newRound();
-  });
+  }
   panel.addEventListener('submit', (e) => {
     e.preventDefault();
     try { const t = R.parse($('scr-in').value); t.forEach(R.move); newSolve(t); toast('Đã xáo theo chuỗi này'); }
@@ -452,6 +504,9 @@
   $('undo').onclick = () => { if (busy) return; const t = undoStack.pop(); if (!t) return toast('Chưa có nước nào để lùi'); const m = R.move(t); run(() => turn(m.axis, m.layers, -m.turns, 0, 150)); };
   $('home').onclick = () => { view.reset(); $('flip').setAttribute('aria-pressed', false); };
   $('flip').onclick = () => $('flip').setAttribute('aria-pressed', view.flip());
+  const applyHands = () => { view.showHands(!!store.hands); $('finger').textContent = ''; syncHands(); refreshHint(); };
+  $('hands').checked = !!store.hands;
+  $('hands').onchange = (e) => { store.hands = e.target.checked; save(); applyHands(); };
   $('speed').value = store.speed;
   $('speed').oninput = (e) => { store.speed = +e.target.value; save(); };
   const PAD = ['R', 'L', 'U', 'D', 'F', 'B', 'M', 'x', 'y'];
@@ -476,5 +531,5 @@
   addEventListener('keyup', (e) => { if (real()) { if (e.code === 'Space') e.preventDefault(); holdEnd(); } });
 
   R.app = { get state() { return state; }, get player() { return player; }, get busy() { return busy; }, view };
-  go();
+  go(); applyHands();
 })((globalThis.Rubik = globalThis.Rubik || {}));

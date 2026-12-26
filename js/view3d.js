@@ -59,6 +59,8 @@
     const shadow = new T.Mesh(new T.PlaneGeometry(4.9, 4.9), new T.MeshBasicMaterial({ map: new T.CanvasTexture(sc), transparent: true, depthWrite: false }));
     shadow.rotation.x = -Math.PI / 2; shadow.position.y = -1.62; root.add(shadow);
 
+    const hands = R.createHands(T, root);
+
     // Mũi tên chỉ nước kế tiếp: dải cong ôm quanh lớp cần xoay
     const arrow = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ color: 0xffffff, side: T.DoubleSide }));
     arrow.visible = false; scene.add(arrow);
@@ -103,7 +105,7 @@
       renderer.setSize(w, h);
       camera.aspect = w / h;
       const half = Math.tan((camera.fov * Math.PI) / 360);
-      dist = 2.85 / Math.sin(Math.atan(half * Math.min(1, camera.aspect)));
+      dist = (hands.root.visible && h > 260 ? 3.3 : 2.85) / Math.sin(Math.atan(half * Math.min(1, camera.aspect)));
       camera.updateProjectionMatrix(); place();
     }
     new ResizeObserver(resize).observe(host);
@@ -113,6 +115,7 @@
     const inLayer = (c, axis, layers) => layers.includes(c.pos[axis]);
     function setAngle(axis, layers, angle) {
       for (const c of cubies) { c.pivot.rotation.set(0, 0, 0); if (layers && inLayer(c, axis, layers)) c.pivot.rotation[['x', 'y', 'z'][axis]] = angle; }
+      hands.turn(axis, layers, angle);
       dirty = true;
     }
     function turn(axis, layers, from, to, dur) {
@@ -221,6 +224,7 @@
       requestAnimationFrame(loop);
       if (tween) tween(now);
       if (anim) anim(now);
+      if (hands.root.visible && hands.update()) dirty = true;
       if (!dirty) return;
       dirty = false;
       if (!anim && !(active && active.turn)) drawArrow(); else arrow.visible = false;
@@ -230,6 +234,8 @@
     return {
       turn, paint, swap, setAngle, stop: () => stop && stop(),
       dragging: () => !!(active && active.turn),
+      showHands(on) { hands.root.visible = on; if (on) hands.update(); resize(); },
+      setHands(...a) { hands.set(...a); dirty = true; },
       setHint(m) { hint = m; dirty = true; },
       reset() { back = false; glide(HOME.theta, HOME.phi); },
       flip() { back = !back; back ? glide(HOME.theta + Math.PI, -HOME.phi) : glide(HOME.theta, HOME.phi); return back; },

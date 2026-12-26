@@ -48,6 +48,10 @@ main{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(400px,1fr);min-he
 #tokens button.done{background:transparent;opacity:.65}
 #tokens button.now{background:#fff;color:#14171f}
 #tokens.covered button{pointer-events:none}
+.handbar{display:flex;justify-content:center;align-items:center;gap:14px;padding:0 20px 8px;font-size:15px;line-height:1.3}
+.handbar label{flex:none}.handbar:has(:checked) span{flex:0 1 330px;min-height:2.6em;display:flex;align-items:center}
+.handbar label{min-height:40px;cursor:pointer;font-weight:600}
+.handbar input{width:20px;height:20px;accent-color:var(--go)}
 .row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}
 .stage label{display:flex;align-items:center;gap:8px;font-size:14px}
 #speed{width:96px;accent-color:var(--go)}
@@ -67,8 +71,8 @@ p{margin:0 0 12px;max-width:66ch}
 .flows i{position:absolute;left:0;bottom:0;height:6px;background:var(--accent)}
 .flows [aria-pressed=true] i{background:var(--go)}
 /* Lộ trình: accordion hai cấp. Mọi tiêu đề luôn nằm trong khung nhìn, chỉ phần chi tiết đang mở mới cuộn. */
-#panel.learn{container-type:size;display:flex;flex-direction:column;gap:6px;padding:16px 24px}
-.fhead{position:relative;flex:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 14px 8px;overflow:hidden;text-align:left}
+#panel.learn{position:relative;container-type:size;display:flex;flex-direction:column;gap:6px;padding:16px 24px}
+.fhead{position:relative;z-index:1;flex:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 14px 8px;overflow:hidden;text-align:left}
 .fhead b{font-weight:800}.fhead span{font-weight:400;font-size:14px;text-align:right}
 .fhead i{position:absolute;left:0;bottom:0;height:4px;background:var(--accent)}
 .fhead[aria-expanded=true]{background:var(--stage);color:#fff}
@@ -76,7 +80,7 @@ p{margin:0 0 12px;max-width:66ch}
 .fbody{flex:1;min-height:110px;display:flex;flex-direction:column;padding:4px 0 6px}
 .intro{flex:none;margin:0 0 8px;font-size:15px;line-height:1.45;max-width:none}
 .steps{flex:1;min-height:0;display:grid;align-content:start;grid-template-rows:var(--rows)}
-.shead{display:flex;align-items:center;gap:10px;min-height:38px;padding:4px 0;border-radius:0;background:none;border-top:1px solid var(--line);text-align:left}
+.shead{position:relative;z-index:1;display:flex;align-items:center;gap:10px;min-height:38px;padding:4px 0;border-radius:0;background:var(--bg);border-top:1px solid var(--line);text-align:left}
 .shead b{width:1.2em;color:var(--soft)}.shead .t{flex:1}
 .shead .k{font-size:14px;font-weight:400;color:var(--soft)}
 .shead.full .k{color:var(--good);font-weight:600}
@@ -135,7 +139,7 @@ select,input[type=text]{min-height:44px;border:1px solid var(--line);border-radi
   header{padding:6px 16px}h1{font-size:17px}nav a{padding:0 10px;font-size:15px}
   main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(240px,46%) minmax(0,1fr)}
   .top{padding:10px 16px 0}#caption strong{font-size:18px}#caption span{font-size:14px}
-  #player,#pad{padding:0 12px 10px;gap:8px}
+  #player,#pad{padding:0 12px 10px;gap:8px}.handbar{padding:0 12px 2px;font-size:14px}.handbar label{min-height:34px}
   #tokens{flex-wrap:nowrap;overflow-x:auto;justify-content:safe center;max-height:none}
   #tokens li{flex:none}
   #toast{bottom:112px}#clock{padding:0 16px;font-size:44px}
