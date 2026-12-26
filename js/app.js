@@ -34,17 +34,18 @@
   /** Số phần tư còn phải xoay cho nước hiện tại (đã tính nửa đầu của nước 180°). */
   const remaining = () => { const m = expected(); return m && (player.pending ? player.pending : turnsAt(player.i)); };
   /** Nước 180° xoay chiều nào cũng được: khi hiện tay thì theo chiều thuận tay. */
-  const turnsAt = (i) => (store.hands ? planOf(player)[i].turns : R.move(player.tokens[i]).turns);
+  const turnsAt = (i) => (handsOn() ? planOf(player)[i].turns : R.move(player.tokens[i]).turns);
   const planOf = (p) => (p.plan = p.plan || R.fingerPlan(p.tokens));
 
-  // ---------- Tay và ngón ----------
+  // ---------- Tay và ngón (chỉ trong Lộ trình) ----------
+  const handsOn = () => store.hands && mode === 'learn';
   let grip = R.HOME_GRIP; // thế cầm khi xoay tự do
   function showStep(plan, i, done) {
     view.setHands(plan[i].grip, plan[i], done);
     $('finger').textContent = `${plan[i].token}: ${R.fingerText(plan, i)}`;
   }
   function syncHands() {
-    if (!store.hands) return;
+    if (!handsOn()) return;
     if (!quiz && player && !player.covered) {
       const plan = planOf(player);
       if (player.i < plan.length) showStep(plan, player.i, player.pending ? player.pending : 0);
@@ -115,7 +116,7 @@
       }
       const token = R.tokenOf(axis, layers, turns);
       let step = null;
-      if (store.hands && !(player && player.covered)) {
+      if (handsOn() && !(player && player.covered)) {
         const plan = R.fingerPlan([token], grip);
         step = plan[0]; showStep(plan, 0);
         if (Math.abs(turns) === 2 && !angle) turns = step.turns;
@@ -177,7 +178,7 @@
         await turn(m.axis, m.layers, -q, 0, 160); syncHands();
       } else if (player.i > 0) {
         const m = R.move(player.tokens[player.i - 1]), q = turnsAt(player.i - 1);
-        if (store.hands && !player.covered) showStep(planOf(player), player.i - 1, q);
+        if (handsOn() && !player.covered) showStep(planOf(player), player.i - 1, q);
         if (await turn(m.axis, m.layers, -q, 0, 200)) { player.i--; player.byHand = Math.min(player.byHand, player.i); syncHands(); }
       }
       renderPlayer();
@@ -425,8 +426,10 @@
     cancelAnimationFrame(T.raf); T.phase = 'idle'; T.holdAt = 0; quiz = null; player = null; playing = false; quizAgain = null;
     document.querySelectorAll('nav a').forEach((a) => (a.dataset.view === mode ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
     $('clock').hidden = mode !== 'timer';
+    $('handbar').hidden = mode !== 'learn';
     panel.scrollTop = 0; panel.classList.toggle('learn', mode === 'learn');
     ({ learn: enterLearn, solve: enterSolve, timer: newRound })[mode]();
+    applyHands();
   }
   addEventListener('hashchange', go);
 
@@ -504,7 +507,7 @@
   $('undo').onclick = () => { if (busy) return; const t = undoStack.pop(); if (!t) return toast('Chưa có nước nào để lùi'); const m = R.move(t); run(() => turn(m.axis, m.layers, -m.turns, 0, 150)); };
   $('home').onclick = () => { view.reset(); $('flip').setAttribute('aria-pressed', false); };
   $('flip').onclick = () => $('flip').setAttribute('aria-pressed', view.flip());
-  const applyHands = () => { view.showHands(!!store.hands); $('finger').textContent = ''; syncHands(); refreshHint(); };
+  const applyHands = () => { view.showHands(!!handsOn()); $('finger').textContent = ''; syncHands(); refreshHint(); };
   $('hands').checked = !!store.hands;
   $('hands').onchange = (e) => { store.hands = e.target.checked; save(); applyHands(); };
   $('speed').value = store.speed;
@@ -531,5 +534,5 @@
   addEventListener('keyup', (e) => { if (real()) { if (e.code === 'Space') e.preventDefault(); holdEnd(); } });
 
   R.app = { get state() { return state; }, get player() { return player; }, get busy() { return busy; }, view };
-  go(); applyHands();
+  go();
 })((globalThis.Rubik = globalThis.Rubik || {}));

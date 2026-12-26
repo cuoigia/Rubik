@@ -8,7 +8,7 @@
   const SIDE = { R: 'phải', L: 'trái' };
   const THUMB = { '-1': 'ở đáy', 0: 'ở mặt trước', 1: 'ở mặt trên' };
   // Điểm ngón chạm vào lớp lúc bắt đầu, theo toạ độ khối (nửa cạnh = 1,5).
-  const T = 1.74;
+  const T = 1.78;
   // [tay, các ngón (ngón thứ hai dùng cho nửa sau của nước 180°), điểm chạm, giá]. Khoá: chữ + chiều.
   const pullTop = (z) => (s) => [0.15 * s, T, z], pullBack = (y) => (s) => [0.15 * s, y, -T];
   const TRICKS = {
@@ -80,91 +80,167 @@
   }
 
   // ---------- Bàn tay 3D ----------
-  // Toạ độ tay phải ở thế 0; tay trái lật dấu x.
-  const FINGERS = {
-    index: { knuckle: [2.45, 0.95, -0.55], tip: [1.12, 1.02, -T], r: 0.2, pole: [0.5, 0.35, -1] },
-    middle: { knuckle: [2.55, 0.35, -0.72], tip: [0.92, 0.1, -T], r: 0.21, pole: [0.5, 0, -1] },
-    ring: { knuckle: [2.5, -0.25, -0.68], tip: [1.02, -0.85, -T], r: 0.2, pole: [0.5, -0.1, -1] },
-    pinky: { knuckle: [2.38, -0.8, -0.5], tip: [1.4, -1.4, -T + 0.12], r: 0.17, pole: [0.5, -0.4, -1] },
-    thumb: { knuckle: [2.4, -0.55, 1.15], tip: [1.0, -0.05, T], r: 0.24, pole: [0.6, -0.2, 1] },
+  /* Lưới tay phải có 25 khớp (vendor/hand-model.js). Tay trái là ảnh gương.
+     Mỗi khung hình: đặt khớp bằng IK theo điểm chạm rồi uốn da trên CPU (1360 đỉnh mỗi tay). */
+  const SIZE = 35; // mét → đơn vị khối
+  const JOINTS = {
+    thumb: ['thumb-metacarpal', 'thumb-phalanx-proximal', 'thumb-phalanx-distal', 'thumb-tip'],
+    ...Object.fromEntries(['index', 'middle', 'ring', 'pinky'].map((f) => [f, ['proximal', 'intermediate', 'distal'].map((p) => `${f}-finger-phalanx-${p}`).concat(`${f}-finger-tip`)])),
   };
-  const WRIST = [2.95, -0.95, 0.95], ELBOW = [4.1, -3.1, 3.3];
+  // Đầu ngón khi cầm khối (tay phải) và hướng lưng ngón cong ra.
+  const REST = {
+    index: [[1.05, 0.95, -T], [0.75, 0.3, -1]], middle: [[0.85, 0.12, -T], [0.8, 0.1, -1]], ring: [[0.95, -0.68, -T], [0.8, 0, -1]],
+    pinky: [[1.25, -1.3, -T + 0.06], [0.8, -0.2, -1]], thumb: [[0.95, -0.2, T], [0.75, 0.35, 1]],
+  };
+  const CURL = { thumb: [0.55, 0.75], index: [1, 0.65], middle: [1, 0.65], ring: [1, 0.65], pinky: [1, 0.65] };
+  const WRIST = [3.45, -1.75, 2.35], TILT = 0.4, YAW = 0.1;
+  const SKIN = [0.56, 0.27, 0.155], HOT = [0.9, 0.03, 0.2];
+  const bytes = (s, Type) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Type(u.buffer); };
+
   function createHands(T3, parent) {
-    const V = (a) => new T3.Vector3(...a), root = new T3.Group();
+    const M = R.HAND_MODEL, V = (a) => new T3.Vector3(...a), root = new T3.Group();
     root.visible = false; parent.add(root);
-    const ball = new T3.SphereGeometry(1, 18, 12), tube = new T3.CylinderGeometry(1, 1, 1, 18, 1, true);
-    // Ba lượt vẽ: phần khuất sau khối (mờ), lượt chỉ ghi chiều sâu, rồi phần nhìn thấy.
-    const makeSet = (color, hidden, seen, first) => {
-      const c = new T3.Color(color).convertSRGBToLinear(), base = { color: c, transparent: true, roughness: 0.6 };
-      return [
-        [new T3.MeshBasicMaterial({ color: c, transparent: true, opacity: hidden, depthWrite: false, depthFunc: T3.GreaterDepth, stencilWrite: true, stencilRef: 1, stencilFunc: T3.NotEqualStencilFunc, stencilZPass: T3.ReplaceStencilOp }), first ? 1 : 2],
-        [new T3.MeshBasicMaterial({ colorWrite: false, transparent: true }), 3],
-        [new T3.MeshStandardMaterial({ ...base, opacity: seen, depthWrite: false }), 4],
-      ];
-    };
-    const glove = makeSet('#f3e3d6', 0.2, 0.5), hot = makeSet('#ff2f92', 0.75, 0.95, true);
-    const part = (geo) => { const o = new T3.Group(); for (let i = 0; i < 3; i++) o.add(new T3.Mesh(geo, glove[i][0])); root.add(o); return o; };
-    const dye = (o, set) => o.children.forEach((m, i) => { m.material = set[i][0]; m.renderOrder = set[i][1]; });
-    const bone = (r) => { const o = { r, tube: part(tube), a: part(ball), b: part(ball) }; dyeBone(o, glove); return o; };
-    const dyeBone = (b, set) => [b.tube, b.a, b.b].forEach((o) => dye(o, set));
-    const UP = new T3.Vector3(0, 1, 0), dir = new T3.Vector3();
-    const lay = (b, p, q) => {
-      dir.subVectors(q, p); const len = dir.length() || 1e-4;
-      b.tube.position.addVectors(p, q).multiplyScalar(0.5); b.tube.scale.set(b.r, len, b.r); b.tube.quaternion.setFromUnitVectors(UP, dir.divideScalar(len));
-      b.a.position.copy(p); b.b.position.copy(q); b.a.scale.setScalar(b.r); b.b.scale.setScalar(b.r);
-    };
+    const pos0 = Float32Array.from(bytes(M.position, Int16Array), (v) => v * M.scale), nor0 = Float32Array.from(bytes(M.normal, Int16Array), (v) => v / 32767);
+    const skinI = bytes(M.skinIndex, Uint8Array), skinW = Float32Array.from(bytes(M.skinWeight, Uint8Array), (v) => v / 255), index = bytes(M.index, Uint16Array);
+    const jointNo = {}; M.joints.forEach((j, i) => (jointNo[j[0]] = i));
+    const bind = M.joints.map(([, p, q]) => ({ p: V(p), q: new T3.Quaternion(...q).normalize() }));
+    const N = pos0.length / 3, X = new T3.Vector3(1, 0, 0), Y = new T3.Vector3(0, 1, 0), Z = new T3.Vector3(0, 0, 1), AX = [X, Y, Z];
+    // Từ thế gốc của lưới (ngón chỉ -y, lòng tay -x) sang thế cầm: lòng tay áp mặt phải, ngón vòng ra sau.
+    const base = new T3.Quaternion().setFromAxisAngle(Y, YAW).multiply(new T3.Quaternion().setFromAxisAngle(X, Math.PI / 2 + TILT));
+    const wrist0 = bind[jointNo.wrist].p, gripPoint = (p) => p.clone().sub(wrist0).multiplyScalar(SIZE).applyQuaternion(base).add(V(WRIST));
+
+    const chains = {};
+    for (const [name, list] of Object.entries(JOINTS)) {
+      const no = list.map((j) => jointNo[j]), p = no.map((n) => bind[n].p);
+      chains[name] = {
+        no, root: gripPoint(p[0]), len: [0, 1, 2].map((i) => p[i].distanceTo(p[i + 1]) * SIZE), home: V(REST[name][0]), pole: V(REST[name][1]).normalize(), curl: CURL[name],
+        // Hệ trục gốc của từng đốt: hướng đốt + hướng mu ngón (trục Y của khớp theo chuẩn WebXR)
+        frame: [0, 1, 2].map((i) => frame(p[i + 1].clone().sub(p[i]), Y.clone().applyQuaternion(bind[no[i]].q)).invert()),
+      };
+    }
+    function frame(dir, up) {
+      const d = dir.clone().normalize(), u = up.clone().addScaledVector(d, -up.dot(d)).normalize();
+      return new T3.Quaternion().setFromRotationMatrix(new T3.Matrix4().makeBasis(d, u, new T3.Vector3().crossVectors(d, u)));
+    }
+
+    // Chỗ tay che khối thì trong bớt để còn thấy màu; phần khuất sau khối hiện mờ.
+    const mats = [
+      [new T3.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, depthFunc: T3.GreaterDepth }), 1],
+      [new T3.MeshBasicMaterial({ colorWrite: false, transparent: true }), 2],
+      [new T3.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, transparent: true, depthWrite: false, stencilWrite: true, stencilRef: 1, stencilFunc: T3.NotEqualStencilFunc }), 3],
+      [new T3.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, transparent: true, depthWrite: false, stencilWrite: true, stencilRef: 1, stencilFunc: T3.EqualStencilFunc }), 3],
+    ];
+    const ALPHA = [[0.13, 0.75], null, [1, 1], [0.5, 0.92]]; // [da, ngón đang dùng]
+    // Tay áo: ống loe che cổ tay và chạy ra ngoài khung
+    const sleeveGeo = new T3.LatheGeometry([[1.0, 0], [1.13, 0.03], [1.17, 0.16], [1.17, 0.7], [1.1, 0.82], [1.16, 0.95], [1.35, 3], [1.6, 7]].map((p) => new T3.Vector2(...p)), 40);
+    const sleeveMat = new T3.MeshStandardMaterial({ color: new T3.Color('#f2f3f7').convertSRGBToLinear(), roughness: 0.85, side: T3.DoubleSide });
+
     const hands = {};
     for (const side of ['R', 'L']) {
-      const s = side === 'R' ? 1 : -1, flip = (a) => V([a[0] * s, a[1], a[2]]), h = (hands[side] = { rot: 0, wrist: flip(WRIST), elbow: flip(ELBOW), arm: bone(0.42), f: {} });
-      for (const [name, d] of Object.entries(FINGERS)) h.f[name] = { knuckle: flip(d.knuckle), home: flip(d.tip), tip: flip(d.tip), pole: flip(d.pole).normalize(), palm: bone(d.r + 0.13), b1: bone(d.r + 0.02), b2: bone(d.r), hot: false };
+      const g = new T3.Group(), P = new T3.BufferAttribute(new Float32Array(N * 3), 3), Q = new T3.BufferAttribute(new Float32Array(N * 3), 3), colors = [];
+      const idx = new T3.BufferAttribute(side === 'R' ? index : index.map((_, i) => index[i - (i % 3) + [0, 2, 1][i % 3]]), 1);
+      mats.forEach(([mat, order], i) => {
+        const geo = new T3.BufferGeometry(); geo.setIndex(idx); geo.setAttribute('position', P); geo.setAttribute('normal', Q);
+        if (ALPHA[i]) { colors[i] = new T3.BufferAttribute(new Float32Array(N * 4), 4); geo.setAttribute('color', colors[i]); }
+        const m = new T3.Mesh(geo, mat); m.renderOrder = order; m.frustumCulled = false; g.add(m);
+      });
+      const sleeve = new T3.Mesh(sleeveGeo, sleeveMat); sleeve.scale.set(1, 1, 0.8); g.add(sleeve); root.add(g);
+      hands[side] = { P, Q, colors, sleeve, s: side === 'R' ? 1 : -1, rot: 0, tips: Object.fromEntries(Object.keys(JOINTS).map((n) => [n, chains[n].home.clone()])), hot: null };
     }
-    const X = new T3.Vector3(1, 0, 0), AX = [X, UP, new T3.Vector3(0, 0, 1)];
-    let grip = { R: 0, L: 0 }, act = null, axis = -1, layers = null, done = 0, turning = null;
-    const target = new T3.Vector3(), k = new T3.Vector3(), t = new T3.Vector3(), mid = new T3.Vector3(), pole = new T3.Vector3(), w = new T3.Vector3();
+    function tint(h, hot) {
+      const key = hot.join(); if (h.hot === key) return; h.hot = key;
+      const on = new Uint8Array(M.joints.length); hot.forEach((n) => chains[n].no.forEach((j, i) => { if (n !== 'thumb' || i) on[j] = 1; }));
+      for (let v = 0; v < N; v++) {
+        let k = 0; for (let i = 0; i < 4; i++) if (on[skinI[v * 4 + i]]) k += skinW[v * 4 + i];
+        k = Math.min(1, k);
+        h.colors.forEach((c, i) => c.setXYZW(v, ...[0, 1, 2].map((a) => SKIN[a] + (HOT[a] - SKIN[a]) * k), ALPHA[i][0] + (ALPHA[i][1] - ALPHA[i][0]) * k));
+      }
+      h.colors.forEach((c) => (c.needsUpdate = true));
+    }
+    const boneM = M.joints.map(() => new T3.Matrix4()), I = new T3.Matrix4(), size3 = new T3.Vector3(SIZE, SIZE, SIZE);
+    const setBone = (n, q, p) => boneM[n].compose(p, q, size3).multiply(I.makeTranslation(-bind[n].p.x, -bind[n].p.y, -bind[n].p.z));
+    /** Đặt ba đốt để đầu ngón tới tip: chọn độ cong bằng chia đôi rồi xoay cả ngón về đúng hướng. */
+    function pose(c, tip) {
+      const chord = tip.clone().sub(c.root), d = chord.length(), dir = chord.divideScalar(d), [l1, l2, l3] = c.len;
+      const up = c.pole.clone().addScaledVector(dir, -c.pole.dot(dir)).normalize();
+      const end = (b) => { const a = b * c.curl[0], e = a + b * c.curl[1]; return [l1 + l2 * Math.cos(a) + l3 * Math.cos(e), -l2 * Math.sin(a) - l3 * Math.sin(e)]; };
+      let lo = 0, hi = 1.75;
+      for (let i = 0; i < 18; i++) { const b = (lo + hi) / 2; if (Math.hypot(...end(b)) > d) lo = b; else hi = b; }
+      const [ex, ey] = end(lo), lift = -Math.atan2(ey, ex), p = c.root.clone(), stretch = Math.max(1, d / (l1 + l2 + l3));
+      [0, c.curl[0], c.curl[0] + c.curl[1]].forEach((k, i) => {
+        const a = lift - lo * k, seg = dir.clone().multiplyScalar(Math.cos(a)).addScaledVector(up, Math.sin(a)), back = up.clone().multiplyScalar(Math.cos(a)).addScaledVector(dir, -Math.sin(a));
+        const q = frame(seg, back).multiply(c.frame[i]);
+        setBone(c.no[i], q, p);
+        p.addScaledVector(seg, c.len[i] * stretch);
+        if (i === 2) setBone(c.no[3], q, p);
+      });
+    }
+    const swing = new T3.Quaternion(), spin = new T3.Matrix4(), n3 = new T3.Vector3();
+    function skin(h) {
+      M.joints.forEach((_, n) => setBone(n, base, gripPoint(bind[n].p)));
+      for (const n in chains) pose(chains[n], h.tips[n]);
+      // Cổ tay xoay quanh trục R/L
+      spin.makeRotationX(h.rot);
+      const e = boneM.map((m) => m.premultiply(spin).elements), P = h.P.array, Q = h.Q.array, s = h.s;
+      for (let v = 0; v < N; v++) {
+        const a = v * 3, x = pos0[a], y = pos0[a + 1], z = pos0[a + 2], nx = nor0[a], ny = nor0[a + 1], nz = nor0[a + 2];
+        let px = 0, py = 0, pz = 0, qx = 0, qy = 0, qz = 0;
+        for (let i = 0; i < 4; i++) {
+          const w = skinW[v * 4 + i]; if (!w) continue;
+          const m = e[skinI[v * 4 + i]];
+          px += w * (m[0] * x + m[4] * y + m[8] * z + m[12]); py += w * (m[1] * x + m[5] * y + m[9] * z + m[13]); pz += w * (m[2] * x + m[6] * y + m[10] * z + m[14]);
+          qx += w * (m[0] * nx + m[4] * ny + m[8] * nz); qy += w * (m[1] * nx + m[5] * ny + m[9] * nz); qz += w * (m[2] * nx + m[6] * ny + m[10] * nz);
+        }
+        const l = Math.hypot(qx, qy, qz) || 1;
+        P[a] = px * s; P[a + 1] = py; P[a + 2] = pz; Q[a] = (qx / l) * s; Q[a + 1] = qy / l; Q[a + 2] = qz / l;
+      }
+      h.P.needsUpdate = h.Q.needsUpdate = true;
+      // Tay áo nối từ cổ tay, hướng ra theo cẳng tay
+      const w = V(WRIST).applyAxisAngle(X, h.rot), out = Y.clone().applyQuaternion(base).applyAxisAngle(X, h.rot); out.x += 0.25; out.normalize();
+      h.sleeve.position.copy(w).addScaledVector(out, 0.35); h.sleeve.position.x *= s; n3.copy(out); n3.x *= s;
+      h.sleeve.quaternion.copy(swing.setFromUnitVectors(Y, n3));
+    }
+
+    let grip = { R: 0, L: 0 }, act = null, axis = -1, layers = null, done = 0, turning = null, stale = true;
+    const target = new T3.Vector3(), touch = new T3.Vector3(), quarter = Math.PI / 2;
     return {
       root,
       /** step: một phần tử của fingerPlan (hoặc null); doneTurns: phần đã xoay của nước 180°. */
       set(g, step, doneTurns = 0) {
-        grip = g; act = step && step.act; done = (-doneTurns * Math.PI) / 2;
+        grip = g; act = step && step.act; done = (-doneTurns * Math.PI) / 2; stale = true;
         if (step) { const m = R.move(step.token); axis = m.axis; layers = m.layers.join(); }
-        for (const side of ['R', 'L']) for (const [name, f] of Object.entries(hands[side].f)) {
-          const on = !!act && (act.type === 'finger' ? act.hand === side && act.fingers.includes(name) : act.type === 'wrist' && act.hand === side && name === 'thumb');
-          if (on !== f.hot) { f.hot = on; [f.b1, f.b2].forEach((b) => dyeBone(b, on ? hot : glove)); }
-        }
+        for (const side of ['R', 'L']) tint(hands[side], act && act.hand === side ? (act.type === 'finger' ? act.fingers : ['thumb']) : []);
       },
       turn(a, l, angle) { turning = act && l && a === axis && [...l].sort((x, y) => x - y).join() === layers ? angle : null; },
       /** Cập nhật một khung hình; trả về true nếu tay còn đang di chuyển. */
       update() {
         if (!root.visible) return false;
-        let moving = false;
-        const total = done + (turning || 0), ease = turning === null || !turning ? 0.28 : 0.6;
+        let any = false;
+        const total = done + (turning || 0), ease = turning ? 0.6 : 0.28;
         for (const side of ['R', 'L']) {
           const h = hands[side], wrist = act && act.type === 'wrist' && act.hand === side;
+          let moving = false;
           const want = (-grip[side] * Math.PI) / 2 + (wrist ? total : 0);
-          if (wrist && turning) h.rot += (want - h.rot) * 0.85; else h.rot += (want - h.rot) * 0.28;
-          if (Math.abs(want - h.rot) > 0.004) moving = true; else h.rot = want;
-          const arm = w.copy(h.wrist).applyAxisAngle(X, h.rot).clone();
-          lay(h.arm, h.elbow, arm);
-          for (const [name, f] of Object.entries(h.f)) {
-            target.copy(f.home);
+          if (Math.abs(want - h.rot) > 0.004) { h.rot += (want - h.rot) * (wrist && turning ? 0.85 : 0.28); moving = true; } else h.rot = want;
+          for (const [name, c] of Object.entries(chains)) {
+            target.copy(c.home);
             const order = act && act.type === 'finger' && act.hand === side ? act.fingers.indexOf(name) : -1;
             if (order >= 0) {
-              const q = Math.PI / 2, amount = Math.abs(total), turnNo = Math.min(act.fingers.length - 1, Math.floor(amount / q + 1e-3)), local = amount - turnNo * q;
-              const reach = order > turnNo ? 0 : order === turnNo ? local : q;
-              const touch = w.set(...act.at).applyAxisAngle(AX[axis], Math.sign(total) * Math.min(reach, 1.05));
+              const amount = Math.abs(total), turnNo = Math.min(act.fingers.length - 1, Math.floor(amount / quarter + 1e-3)), local = amount - turnNo * quarter;
+              const reach = order > turnNo ? 0 : order === turnNo ? local : quarter;
+              touch.set(...act.at).applyAxisAngle(AX[axis], Math.sign(total) * Math.min(reach, 1.05)); touch.x *= h.s;
               // Ngón thứ hai chờ ngay cạnh, búng xong thì về chỗ cũ.
-              if (order > turnNo) touch.lerp(f.home, 0.35);
-              target.lerpVectors(touch, f.home, Math.max(0, (reach - 1.05) / (q - 1.05)));
+              if (order > turnNo) touch.lerp(c.home, 0.35);
+              target.lerpVectors(touch, c.home, Math.max(0, (reach - 1.05) / (quarter - 1.05)));
             }
-            if (f.tip.distanceTo(target) > 0.01) { f.tip.lerp(target, ease); moving = true; } else f.tip.copy(target);
-            k.copy(f.knuckle).applyAxisAngle(X, h.rot); t.copy(f.tip).applyAxisAngle(X, h.rot); pole.copy(f.pole).applyAxisAngle(X, h.rot);
-            const d = k.distanceTo(t), bend = Math.sqrt(Math.max(0.09, 1.12 ** 2 - (d / 2) ** 2));
-            dir.subVectors(t, k).normalize(); pole.addScaledVector(dir, -pole.dot(dir)).normalize();
-            mid.addVectors(k, t).multiplyScalar(0.5).addScaledVector(pole, bend);
-            lay(f.palm, arm, k); lay(f.b1, k, mid); lay(f.b2, mid, t);
+            const tip = h.tips[name];
+            if (tip.distanceTo(target) > 0.01) { tip.lerp(target, ease); moving = true; } else tip.copy(target);
           }
+          if (moving || stale) skin(h);
+          any = any || moving;
         }
-        return moving;
+        stale = false;
+        return any;
       },
     };
   }

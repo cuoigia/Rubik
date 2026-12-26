@@ -38,6 +38,9 @@
     palette.none = new T.MeshStandardMaterial({ color: hex(HIDDEN), roughness: 0.7 });
 
     const root = new T.Group(); scene.add(root); // cả khối và bóng, để trượt ra/vào khi đổi thế
+    // Đánh dấu vùng khối trên màn hình để bàn tay biết chỗ nào đang che khối
+    for (const m of [plastic, ...Object.values(palette)]) Object.assign(m, { stencilWrite: true, stencilRef: 1, stencilZPass: T.ReplaceStencilOp });
+
     const cubies = [], stickers = [];
     for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) {
       const pivot = new T.Group(), m = new T.Mesh(body, plastic);
@@ -235,6 +238,7 @@
       turn, paint, swap, setAngle, stop: () => stop && stop(),
       dragging: () => !!(active && active.turn),
       showHands(on) { hands.root.visible = on; if (on) hands.update(); resize(); },
+      handsShown: () => hands.root.visible,
       setHands(...a) { hands.set(...a); dirty = true; },
       setHint(m) { hint = m; dirty = true; },
       reset() { back = false; glide(HOME.theta, HOME.phi); },

@@ -131,7 +131,10 @@ const parts = {
   await p.click('[data-case=t-sune]'); await p.click('#play'); await p.waitForFunction(() => Rubik.app.player.i === 7); await idle(); assert.ok(await same("R U R' U R U2 R'"));
   await p.click('#prev'); await p.waitForTimeout(60); await idle(); await p.click('#prev'); await p.waitForTimeout(60); await idle();
   await p.keyboard.press('KeyU'); await p.waitForTimeout(60); await idle(); assert.match(await p.textContent('#finger'), /^U2:/); await p.click('#prev'); await p.waitForTimeout(60); await idle(); assert.ok(await same("R U R' U R"));
-  await p.click('[data-view=solve]'); await p.waitForTimeout(700); await p.click('[data-act=free]'); await press(['R', "U'", 'R2']);
+  // Chỉ có trong Lộ trình
+  await p.click('[data-act=hide]'); await p.waitForTimeout(100); assert.match(await p.textContent('#finger'), /Hiện công thức/); await p.click('[data-act=hide]');
+  for (const v of ['solve', 'timer']) { await p.click(`[data-view=${v}]`); await p.waitForTimeout(700); assert.ok(await p.isHidden('#handbar'), v); assert.equal(await p.evaluate(() => Rubik.app.view.handsShown()), false, v); }
+  await p.click('[data-view=learn]'); await p.waitForTimeout(700); assert.ok(await p.evaluate(() => Rubik.app.view.handsShown()));
   await p.reload(); assert.ok(await p.isChecked('#hands'), 'nhớ lựa chọn'); await p.uncheck('#hands'); assert.equal(await p.textContent('#finger'), '');
   },
   async tran_ngang({ p }) {
