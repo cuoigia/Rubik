@@ -10,7 +10,7 @@
   // Điểm ngón chạm vào lớp lúc bắt đầu, theo toạ độ khối (nửa cạnh = 1,5).
   const T = 1.78;
   // [tay, các ngón (ngón thứ hai dùng cho nửa sau của nước 180°), điểm chạm, giá]. Khoá: chữ + chiều.
-  const pullTop = (z) => (s) => [0.15 * s, T, z], pullBack = (y) => (s) => [0.15 * s, y, -T];
+  const pullTop = (z) => (s) => [-0.45 * s, T, z], pullBack = (y) => (s) => [-0.45 * s, y, -T];
   const TRICKS = {
     'U+': [['R', ['index', 'middle'], pullBack(1), 0], ['L', ['index', 'middle'], () => [-T, 1, 0.7], 0.6]],
     'U-': [['L', ['index', 'middle'], pullBack(1), 0], ['R', ['index', 'middle'], () => [T, 1, 0.7], 0.6]],
@@ -82,18 +82,16 @@
   // ---------- Bàn tay 3D ----------
   /* Lưới tay phải có 25 khớp (vendor/hand-model.js). Tay trái là ảnh gương.
      Mỗi khung hình: đặt khớp bằng IK theo điểm chạm rồi uốn da trên CPU (1360 đỉnh mỗi tay). */
-  const SIZE = 35; // mét → đơn vị khối
+  const SIZE = 44; // mét → đơn vị khối (khối thật 5,7 cm là 52; nhỏ hơn chút để không che hết khối)
   const JOINTS = {
     thumb: ['thumb-metacarpal', 'thumb-phalanx-proximal', 'thumb-phalanx-distal', 'thumb-tip'],
     ...Object.fromEntries(['index', 'middle', 'ring', 'pinky'].map((f) => [f, ['proximal', 'intermediate', 'distal'].map((p) => `${f}-finger-phalanx-${p}`).concat(`${f}-finger-tip`)])),
   };
-  // Đầu ngón khi cầm khối (tay phải) và hướng lưng ngón cong ra.
-  const REST = {
-    index: [[1.05, 0.95, -T], [0.75, 0.3, -1]], middle: [[0.85, 0.12, -T], [0.8, 0.1, -1]], ring: [[0.95, -0.68, -T], [0.8, 0, -1]],
-    pinky: [[1.25, -1.3, -T + 0.06], [0.8, -0.2, -1]], thumb: [[0.95, -0.2, T], [0.75, 0.35, 1]],
-  };
+  /* Thế cầm tìm bằng tối ưu: mọi khớp lệch ít nhất so với tư thế tự nhiên (đốt gốc ngón cái lệch 17°),
+     không đốt nào xuyên qua khối. Hướng gập lấy từ chính khớp xương nên ngón không thể bẻ ngược. */
+  const REST = { index: [0.81, 1.1, -T], middle: [0.65, 0.11, -T], ring: [1.14, -0.88, -T], pinky: [1.15, -1.4, -T + 0.06], thumb: [1.18, 0.46, T] };
   const CURL = { thumb: [0.55, 0.75], index: [1, 0.65], middle: [1, 0.65], ring: [1, 0.65], pinky: [1, 0.65] };
-  const WRIST = [3.45, -1.75, 2.35], TILT = 0.4, YAW = 0.1;
+  const WRIST = [5.915, -2.34, 1.594], TILT = 0.605, YAW = 0.603, ROLL = 0.423;
   const SKIN = [0.56, 0.27, 0.155], HOT = [0.9, 0.03, 0.2];
   const bytes = (s, Type) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Type(u.buffer); };
 
@@ -106,14 +104,14 @@
     const bind = M.joints.map(([, p, q]) => ({ p: V(p), q: new T3.Quaternion(...q).normalize() }));
     const N = pos0.length / 3, X = new T3.Vector3(1, 0, 0), Y = new T3.Vector3(0, 1, 0), Z = new T3.Vector3(0, 0, 1), AX = [X, Y, Z];
     // Từ thế gốc của lưới (ngón chỉ -y, lòng tay -x) sang thế cầm: lòng tay áp mặt phải, ngón vòng ra sau.
-    const base = new T3.Quaternion().setFromAxisAngle(Y, YAW).multiply(new T3.Quaternion().setFromAxisAngle(X, Math.PI / 2 + TILT));
+    const base = new T3.Quaternion().setFromAxisAngle(Y, YAW).multiply(new T3.Quaternion().setFromAxisAngle(X, Math.PI / 2 + TILT)).multiply(new T3.Quaternion().setFromAxisAngle(Y, ROLL));
     const wrist0 = bind[jointNo.wrist].p, gripPoint = (p) => p.clone().sub(wrist0).multiplyScalar(SIZE).applyQuaternion(base).add(V(WRIST));
 
     const chains = {};
     for (const [name, list] of Object.entries(JOINTS)) {
       const no = list.map((j) => jointNo[j]), p = no.map((n) => bind[n].p);
       chains[name] = {
-        no, root: gripPoint(p[0]), len: [0, 1, 2].map((i) => p[i].distanceTo(p[i + 1]) * SIZE), home: V(REST[name][0]), pole: V(REST[name][1]).normalize(), curl: CURL[name],
+        no, root: gripPoint(p[0]), len: [0, 1, 2].map((i) => p[i].distanceTo(p[i + 1]) * SIZE), home: V(REST[name]), pole: Y.clone().applyQuaternion(bind[no[0]].q).applyQuaternion(base), curl: CURL[name],
         // Hệ trục gốc của từng đốt: hướng đốt + hướng mu ngón (trục Y của khớp theo chuẩn WebXR)
         frame: [0, 1, 2].map((i) => frame(p[i + 1].clone().sub(p[i]), Y.clone().applyQuaternion(bind[no[i]].q)).invert()),
       };
@@ -144,7 +142,7 @@
         if (ALPHA[i]) { colors[i] = new T3.BufferAttribute(new Float32Array(N * 4), 4); geo.setAttribute('color', colors[i]); }
         const m = new T3.Mesh(geo, mat); m.renderOrder = order; m.frustumCulled = false; g.add(m);
       });
-      const sleeve = new T3.Mesh(sleeveGeo, sleeveMat); sleeve.scale.set(1, 1, 0.8); g.add(sleeve); root.add(g);
+      const sleeve = new T3.Mesh(sleeveGeo, sleeveMat); sleeve.scale.set(1.26, 1.26, 1); g.add(sleeve); root.add(g);
       hands[side] = { P, Q, colors, sleeve, s: side === 'R' ? 1 : -1, rot: 0, tips: Object.fromEntries(Object.keys(JOINTS).map((n) => [n, chains[n].home.clone()])), hot: null };
     }
     function tint(h, hot) {
@@ -197,7 +195,7 @@
       h.P.needsUpdate = h.Q.needsUpdate = true;
       // Tay áo nối từ cổ tay, hướng ra theo cẳng tay
       const w = V(WRIST).applyAxisAngle(X, h.rot), out = Y.clone().applyQuaternion(base).applyAxisAngle(X, h.rot); out.x += 0.25; out.normalize();
-      h.sleeve.position.copy(w).addScaledVector(out, 0.35); h.sleeve.position.x *= s; n3.copy(out); n3.x *= s;
+      h.sleeve.position.copy(w).addScaledVector(out, 0.45); h.sleeve.position.x *= s; n3.copy(out); n3.x *= s;
       h.sleeve.quaternion.copy(swing.setFromUnitVectors(Y, n3));
     }
 
