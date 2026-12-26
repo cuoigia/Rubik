@@ -17,7 +17,7 @@ Số nước đo từ bộ giải trong app trên 300 khối xáo ngẫu nhiên 
 
 - **Lộ trình**: xem mẫu, tự xoay theo từng nước, che công thức, luyện thế ngẫu nhiên.
 - **Giải khối**: dẫn giải một khối xáo theo từng chặng, so sánh ba flow trên cùng một khối.
-- **Tay và ngón**: ô chọn dưới khối trong Lộ trình, hiện hai bàn tay 3D và ngón dùng cho từng nước. Thế cầm được tính sao cho ít phải đổi tay nhất.
+- **Tay và ngón**: ô chọn dưới khối trong Lộ trình, hiện hai bàn tay 3D và ngón dùng cho từng nước. Thế cầm được tính sao cho ít phải đổi tay nhất, ô chạm theo [bảng chuẩn](docs/finger-tricks.md).
 - **Bấm giờ**: cho khối 3D hoặc khối thật, có trung bình 5 và 12 lượt. Dữ liệu lưu trong trình duyệt.
 
 Chuột trái kéo trên khối để xoay lớp, chuột phải kéo để đổi góc nhìn, chuột giữa để về góc chuẩn. Trên màn hình cảm ứng, kéo ngoài khối để đổi góc nhìn. Bàn phím: `R L U D F B M E S X Y Z`, giữ `Shift` để xoay ngược, `←` `→` để lùi hoặc tiến.

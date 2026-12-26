@@ -124,7 +124,7 @@ const parts = {
   await p.setViewportSize({ width: 1280, height: 800 }); await p.click('[data-step=triggers]'); await p.waitForTimeout(450); await p.click('#hands');
   await p.click('[data-case=t-sexy]'); assert.match(await p.textContent('#finger'), /^R: Cầm ngón cái phải ở đáy/);
   const tall = await p.evaluate(() => document.getElementById('cube').clientHeight);
-  await p.click('#next'); await p.waitForTimeout(60); await idle(); assert.match(await p.textContent('#finger'), /^U: Ngón trỏ phải kéo/);
+  await p.click('#next'); await p.waitForTimeout(60); await idle(); assert.match(await p.textContent('#finger'), /^U: Ngón trỏ phải chạm mặt sau góc sau-trên-phải/);
   assert.equal(await p.evaluate(() => document.getElementById('cube').clientHeight), tall, 'khối không nhảy cỡ');
   await drag([1, 1, 1.5], [-1, 1, 1.5]); assert.ok(await same('R U'));
   await p.click('#prev'); await p.waitForTimeout(60); await idle(); assert.ok(await same('R')); assert.match(await p.textContent('#finger'), /^U:/);

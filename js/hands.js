@@ -7,21 +7,33 @@
   const NAME = { thumb: 'ngón cái', index: 'ngón trỏ', middle: 'ngón giữa', ring: 'ngón áp út', pinky: 'ngón út' };
   const SIDE = { R: 'phải', L: 'trái' };
   const THUMB = { '-1': 'ở đáy', 0: 'ở mặt trước', 1: 'ở mặt trên' };
-  // Điểm ngón chạm vào lớp lúc bắt đầu, theo toạ độ khối (nửa cạnh = 1,5).
-  const T = 1.78;
-  // [tay, các ngón (ngón thứ hai dùng cho nửa sau của nước 180°), điểm chạm, giá]. Khoá: chữ + chiều.
-  const pullTop = (z) => (s) => [-0.45 * s, T, z], pullBack = (y) => (s) => [-0.45 * s, y, -T];
+  /* Điểm chạm chuẩn: mỗi nước = tay + ngón + đúng một ô (viên, mặt). Nguồn và mức chắc chắn: docs/finger-tricks.md.
+     Nước 180° dùng hai ngón nối nhau trên cùng một ô. Khoá: chữ + chiều (+ là chiều của chữ không dấu). */
+  const trick = (hand, fingers, piece, face, how, cost = 0) => ({ hand, fingers, piece, face, how, cost });
   const TRICKS = {
-    'U+': [['R', ['index', 'middle'], pullBack(1), 0], ['L', ['index', 'middle'], () => [-T, 1, 0.7], 0.6]],
-    'U-': [['L', ['index', 'middle'], pullBack(1), 0], ['R', ['index', 'middle'], () => [T, 1, 0.7], 0.6]],
-    'D+': [['L', ['ring', 'pinky'], pullBack(-1), 0]], 'D-': [['R', ['ring', 'pinky'], pullBack(-1), 0]],
-    'E+': [['L', ['middle', 'ring'], pullBack(0), 0]], 'E-': [['R', ['middle', 'ring'], pullBack(0), 0]],
-    'F+': [['R', ['index', 'middle'], pullTop(1), 0]], 'F-': [['L', ['index', 'middle'], pullTop(1), 0]],
-    'S+': [['R', ['index', 'middle'], pullTop(0), 0]], 'S-': [['L', ['index', 'middle'], pullTop(0), 0]],
-    'B+': [['L', ['index', 'middle'], pullTop(-1), 0]], 'B-': [['R', ['index', 'middle'], pullTop(-1), 0]],
-    'M-': [['L', ['ring', 'middle'], () => [0, 0.7, -T], 0], ['R', ['ring', 'middle'], () => [0, 0.7, -T], 0.1]],
-    'M+': [['L', ['ring', 'middle'], () => [0, -1.1, -T], 0], ['R', ['ring', 'middle'], () => [0, -1.1, -T], 0.1]],
+    'U+': [trick('R', ['index', 'middle'], 'UBR', 'B', 'kéo sang phải'), trick('L', ['index', 'middle'], 'UFL', 'L', 'đẩy ra sau', 0.6)],
+    'U-': [trick('L', ['index', 'middle'], 'UBL', 'B', 'kéo sang trái'), trick('R', ['index', 'middle'], 'UFR', 'R', 'đẩy ra sau', 0.6)],
+    'D+': [trick('L', ['ring', 'pinky'], 'DBL', 'B', 'kéo sang trái')],
+    'D-': [trick('R', ['ring', 'pinky'], 'DBR', 'B', 'kéo sang phải')],
+    'F+': [trick('R', ['index', 'middle'], 'UFR', 'U', 'ấn xuống')],
+    'F-': [trick('L', ['index', 'middle'], 'UFL', 'U', 'ấn xuống')],
+    'B+': [trick('L', ['index', 'middle'], 'UBL', 'U', 'ấn xuống')],
+    'B-': [trick('R', ['index', 'middle'], 'UBR', 'U', 'ấn xuống')],
+    'M-': [trick('L', ['ring', 'middle'], 'DB', 'B', 'đẩy xuống, về phía mình'), trick('R', ['ring', 'middle'], 'DB', 'B', 'đẩy xuống, về phía mình', 0.1)],
+    'M+': [trick('R', ['index', 'middle'], 'UB', 'U', 'kéo về phía mình'), trick('L', ['index', 'middle'], 'UB', 'U', 'kéo về phía mình', 0.1)],
+    'S+': [trick('R', ['index', 'middle'], 'UR', 'U', 'ấn xuống')],
+    'S-': [trick('L', ['index', 'middle'], 'UL', 'U', 'ấn xuống')],
+    'E+': [trick('L', ['middle', 'ring'], 'BL', 'B', 'kéo sang trái')],
+    'E-': [trick('R', ['middle', 'ring'], 'BR', 'B', 'kéo sang phải')],
   };
+  const PLACE = { U: 'trên', D: 'dưới', F: 'trước', B: 'sau', L: 'trái', R: 'phải' };
+  /** 'UBR' → 'góc sau-trên-phải' */
+  const pieceName = (p) => `${p.length === 3 ? 'góc' : 'cạnh'} ${['F', 'B', 'U', 'D', 'L', 'R'].filter((c) => p.includes(c)).map((c) => PLACE[c]).join('-')}`;
+  const PAD = 0.3; // khớp đầu ngón cách mặt ô bằng độ dày thịt ngón (đo từ lưới)
+  function contact(piece, face) {
+    const f = R.facelets[R.spot(piece)[piece.indexOf(face)]], on = (h) => f.pos.map((v, i) => v + f.normal[i] * h);
+    return { at: on(0.5 + PAD), surface: on(0.545), normal: f.normal };
+  }
   const cap = (s) => s[0].toUpperCase() + s.slice(1);
   function options(token) {
     const m = R.move(token), c = token[0], up = c.toUpperCase(), half = Math.abs(m.turns) === 2, out = [];
@@ -34,11 +46,11 @@
         continue;
       }
       const sign = R.move(up).turns * d > 0 ? '+' : '-';
-      for (const [hand, fingers, at, cost] of TRICKS[up + sign]) {
-        const use = half ? fingers : fingers.slice(0, 1), push = cost >= 0.5;
-        out.push({ turns, hand, delta: 0, cost: cost + (half && sign === '-' && up !== 'M' ? 0.05 : 0) + (half && sign === '+' && up === 'M' ? 0.05 : 0),
-          act: { type: 'finger', hand, fingers: use, at: at(hand === 'R' ? -1 : 1) },
-          text: half ? `${cap(NAME[use[0]])} rồi ${NAME[use[1]]} ${SIDE[hand]}, búng liền hai cái` : `${cap(NAME[use[0]])} ${SIDE[hand]} ${push ? 'đẩy' : up === 'M' ? (sign === '-' ? 'búng mặt sau xuống' : 'đẩy mặt sau lên') : 'kéo'}` });
+      for (const k of TRICKS[up + sign]) {
+        const use = half ? k.fingers : k.fingers.slice(0, 1), awkward = half && (sign === '-') !== (up === 'M') ? 0.05 : 0;
+        out.push({ turns, hand: k.hand, delta: 0, cost: k.cost + awkward, slice: up === 'M',
+          act: { type: 'finger', hand: k.hand, fingers: use, piece: k.piece, face: k.face, ...contact(k.piece, k.face) },
+          text: `${cap(use.map((f) => NAME[f]).join(' rồi '))} ${SIDE[k.hand]} chạm mặt ${PLACE[k.face]} ${pieceName(k.piece)}, ${k.how}` });
       }
     }
     return out;
@@ -58,8 +70,10 @@
           const regrip = (g.R !== from.g.R) + (g.L !== from.g.L);
           if (o.free && regrip) continue;
           if (!o.free && (o.delta ? Math.abs(g[o.hand] + o.delta) > 1 : g[o.hand] !== 0)) continue;
+          // U và M nối nhau nên dùng hai tay khác nhau
+          const last = from.step && from.step.act, clash = last && last.type === 'finger' && last.hand === o.hand && !!o.slice !== (from.step.token[0] === 'M') && 'UM'.includes(token[0]) && 'UM'.includes(from.step.token[0]) ? 0.3 : 0;
           for (const after of o.free ? GRIPS : [{ ...g, [o.hand]: g[o.hand] + o.delta }]) {
-            const cost = from.cost + regrip + o.cost + (o.free ? 0.2 * away(after) : 0);
+            const cost = from.cost + regrip + o.cost + clash + (o.free ? 0.2 * away(after) : 0);
             const slot = next.find((n) => same(n.g, after));
             if (cost < slot.cost - 1e-9) Object.assign(slot, { cost, prev: from, step: { token, grip: g, after, turns: o.turns, act: o.act, text: o.text, regrip: ['R', 'L'].filter((h) => g[h] !== from.g[h]) } });
           }
@@ -87,11 +101,14 @@
     thumb: ['thumb-metacarpal', 'thumb-phalanx-proximal', 'thumb-phalanx-distal', 'thumb-tip'],
     ...Object.fromEntries(['index', 'middle', 'ring', 'pinky'].map((f) => [f, ['proximal', 'intermediate', 'distal'].map((p) => `${f}-finger-phalanx-${p}`).concat(`${f}-finger-tip`)])),
   };
-  /* Thế cầm tìm bằng tối ưu: mọi khớp lệch ít nhất so với tư thế tự nhiên (đốt gốc ngón cái lệch 17°),
-     không đốt nào xuyên qua khối. Hướng gập lấy từ chính khớp xương nên ngón không thể bẻ ngược. */
-  const REST = { index: [0.81, 1.1, -T], middle: [0.65, 0.11, -T], ring: [1.14, -0.88, -T], pinky: [1.15, -1.4, -T + 0.06], thumb: [1.18, 0.46, T] };
+  /* Thế cầm chuẩn (home grip): trỏ, giữa, áp út lần lượt trên ba ô mặt sau của lớp ngoài, út đỡ đáy, cái ở mặt trước.
+     Vị trí cổ tay tìm bằng tối ưu để mọi khớp gần tư thế tự nhiên nhất mà không xuyên qua khối;
+     hướng gập lấy từ chính khớp xương nên ngón không thể bẻ ngược. */
+  const T = 1.5 + PAD;
+  const REST = { index: contact('UBR', 'B').at, middle: contact('BR', 'B').at, ring: contact('DBR', 'B').at, pinky: [1, -T, -1.05], thumb: [1, -0.05, T] };
   const CURL = { thumb: [0.55, 0.75], index: [1, 0.65], middle: [1, 0.65], ring: [1, 0.65], pinky: [1, 0.65] };
-  const WRIST = [5.915, -2.34, 1.594], TILT = 0.605, YAW = 0.603, ROLL = 0.423;
+  const WRIST = [5.875, -2.322, 2.245], TILT = 0.493, YAW = 0.594, ROLL = 0.335;
+  const FLICK = 0.9; // ngón đi cùng lớp khoảng 50° rồi nhả, lớp tự trôi nốt
   const SKIN = [0.56, 0.27, 0.155], HOT = [0.9, 0.03, 0.2];
   const bytes = (s, Type) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Type(u.buffer); };
 
@@ -133,6 +150,15 @@
     const sleeveGeo = new T3.LatheGeometry([[1.0, 0], [1.13, 0.03], [1.17, 0.16], [1.17, 0.7], [1.1, 0.82], [1.16, 0.95], [1.35, 3], [1.6, 7]].map((p) => new T3.Vector2(...p)), 40);
     const sleeveMat = new T3.MeshStandardMaterial({ color: new T3.Color('#f2f3f7').convertSRGBToLinear(), roughness: 0.85, side: T3.DoubleSide });
 
+    let act = null;
+    // Vòng tròn đánh dấu đúng ô cần chạm, thấy được cả khi ô ở mặt khuất
+    const mark = new T3.Group(), flat = (color) => new T3.MeshBasicMaterial({ color, transparent: true, depthTest: false, side: T3.DoubleSide });
+    [[new T3.RingGeometry(0.27, 0.36, 36), 0xffffff], [new T3.CircleGeometry(0.17, 28), 0xff2f7e]].forEach(([g, c]) => { const m = new T3.Mesh(g, flat(c)); m.renderOrder = 6; mark.add(m);
+      // Ô ở mặt khuất: vòng mờ và rỗng ruột, để không nhầm với ô phía trước
+      m.onBeforeRender = (_, __, cam) => { const seen = act && act.at && cam.position.dot(V(act.normal)) > 1.5; m.material.opacity = seen ? 1 : g.type === 'CircleGeometry' ? 0 : 0.7; };
+    });
+    mark.visible = false; root.add(mark);
+
     const hands = {};
     for (const side of ['R', 'L']) {
       const g = new T3.Group(), P = new T3.BufferAttribute(new Float32Array(N * 3), 3), Q = new T3.BufferAttribute(new Float32Array(N * 3), 3), colors = [];
@@ -143,7 +169,7 @@
         const m = new T3.Mesh(geo, mat); m.renderOrder = order; m.frustumCulled = false; g.add(m);
       });
       const sleeve = new T3.Mesh(sleeveGeo, sleeveMat); sleeve.scale.set(1.26, 1.26, 1); g.add(sleeve); root.add(g);
-      hands[side] = { P, Q, colors, sleeve, s: side === 'R' ? 1 : -1, rot: 0, tips: Object.fromEntries(Object.keys(JOINTS).map((n) => [n, chains[n].home.clone()])), hot: null };
+      hands[side] = { P, Q, colors, sleeve, s: side === 'R' ? 1 : -1, rot: 0, shift: new T3.Vector3(), tips: Object.fromEntries(Object.keys(JOINTS).map((n) => [n, chains[n].home.clone()])), hot: null };
     }
     function tint(h, hot) {
       const key = hot.join(); if (h.hot === key) return; h.hot = key;
@@ -158,25 +184,25 @@
     const boneM = M.joints.map(() => new T3.Matrix4()), I = new T3.Matrix4(), size3 = new T3.Vector3(SIZE, SIZE, SIZE);
     const setBone = (n, q, p) => boneM[n].compose(p, q, size3).multiply(I.makeTranslation(-bind[n].p.x, -bind[n].p.y, -bind[n].p.z));
     /** Đặt ba đốt để đầu ngón tới tip: chọn độ cong bằng chia đôi rồi xoay cả ngón về đúng hướng. */
-    function pose(c, tip) {
-      const chord = tip.clone().sub(c.root), d = chord.length(), dir = chord.divideScalar(d), [l1, l2, l3] = c.len;
+    function pose(c, tip, shift) {
+      const root = c.root.clone().add(shift), chord = tip.clone().sub(root), d = chord.length(), dir = chord.divideScalar(d), [l1, l2, l3] = c.len;
       const up = c.pole.clone().addScaledVector(dir, -c.pole.dot(dir)).normalize();
       const end = (b) => { const a = b * c.curl[0], e = a + b * c.curl[1]; return [l1 + l2 * Math.cos(a) + l3 * Math.cos(e), -l2 * Math.sin(a) - l3 * Math.sin(e)]; };
       let lo = 0, hi = 1.75;
       for (let i = 0; i < 18; i++) { const b = (lo + hi) / 2; if (Math.hypot(...end(b)) > d) lo = b; else hi = b; }
-      const [ex, ey] = end(lo), lift = -Math.atan2(ey, ex), p = c.root.clone(), stretch = Math.max(1, d / (l1 + l2 + l3));
+      const [ex, ey] = end(lo), lift = -Math.atan2(ey, ex), p = root.clone();
       [0, c.curl[0], c.curl[0] + c.curl[1]].forEach((k, i) => {
         const a = lift - lo * k, seg = dir.clone().multiplyScalar(Math.cos(a)).addScaledVector(up, Math.sin(a)), back = up.clone().multiplyScalar(Math.cos(a)).addScaledVector(dir, -Math.sin(a));
         const q = frame(seg, back).multiply(c.frame[i]);
         setBone(c.no[i], q, p);
-        p.addScaledVector(seg, c.len[i] * stretch);
+        p.addScaledVector(seg, c.len[i]);
         if (i === 2) setBone(c.no[3], q, p);
       });
     }
     const swing = new T3.Quaternion(), spin = new T3.Matrix4(), n3 = new T3.Vector3();
     function skin(h) {
-      M.joints.forEach((_, n) => setBone(n, base, gripPoint(bind[n].p)));
-      for (const n in chains) pose(chains[n], h.tips[n]);
+      M.joints.forEach((_, n) => setBone(n, base, gripPoint(bind[n].p).add(h.shift)));
+      for (const n in chains) pose(chains[n], h.tips[n], h.shift);
       // Cổ tay xoay quanh trục R/L
       spin.makeRotationX(h.rot);
       const e = boneM.map((m) => m.premultiply(spin).elements), P = h.P.array, Q = h.Q.array, s = h.s;
@@ -194,19 +220,20 @@
       }
       h.P.needsUpdate = h.Q.needsUpdate = true;
       // Tay áo nối từ cổ tay, hướng ra theo cẳng tay
-      const w = V(WRIST).applyAxisAngle(X, h.rot), out = Y.clone().applyQuaternion(base).applyAxisAngle(X, h.rot); out.x += 0.25; out.normalize();
+      const w = V(WRIST).add(h.shift).applyAxisAngle(X, h.rot), out = Y.clone().applyQuaternion(base).applyAxisAngle(X, h.rot); out.x += 0.25; out.normalize();
       h.sleeve.position.copy(w).addScaledVector(out, 0.45); h.sleeve.position.x *= s; n3.copy(out); n3.x *= s;
       h.sleeve.quaternion.copy(swing.setFromUnitVectors(Y, n3));
     }
 
-    let grip = { R: 0, L: 0 }, act = null, axis = -1, layers = null, done = 0, turning = null, stale = true;
-    const target = new T3.Vector3(), touch = new T3.Vector3(), quarter = Math.PI / 2;
+    let grip = { R: 0, L: 0 }, axis = -1, layers = null, done = 0, turning = null, stale = true;
+    const target = new T3.Vector3(), touch = new T3.Vector3(), lean = new T3.Vector3(), quarter = Math.PI / 2;
     return {
       root,
       /** step: một phần tử của fingerPlan (hoặc null); doneTurns: phần đã xoay của nước 180°. */
       set(g, step, doneTurns = 0) {
         grip = g; act = step && step.act; done = (-doneTurns * Math.PI) / 2; stale = true;
         if (step) { const m = R.move(step.token); axis = m.axis; layers = m.layers.join(); }
+        if (act && act.at) { mark.position.set(...act.surface); mark.lookAt(root.localToWorld(V(act.surface).add(V(act.normal)))); }
         for (const side of ['R', 'L']) tint(hands[side], act && act.hand === side ? (act.type === 'finger' ? act.fingers : ['thumb']) : []);
       },
       turn(a, l, angle) { turning = act && l && a === axis && [...l].sort((x, y) => x - y).join() === layers ? angle : null; },
@@ -214,26 +241,32 @@
       update() {
         if (!root.visible) return false;
         let any = false;
+        mark.visible = !!(act && act.at) && !turning;
         const total = done + (turning || 0), ease = turning ? 0.6 : 0.28;
         for (const side of ['R', 'L']) {
           const h = hands[side], wrist = act && act.type === 'wrist' && act.hand === side;
           let moving = false;
           const want = (-grip[side] * Math.PI) / 2 + (wrist ? total : 0);
           if (Math.abs(want - h.rot) > 0.004) { h.rot += (want - h.rot) * (wrist && turning ? 0.85 : 0.28); moving = true; } else h.rot = want;
+          lean.set(0, 0, 0);
           for (const [name, c] of Object.entries(chains)) {
             target.copy(c.home);
             const order = act && act.type === 'finger' && act.hand === side ? act.fingers.indexOf(name) : -1;
             if (order >= 0) {
               const amount = Math.abs(total), turnNo = Math.min(act.fingers.length - 1, Math.floor(amount / quarter + 1e-3)), local = amount - turnNo * quarter;
               const reach = order > turnNo ? 0 : order === turnNo ? local : quarter;
-              touch.set(...act.at).applyAxisAngle(AX[axis], Math.sign(total) * Math.min(reach, 1.05)); touch.x *= h.s;
+              touch.set(...act.at).applyAxisAngle(AX[axis], Math.sign(total) * Math.min(reach, FLICK)); touch.x *= h.s;
               // Ngón thứ hai chờ ngay cạnh, búng xong thì về chỗ cũ.
               if (order > turnNo) touch.lerp(c.home, 0.35);
-              target.lerpVectors(touch, c.home, Math.max(0, (reach - 1.05) / (quarter - 1.05)));
+              // Ngón không đủ dài thì cả bàn tay nhích theo, như khi cầm thật
+              const need = touch.distanceTo(c.root) - 0.95 * (c.len[0] + c.len[1] + c.len[2]);
+              if (order === turnNo && need > 0) lean.copy(touch).sub(c.root).setLength(need);
+              target.lerpVectors(touch, c.home, Math.max(0, (reach - FLICK) / (quarter - FLICK)));
             }
             const tip = h.tips[name];
             if (tip.distanceTo(target) > 0.01) { tip.lerp(target, ease); moving = true; } else tip.copy(target);
           }
+          if (h.shift.distanceTo(lean) > 0.01) { h.shift.lerp(lean, ease); moving = true; } else h.shift.copy(lean);
           if (moving || stale) skin(h);
           any = any || moving;
         }
@@ -242,5 +275,5 @@
       },
     };
   }
-  Object.assign(R, { fingerPlan, fingerText, createHands, HOME_GRIP: { R: 0, L: 0 } });
+  Object.assign(R, { TRICKS, fingerPlan, fingerText, createHands, HOME_GRIP: { R: 0, L: 0 } });
 })((globalThis.Rubik = globalThis.Rubik || {}));
