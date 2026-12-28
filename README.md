@@ -16,6 +16,7 @@ Số nước đo từ bộ giải trong app trên 300 khối xáo ngẫu nhiên 
 ## Tính năng
 
 - **Lộ trình**: xem mẫu, tự xoay theo từng nước, che công thức, luyện thế ngẫu nhiên.
+- **Mục đích của công thức**: viên mục tiêu có khung, ô đích có khung nét đứt, đường cong nối hai nơi, kèm một câu nói rõ việc cần làm. Tính tự động từ thế đầu và thế cuối.
 - **Giải khối**: dẫn giải một khối xáo theo từng chặng, so sánh ba flow trên cùng một khối.
 - **Tay và ngón**: ô chọn dưới khối trong Lộ trình, hiện hai bàn tay 3D và ngón dùng cho từng nước. Thế cầm được tính sao cho ít phải đổi tay nhất, ô chạm theo [bảng chuẩn](docs/finger-tricks.md).
 - **Bấm giờ**: cho khối 3D hoặc khối thật, có trung bình 5 và 12 lượt. Dữ liệu lưu trong trình duyệt.
@@ -29,6 +30,7 @@ Chuột trái kéo trên khối để xoay lớp, chuột phải kéo để đ�
 - `js/solver.js`: bộ giải theo từng flow, sinh 41 ca F2L
 - `js/lessons.js`: nội dung bài học
 - `js/hands.js`: chọn ngón cho từng nước, bàn tay 3D
+- `js/intent.js`: suy ra viên mục tiêu, ô đích và các cụm của công thức
 - `js/view3d.js`: khối 3D và hình nhỏ
 - `js/app.js`: giao diện
 - `vendor/`: Three.js r128 (MIT), lưới bàn tay của WebXR Input Profiles (MIT) và font Be Vietnam Pro (OFL)

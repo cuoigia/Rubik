@@ -24,7 +24,7 @@
       return v;
     } catch (e) {
       $('loading').textContent = 'Trình duyệt này không bật được WebGL nên chưa vẽ được khối 3D.';
-      return { turn: async () => {}, swap: async () => {}, paint() {}, setAngle() {}, stop() {}, setHint() {}, showHands() {}, setHands() {}, reset() {}, flip() { return false; }, dragging: () => false };
+      return { turn: async () => {}, swap: async () => {}, paint() {}, setAngle() {}, stop() {}, setIntent() {}, lookDown() {}, showHands() {}, setHands() {}, reset() {}, flip() { return false; }, dragging: () => false };
     }
   })();
 
@@ -62,19 +62,33 @@
     busy = true;
     while (queue.length) await queue.shift()();
     busy = false;
-    refreshHint(); if (player) syncHands();
+    refreshIntent(); if (player) syncHands();
   }
   async function turn(axis, layers, turns, from, dur) {
     const e = epoch;
     await view.turn(axis, layers, from, (-turns * Math.PI) / 2, dur);
     if (e !== epoch) return false; // khối đã bị thay giữa chừng
     state = R.apply(state, R.tokenOf(axis, layers, turns));
-    view.paint(state, mask);
+    view.paint(state, mask); refreshIntent();
     return true;
   }
-  function refreshHint() {
-    const m = !quiz && mode !== 'timer' && player && !player.covered && expected();
-    view.setHint(m ? { axis: m.axis, layers: m.layers, turns: remaining() } : null);
+  /** Cho thấy công thức đang nhắm vào viên nào, đích ở đâu. withPath: vẽ thêm đường đi (chỉ khi khối đứng yên). */
+  function refreshIntent(withPath = !playing) {
+    const it = !quiz && mode !== 'timer' && player && player.intent, text = $('goal');
+    text.hidden = !it; view.lookDown(!!it && it.top);
+    if (!it) { view.setIntent(null); return; }
+    const i = player.i, done = i === player.tokens.length, g = R.segmentAt(it, i);
+    text.textContent = done ? g.done : g.text; text.classList.toggle('done', done);
+    if (swapping) { view.setIntent(null); return; } // khối cũ đang trượt ra
+    const half = player.pending && R.isRotation(player.tokens[i]), to = done || half ? [] : R.intentTargets(it, g, i), slots = [], paths = [];
+    to.forEach((unit, k) => {
+      const ids = g.units[k], from = ids.map((id) => state.indexOf(id));
+      if (unit.every((p, n) => p === from[n])) return;
+      slots.push(...unit.filter((p) => !g.ids.includes(state[p]))); // viên đổi chỗ cho nhau: đích đã có khung sẵn
+      // Cặp F2L gồm hai viên: góc (3 ô) và cạnh (2 ô)
+      if (withPath) for (const n of ids.length === 5 ? [0, 3] : [0]) if (ids.length !== 5 || unit[n] !== from[n]) paths.push([from[n], unit[n]]);
+    });
+    view.setIntent({ ids: g.ids, slots, paths, bright: it.bright, done });
   }
   function setState(s, m) {
     epoch++; queue.length = 0; playing = false;
@@ -85,7 +99,7 @@
     // Thế khối nhảy sang chỗ khác: cho thấy rõ đây là một khối mới.
     const e = epoch;
     swapping = true;
-    run(async () => { await view.swap(s, mask); if (e === epoch) swapping = false; });
+    run(async () => { await view.swap(s, mask); if (e === epoch) { swapping = false; refreshIntent(); } });
   }
   const idle = async () => { while (busy) await new Promise((ok) => setTimeout(ok, 20)); };
   let toastTimer;
@@ -148,11 +162,11 @@
   function load(tokens, start, m, opt = {}) {
     quiz = null; quizAgain = null;
     setState(start, m);
-    player = { tokens, i: 0, pending: 0, start, byHand: 0, ...opt };
-    renderPlayer(); refreshHint();
+    player = { tokens, i: 0, pending: 0, start, byHand: 0, ...opt, intent: opt.key ? R.intent(start, tokens, opt.key) : null };
+    renderPlayer(); refreshIntent();
   }
   function advance() {
-    player.i++; player.pending = 0; syncHands();
+    player.i++; player.pending = 0; syncHands(); refreshIntent();
     renderPlayer();
     if (player.i === player.tokens.length) {
       playing = false;
@@ -179,31 +193,38 @@
       } else if (player.i > 0) {
         const m = R.move(player.tokens[player.i - 1]), q = turnsAt(player.i - 1);
         if (handsOn() && !player.covered) showStep(planOf(player), player.i - 1, q);
-        if (await turn(m.axis, m.layers, -q, 0, 200)) { player.i--; player.byHand = Math.min(player.byHand, player.i); syncHands(); }
+        if (await turn(m.axis, m.layers, -q, 0, 200)) { player.i--; player.byHand = Math.min(player.byHand, player.i); syncHands(); refreshIntent(); }
       }
       renderPlayer();
     });
   }
   async function play() {
-    if (playing) { playing = false; renderPlayer(); return; }
+    if (playing) { playing = false; renderPlayer(); refreshIntent(); return; }
     if (!player || (busy && !swapping)) return;
     if (player.i === player.tokens.length) restart();
     const id = ++playId, fresh = swapping;
-    playing = true; renderPlayer(); view.setHint(null);
+    playing = true; renderPlayer();
     const p = player, alive = () => playing && player === p && id === playId;
     await idle();
     if (fresh) await new Promise((ok) => setTimeout(ok, 250)); // kịp nhìn thế ban đầu
+    const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
     while (alive() && expected()) {
+      // Đầu mỗi chặng dừng lại cho thấy viên nào sắp đi đâu, rồi mới xoay
+      if (p.intent && p.intent.segments.some((g) => g.from === p.i)) {
+        refreshIntent(true); await wait(1200 - store.speed * 90);
+        if (!alive()) break;
+        refreshIntent(false);
+      }
       await stepForward();
       await new Promise((ok) => setTimeout(ok, duration() * 0.25));
     }
-    if (player === p && id === playId) { playing = false; renderPlayer(); refreshHint(); }
+    if (player === p && id === playId) { playing = false; renderPlayer(); refreshIntent(); }
   }
   function restart() {
     if (!player) return;
     setState(player.start, mask);
     player.i = 0; player.pending = 0; player.byHand = 0;
-    renderPlayer(); refreshHint();
+    renderPlayer(); refreshIntent();
   }
   function renderPlayer() {
     const has = !!player && !quiz && mode !== 'timer';
@@ -212,10 +233,13 @@
     $('undo').hidden = has || mode === 'timer';
     if (!has) return;
     const list = $('tokens');
-    list.classList.toggle('covered', !!player.covered);
-    list.innerHTML = player.tokens.map((t, i) => `<li><button type="button" data-i="${i}" class="${i < player.i ? 'done' : i === player.i ? 'now' : ''}" ${i === player.i ? 'aria-current="step"' : ''}>${player.covered && i >= player.i ? '?' : t}</button></li>`).join('');
+    list.classList.toggle('covered', !!player.covered); list.classList.toggle('repeat', !!player.intent && player.intent.repeat);
+    const cell = (t, i) => `<button type="button" data-i="${i}" class="${i < player.i ? 'done' : i === player.i ? 'now' : ''}" ${i === player.i ? 'aria-current="step"' : ''}>${player.covered && i >= player.i ? '?' : t}</button>`;
+    // Mỗi cụm là một việc: nhãn cho biết các nước đó để làm gì
+    const parts = player.intent ? player.intent.phases : [{ from: 0, to: player.tokens.length, label: '' }];
+    list.innerHTML = parts.map((g) => `<li class="${player.i >= g.to ? 'past' : player.i >= g.from ? 'on' : ''}">${g.label ? `<small>${g.label}</small>` : ''}<div>${player.tokens.slice(g.from, g.to).map((t, k) => cell(t, g.from + k)).join('')}</div></li>`).join('');
     const now = list.querySelector('.now');
-    if (now) { const a = now.parentNode; list.scrollLeft = a.offsetLeft - list.offsetLeft - list.clientWidth / 2 + 20; list.scrollTop = a.offsetTop - list.offsetTop - 40; }
+    if (now) { const a = now.getBoundingClientRect(), b = list.getBoundingClientRect(); list.scrollLeft += a.left - b.left - b.width / 2 + 20; list.scrollTop += a.top - b.top - 44; }
     $('play').textContent = playing ? 'Dừng' : player.i && player.i < player.tokens.length ? 'Chạy tiếp' : 'Xem mẫu';
     $('prev').disabled = playing || (!player.i && !player.pending); $('next').disabled = playing || player.i === player.tokens.length;
   }
@@ -230,7 +254,7 @@
     current = c;
     caption(c.name, c.note || (st.title !== c.name ? st.title : ''));
     load(R.parse(c.alg), R.caseState(c), maskOf(st, c), {
-      covered: hideAlg,
+      covered: hideAlg, key: st.id,
       onDone(byHand) {
         if (byHand) { store.known[c.id] = 1; save(); render(); }
         const i = st.cases.indexOf(c), next = st.cases[i + 1];
@@ -250,7 +274,7 @@
       do s = R.apply(R.caseState(c), pick([[], ['U'], ['U2'], ["U'"]])); while (goal(s));
     }
     current = null; player = null; quizAgain = null;
-    setState(s, maskOf(st)); view.setHint(null);
+    setState(s, maskOf(st));
     quiz = { goal, case: c, t0: performance.now(), hint, start: s, again: st };
     run(async () => { if (quiz) quiz.t0 = performance.now(); });
     caption('Tự nhận ra và giải', st.title);
@@ -265,7 +289,7 @@
       tokens = [...u, ...alg];
     } else tokens = q.hint;
     caption(q.case ? q.case.name : 'Lời giải ngắn nhất', `${R.countMoves(tokens)} nước`);
-    load(tokens, q.start, mask, {});
+    load(tokens, q.start, mask, { key: st.id });
     quizAgain = st; render();
   }
   function renderLearn() {
@@ -336,12 +360,12 @@
     solve.at = n;
     if (n >= plan.length) {
       player = null; quiz = null;
-      setState(plan.length ? R.apply(solve.states[plan.length - 1], plan[plan.length - 1].moves) : solve.start); view.setHint(null);
+      setState(plan.length ? R.apply(solve.states[plan.length - 1], plan[plan.length - 1].moves) : solve.start);
       caption('Khối đã giải xong', plan.length ? `${total(plan)} nước` : '');
     } else {
       const g = plan[n];
       caption(g.title, g.why);
-      load(g.moves, solve.states[n], null, { onDone() { goStage(n + 1); if (n + 1 < plan.length) toast(`Xong ${g.title}. Tiếp: ${plan[n + 1].title}`); else toast('Khối đã giải xong!', 4000); } });
+      load(g.moves, solve.states[n], null, { key: g.key, onDone() { goStage(n + 1); if (n + 1 < plan.length) toast(`Xong ${g.title}. Tiếp: ${plan[n + 1].title}`); else toast('Khối đã giải xong!', 4000); } });
     }
     render(); renderPlayer();
   }
@@ -371,7 +395,7 @@
   function newRound() {
     cancelAnimationFrame(T.raf);
     T.scramble = R.scramble(); T.phase = 'ready';
-    player = null; quiz = null; setState(R.apply(R.solved(), T.scramble)); view.setHint(null);
+    player = null; quiz = null; setState(R.apply(R.solved(), T.scramble));
     clock(0); $('clock').classList.remove('ready');
     caption(store.timerMode === 'virtual' ? 'Xoay là chạy giờ' : 'Xáo khối thật theo chuỗi bên cạnh', store.timerMode === 'virtual' ? 'Ngắm bao lâu cũng được, xoay cả khối không tính giờ' : 'Khối 3D cho thấy thế đúng sau khi xáo');
     render(); renderPlayer();
@@ -487,9 +511,9 @@
     else if (d.act === 'quiz') startQuiz(st);
     else if (d.act === 'reveal') reveal();
     else if (d.act === 'quit') { quiz = null; enterLearn(); }
-    else if (d.act === 'hide') { hideAlg = !hideAlg; if (player) { player.covered = hideAlg; renderPlayer(); refreshHint(); } render(); }
+    else if (d.act === 'hide') { hideAlg = !hideAlg; if (player) { player.covered = hideAlg; renderPlayer(); refreshIntent(); } render(); }
     else if (d.act === 'scramble') newSolve(R.scramble());
-    else if (d.act === 'free') { queue.length = 0; playing = false; player = null; undoStack = []; view.setHint(null); caption('Tự giải', 'Bí thì bấm Dẫn từ thế này'); render(); renderPlayer(); }
+    else if (d.act === 'free') { queue.length = 0; playing = false; player = null; undoStack = []; refreshIntent(); caption('Tự giải', 'Bí thì bấm Dẫn từ thế này'); render(); renderPlayer(); }
     else if (d.act === 'guide') { if (busy) return; solve.start = state; plan(); }
     else if (d.act === 'round') newRound();
   }
@@ -507,7 +531,7 @@
   $('undo').onclick = () => { if (busy) return; const t = undoStack.pop(); if (!t) return toast('Chưa có nước nào để lùi'); const m = R.move(t); run(() => turn(m.axis, m.layers, -m.turns, 0, 150)); };
   $('home').onclick = () => { view.reset(); $('flip').setAttribute('aria-pressed', false); };
   $('flip').onclick = () => $('flip').setAttribute('aria-pressed', view.flip());
-  const applyHands = () => { view.showHands(!!handsOn()); $('finger').textContent = ''; syncHands(); refreshHint(); };
+  const applyHands = () => { view.showHands(!!handsOn()); $('finger').textContent = ''; syncHands(); refreshIntent(); };
   $('hands').checked = !!store.hands;
   $('hands').onchange = (e) => { store.hands = e.target.checked; save(); applyHands(); };
   $('speed').value = store.speed;

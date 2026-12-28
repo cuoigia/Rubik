@@ -37,9 +37,13 @@
     for (const k in COLORS) palette[k] = new T.MeshStandardMaterial({ color: hex(COLORS[k]), roughness: 0.38 });
     palette.none = new T.MeshStandardMaterial({ color: hex(HIDDEN), roughness: 0.7 });
 
+    // Các viên không phải mục tiêu lùi về phía sau
+    const dim = {};
+    for (const k in palette) { dim[k] = palette[k].clone(); dim[k].color.lerp(hex('#15171c'), 0.62); }
+
     const root = new T.Group(); scene.add(root); // cả khối và bóng, để trượt ra/vào khi đổi thế
     // Đánh dấu vùng khối trên màn hình để bàn tay biết chỗ nào đang che khối
-    for (const m of [plastic, ...Object.values(palette)]) Object.assign(m, { stencilWrite: true, stencilRef: 1, stencilZPass: T.ReplaceStencilOp });
+    for (const m of [plastic, ...Object.values(palette), ...Object.values(dim)]) Object.assign(m, { stencilWrite: true, stencilRef: 1, stencilZPass: T.ReplaceStencilOp });
 
     const cubies = [], stickers = [];
     for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) {
@@ -64,32 +68,67 @@
 
     const hands = R.createHands(T, root);
 
-    // Mũi tên chỉ nước kế tiếp: dải cong ôm quanh lớp cần xoay
-    const arrow = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ color: 0xffffff, side: T.DoubleSide }));
-    arrow.visible = false; scene.add(arrow);
-    let hint = null;
-    const PLANE = [[1, 2, 0], [2, 0, 1], [0, 1, 2]];
-    function drawArrow() {
-      arrow.visible = !!hint;
-      if (!hint) return;
-      const [u, v, w] = PLANE[hint.axis], mid = hint.layers.reduce((a, b) => a + b, 0) / hint.layers.length;
-      const cam = [camera.position.x, camera.position.y, camera.position.z];
-      const facing = Math.atan2(cam[v], cam[u]), dir = -Math.sign(hint.turns), span = Math.abs(hint.turns) === 2 ? 2.3 : 1.35;
-      const verts = [], N = 28, rad = 2.3, half = hint.layers.length === 3 ? 0.2 : 0.09, head = 0.3;
-      const pt = (a, off) => { const p = [0, 0, 0]; p[u] = rad * Math.cos(a); p[v] = rad * Math.sin(a); p[w] = mid + off; return p; };
-      const a0 = facing - dir * span / 2, a1 = facing + dir * (span / 2 - head);
-      for (let i = 0; i < N; i++) {
-        const a = a0 + (a1 - a0) * i / N, b = a0 + (a1 - a0) * (i + 1) / N;
-        verts.push(...pt(a, -half), ...pt(b, -half), ...pt(b, half), ...pt(a, -half), ...pt(b, half), ...pt(a, half));
+    /* Mục đích của công thức: khung liền quanh viên mục tiêu (đi theo viên), khung nét đứt ở ô đích,
+       đường cong nối hai nơi. Phần bị khối che vẫn hiện mờ. */
+    const goalMat = {};
+    for (const [k, color] of [['aim', '#ffffff'], ['done', '#4dff9a'], ['ink', '#14171f']]) {
+      const base = { color: hex(color), side: T.DoubleSide };
+      goalMat[k] = [new T.MeshBasicMaterial(base), new T.MeshBasicMaterial({ ...base, transparent: true, opacity: 0.38, depthFunc: T.GreaterDepth, depthWrite: false })];
+    }
+    const both = (geo, parent) => goalMat.aim.map((mat, k) => { const m = new T.Mesh(geo, mat); m.renderOrder = k; m.visible = false; parent.add(m); return m; });
+    const frame = (() => { const s = round(0.98, 0.12); s.holes.push(round(0.81, 0.13)); return new T.ShapeGeometry(s, 5); })();
+    const dashes = (() => {
+      const v = [], rect = (x0, y0, x1, y1) => v.push(x0, y0, 0, x1, y0, 0, x1, y1, 0, x0, y0, 0, x1, y1, 0, x0, y1, 0), a = 0.49, b = 0.39;
+      for (const c of [-0.36, 0, 0.36]) for (const s of [-1, 1]) { rect(c - 0.11, s * a, c + 0.11, s * b); rect(s * a, c - 0.11, s * b, c + 0.11); }
+      const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(v, 3)); return geo;
+    })();
+    const goalRoot = new T.Group(); root.add(goalRoot);
+    const marks = stickers.map((m) => { const g = new T.Group(); g.position.z = 0.036; m.add(g); return both(frame, g); });
+    const slots = R.facelets.map((f) => { const g = new T.Group(), n = new T.Vector3(...f.normal); g.position.set(...f.pos).addScaledVector(n, 0.55); g.lookAt(g.position.clone().add(n)); goalRoot.add(g); return both(dashes, g); });
+    const paths = new T.Group(); goalRoot.add(paths);
+    function drawPath(from, to) {
+      const a = new T.Vector3(...from), b = new T.Vector3(...to), r = Math.max(...from.map(Math.abs)) && a.length() + 0.5, u = a.clone().normalize(), w = b.clone().normalize(), pts = [], N = 26, flat = from[1] === 1 && to[1] === 1 && from.join() !== to.join();
+      if (u.distanceTo(w) < 0.01) { // lật hoặc xoay tại chỗ: vòng tròn hở quanh viên
+        const e = new T.Vector3(0, 1, 0).cross(u).normalize(), f = u.clone().cross(e);
+        for (let i = 0; i <= N; i++) { const t = -2.4 + 4.8 * i / N; pts.push(u.clone().multiplyScalar(r + 0.12).addScaledVector(e, 0.42 * Math.cos(t)).addScaledVector(f, 0.42 * Math.sin(t))); }
+      } else if (flat) { // hai viên cùng ở tầng trên: vẽ ngay trên mặt trên như sơ đồ PLL
+        const p = new T.Vector3(from[0], 1.68, from[2]), d = new T.Vector3(to[0], 1.68, to[2]).sub(p), len = d.length(), side = new T.Vector3(d.z, 0, -d.x).normalize();
+        d.setLength(len - 0.3); p.addScaledVector(d, 0.15 / len);
+        for (let i = 0; i <= N; i++) { const t = i / N; pts.push(p.clone().addScaledVector(d, t).addScaledVector(side, 0.17 * Math.sin(Math.PI * t))); }
+      } else {
+        let axis = u.clone().cross(w);
+        if (axis.length() < 0.01) axis = Math.abs(u.y) > 0.9 ? new T.Vector3(1, 0, 0) : new T.Vector3(0, 1, 0).cross(u);
+        axis.normalize();
+        const angle = u.angleTo(w);
+        // Lệch sang một bên để hai viên đổi chỗ cho nhau có hai đường riêng
+        for (let i = 0; i <= N; i++) { const t = i / N, h = Math.sin(Math.PI * t); pts.push(u.clone().applyAxisAngle(axis, angle * t).multiplyScalar(r + 0.45 * h).addScaledVector(axis, 0.24 * h)); }
       }
-      verts.push(...pt(a1, -half * 2.4), ...pt(a1 + dir * head, 0), ...pt(a1, half * 2.4));
-      arrow.geometry.dispose();
-      arrow.geometry = new T.BufferGeometry();
-      arrow.geometry.setAttribute('position', new T.Float32BufferAttribute(verts, 3));
+      const tip = pts[N], dir = tip.clone().sub(pts[N - 3]).normalize(), curve = new T.CatmullRomCurve3(pts.slice(0, N - 1));
+      const cone = new T.ConeGeometry(flat ? 0.12 : 0.15, flat ? 0.28 : 0.34, 14); cone.applyMatrix4(new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), dir))); cone.translate(...tip.clone().addScaledVector(dir, -0.12).toArray());
+      for (const geo of [new T.TubeGeometry(curve, 36, flat ? 0.035 : 0.045, 8), cone, new T.SphereGeometry(flat ? 0.07 : 0.1, 14, 10).translate(...pts[0].toArray())]) both(geo, paths).forEach((m, k) => { m.visible = true; if (flat) m.material = goalMat.ink[k]; });
+    }
+    let look = null, painted = [null, null];
+    /** o: {ids, slots, paths:[[từ, đến]], bright, done} hoặc null */
+    function setIntent(o) {
+      look = o;
+      paths.children.forEach((m) => m.geometry.dispose()); paths.clear();
+      slots.forEach((g, p) => g.forEach((m) => (m.visible = !!o && !o.done && o.slots.includes(p))));
+      if (o && !o.done) o.paths.forEach(([a, b]) => drawPath(R.facelets[a].pos, R.facelets[b].pos));
+      colour();
+    }
+    function colour() {
+      const [state, mask] = painted;
+      if (!state) return;
+      state.forEach((id, p) => {
+        const on = !!look && look.ids.includes(id), k = !mask || mask.has(id) ? R.colorOf(id) : 'none';
+        stickers[p].material = (look && !look.done && !on && !look.bright.has(id) ? dim : palette)[k];
+        marks[p].forEach((m, i) => { m.visible = on; m.material = goalMat[look && look.done ? 'done' : 'aim'][i]; });
+      });
+      dirty = true;
     }
 
     // Camera
-    let theta = HOME.theta, phi = HOME.phi, dist = 12, dirty = true, back = false, tween = null;
+    let theta = HOME.theta, phi = HOME.phi, dist = 12, dirty = true, back = false, tween = null, homePhi = HOME.phi, goalPos = null;
     function place() {
       const t = theta, p = phi;
       camera.position.set(dist * Math.cos(p) * Math.sin(t), dist * Math.sin(p), dist * Math.cos(p) * Math.cos(t));
@@ -99,8 +138,15 @@
       dirty = true;
     }
     function glide(t1, p1) {
+      goalPos = [t1, p1];
       const t0 = theta, p0 = phi, start = performance.now(), dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 260;
       tween = (now) => { const k = Math.min(1, (now - start) / dur), e = 1 - (1 - k) ** 3; theta = t0 + (t1 - t0) * e; phi = p0 + (p1 - p0) * e; place(); if (k === 1) tween = null; };
+    }
+    /** Bước tầng vàng cần nhìn từ trên xuống. Chỉ tự đổi khi người dùng đang ở góc chuẩn. */
+    function lookDown(on) {
+      const phi1 = on ? 0.88 : HOME.phi, [t, p] = tween ? goalPos : [theta, phi], atHome = !back && Math.abs(t - HOME.theta) < 0.01 && Math.abs(p - homePhi) < 0.01;
+      if (phi1 === homePhi) return;
+      homePhi = phi1; if (atHome) glide(HOME.theta, homePhi);
     }
     function resize() {
       const w = host.clientWidth, h = host.clientHeight;
@@ -118,6 +164,8 @@
     const inLayer = (c, axis, layers) => layers.includes(c.pos[axis]);
     function setAngle(axis, layers, angle) {
       for (const c of cubies) { c.pivot.rotation.set(0, 0, 0); if (layers && inLayer(c, axis, layers)) c.pivot.rotation[['x', 'y', 'z'][axis]] = angle; }
+      // Xoay cả khối thì ô đích đi cùng khối
+      goalRoot.rotation.set(0, 0, 0); if (layers && layers.length === 3) goalRoot.rotation[['x', 'y', 'z'][axis]] = angle;
       hands.turn(axis, layers, angle);
       dirty = true;
     }
@@ -133,8 +181,7 @@
     }
     function paint(state, mask) {
       setAngle(0, null, 0);
-      state.forEach((id, p) => (stickers[p].material = !mask || mask.has(id) ? palette[R.colorOf(id)] : palette.none));
-      dirty = true;
+      painted = [state, mask]; colour();
     }
 
     /** Đổi sang một thế khối khác: khối cũ trượt ra bên trái, khối mới trượt vào từ bên phải. */
@@ -143,13 +190,13 @@
         const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, dur = 560, start = performance.now();
         const right = new T.Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
         const far = dist * Math.tan((camera.fov * Math.PI) / 360) * camera.aspect + 3.4;
-        let painted = false;
+        let shown = false;
         const shift = (x) => {
           if (calm) canvas.style.opacity = 1 - Math.abs(x);
           else root.position.copy(right).multiplyScalar(x * far);
           dirty = true;
         };
-        const show = () => { if (!painted) { painted = true; paint(state, mask); } };
+        const show = () => { if (!shown) { shown = true; paint(state, mask); } };
         const finish = () => { if (stop !== finish) return; clearTimeout(timer); anim = null; stop = null; show(); shift(0); done(); };
         const timer = setTimeout(finish, dur + 120);
         stop = finish;
@@ -204,7 +251,6 @@
         const layer = Math.max(-1, Math.min(1, Math.round(p.getComponent(axis))));
         const layers = hooks.layersFor(axis, [layer]);
         active.turn = { axis, layers, k: sign / (best.len * 1.35), sx: best.sx, sy: best.sy, angle: 0 };
-        arrow.visible = false;
       }
       const t = active.turn;
       t.angle = Math.max(-Math.PI, Math.min(Math.PI, (dx * t.sx + dy * t.sy) * t.k));
@@ -230,7 +276,6 @@
       if (hands.root.visible && hands.update()) dirty = true;
       if (!dirty) return;
       dirty = false;
-      if (!anim && !(active && active.turn)) drawArrow(); else arrow.visible = false;
       renderer.render(scene, camera);
     })(performance.now());
     resize();
@@ -240,9 +285,11 @@
       showHands(on) { hands.root.visible = on; if (on) hands.update(); resize(); },
       handsShown: () => hands.root.visible,
       setHands(...a) { hands.set(...a); dirty = true; },
-      setHint(m) { hint = m; dirty = true; },
-      reset() { back = false; glide(HOME.theta, HOME.phi); },
-      flip() { back = !back; back ? glide(HOME.theta + Math.PI, -HOME.phi) : glide(HOME.theta, HOME.phi); return back; },
+      setIntent,
+      intent: () => look,
+      lookDown,
+      reset() { back = false; glide(HOME.theta, homePhi); },
+      flip() { back = !back; back ? glide(HOME.theta + Math.PI, -HOME.phi) : glide(HOME.theta, homePhi); return back; },
       project: (x, y, z) => { const r = canvas.getBoundingClientRect(), p = project(new T.Vector3(x, y, z)); return [p[0] + r.left, p[1] + r.top]; },
     };
   };

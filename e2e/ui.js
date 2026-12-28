@@ -137,6 +137,28 @@ const parts = {
   await p.click('[data-view=learn]'); await p.waitForTimeout(700); assert.ok(await p.evaluate(() => Rubik.app.view.handsShown()));
   await p.reload(); assert.ok(await p.isChecked('#hands'), 'nhớ lựa chọn'); await p.uncheck('#hands'); assert.equal(await p.textContent('#finger'), '');
   },
+  async muc_dich({ p, idle, same, press }) {
+  // Mỗi công thức cho biết viên nào đi tới đâu; tới nơi thì báo xong
+  const goal = () => p.textContent('#goal'), look = () => p.evaluate(() => { const o = Rubik.app.view.intent(); return o && { ids: o.ids.length, slots: o.slots.length, paths: o.paths.length, done: o.done }; });
+  assert.ok(await p.isHidden('#goal'), 'Làm quen không có viên mục tiêu');
+  await p.click('[data-flow=cfop2]'); await p.waitForTimeout(450); await p.click('[data-step=f2l-i]'); await p.waitForTimeout(450); await p.click('[data-case=i-5]'); await p.waitForTimeout(60); await idle();
+  assert.equal(await goal(), 'Đưa cặp trắng-xanh lá-cam vào ô trước-phải');
+  assert.deepEqual(await look(), { ids: 5, slots: 5, paths: 2, done: false });
+  assert.deepEqual(await p.locator('#tokens small').allTextContents(), ['Ghép góc với cạnh', 'Chèn cặp vào ô']);
+  await press(['R', "U'", "R'", 'U', 'R', 'U', "R'"]); assert.ok(await same('')); assert.equal(await goal(), 'Cặp đã vào đúng ô'); assert.ok((await look()).done);
+  await p.click('#prev'); await p.waitForTimeout(60); await idle(); assert.ok(!(await look()).done);
+  // Đang chạy mẫu thì giữ khung, chỉ hiện đường đi lúc đầu
+  await p.click('#restart'); await p.waitForTimeout(60); await idle(); await p.click('#play'); await p.waitForTimeout(150); assert.equal((await look()).paths, 2);
+  await p.waitForFunction(() => Rubik.app.player.i === 2); assert.equal((await look()).paths, 0); await p.waitForFunction(() => Rubik.app.player.i === 7); await idle();
+  // Dừng ngay lúc đang xem mục tiêu thì không xoay
+  await p.click('#restart'); await p.waitForTimeout(60); await idle(); await p.click('#play'); await p.waitForTimeout(100); await p.click('#play'); await p.waitForTimeout(1300); assert.equal(await p.evaluate(() => Rubik.app.player.i), 0);
+  // Bước tầng vàng nhìn từ trên xuống, bước khác về góc thường; góc người dùng tự chọn thì giữ nguyên
+  const top = () => p.evaluate(() => { const v = Rubik.app.view; return Math.round(v.project(0, 1.5, 1.5)[1] - v.project(0, 1.5, -1.5)[1]); });
+  const low = await top(); await p.click('[data-step=epll]'); await p.waitForTimeout(700); const high = await top(); assert.ok(high > low * 1.3, `${low} ${high}`);
+  await p.click('[data-step=f2l-i]'); await p.waitForTimeout(700); assert.ok(Math.abs(await top() - low) < 6);
+  await p.click('[data-act=quiz]'); await p.waitForTimeout(60); await idle(); assert.equal(await look(), null); assert.ok(await p.isHidden('#goal'));
+  await p.click('[data-view=timer]'); await p.waitForTimeout(700); assert.equal(await look(), null); assert.ok(await p.isHidden('#goal'));
+  },
   async tran_ngang({ p }) {
   for (const w of [360, 720]) for (const h of ['learn', 'solve', 'timer']) {
     await p.setViewportSize({ width: w, height: 780 }); await p.goto(url + '#' + h); await p.waitForTimeout(100);

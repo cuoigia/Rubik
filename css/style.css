@@ -31,6 +31,8 @@ main{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(400px,1fr);min-he
 .top{display:flex;justify-content:space-between;gap:12px;padding:16px 20px 0;align-items:flex-start}
 #caption strong{display:block;font-size:22px;font-weight:800;line-height:1.2;letter-spacing:-.01em}
 #caption span{font-size:15px}
+#goal{margin:8px 20px 0;font-size:17px;line-height:1.35;font-weight:600;color:var(--go);max-width:none}
+#goal.done{color:#7dffb4}
 .tools{display:flex;gap:6px;flex:none}
 .stage button:not(.main){background:var(--deep);color:#fff}
 .stage button[aria-pressed=true]{background:#fff;color:#14171f}
@@ -43,7 +45,10 @@ main{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(400px,1fr);min-he
 #clock{padding:6px 20px 0;font-size:clamp(44px,7vw,84px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.03em;pointer-events:none}
 #clock.ready{color:var(--go)}
 #player,#pad{padding:0 20px 18px;display:grid;gap:12px}
-#tokens{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:0;padding:0;max-height:116px;overflow-y:auto}
+#tokens{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:6px 14px;margin:0;padding:0;max-height:132px;overflow-y:auto}
+#tokens div{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+#tokens small{display:block;text-align:center;font-size:13px;line-height:1.3;margin-bottom:3px;opacity:.8}
+#tokens .on small{opacity:1;font-weight:600}
 #tokens button{min-height:36px;min-width:36px;padding:2px 8px;border-radius:8px;font-size:17px}
 #tokens button.done{background:transparent;opacity:.65}
 #tokens button.now{background:#fff;color:#14171f}
@@ -141,7 +146,8 @@ select,input[type=text]{min-height:44px;border:1px solid var(--line);border-radi
   .top{padding:10px 16px 0}#caption strong{font-size:18px}#caption span{font-size:14px}
   #player,#pad{padding:0 12px 10px;gap:8px}.handbar{padding:0 12px 2px;font-size:14px}.handbar label{min-height:34px}
   #tokens{flex-wrap:nowrap;overflow-x:auto;justify-content:safe center;max-height:none}
-  #tokens li{flex:none}
+  #tokens li{flex:none}#tokens div{flex-wrap:nowrap}#tokens.repeat small{display:none}
+  #goal{margin:0 16px;font-size:15px}.stage:has(#goal:not([hidden])) #caption span{display:none}
   #toast{bottom:112px}#clock{padding:0 16px;font-size:44px}
   #panel{padding:18px 16px 40px}#panel.learn{padding:10px 16px}h2{font-size:32px}
 }

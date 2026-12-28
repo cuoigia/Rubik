@@ -1,0 +1,41 @@
+const test = require('node:test'), assert = require('node:assert');
+for (const f of ['cube', 'algs', 'solver', 'lessons', 'hands', 'intent']) require(`../js/${f}.js`);
+const R = globalThis.Rubik;
+const of = (id) => { for (const f of R.FLOWS) for (const s of f.steps) { const c = s.cases.find((x) => x.id === id); if (c) return R.intent(R.caseState(c), c.alg, s.id); } };
+function check(it, tokens, name) {
+  assert.ok(it, name + ' thiếu mục tiêu');
+  assert.equal(it.segments[0].from, 0); assert.equal(it.segments[it.segments.length - 1].to, tokens.length, name);
+  assert.equal(it.phases[0].from, 0); it.phases.forEach((p, i) => i && assert.equal(p.from, it.phases[i - 1].to)); assert.equal(it.phases[it.phases.length - 1].to, tokens.length);
+  for (const g of it.segments) {
+    assert.ok(g.ids.length && g.text, name);
+    // Hết chặng thì viên mục tiêu phải thật sự nằm ở ô đích
+    const s = it.states[g.to], t = R.intentTargets(it, g, g.to);
+    if (g.target) g.units.forEach((u, i) => u.forEach((id, j) => assert.equal(s[t[i][j]], id, name)));
+    else if (!/^Xoay tầng trên/.test(g.text)) g.ids.forEach((id) => assert.equal(R.facelets[s.indexOf(id)].face, 'U', name));
+  }
+}
+test('mọi ca sau phần Làm quen đều có mục tiêu đúng', () => {
+  for (const f of R.FLOWS.slice(1)) for (const s of f.steps) for (const c of s.cases) check(R.intent(R.caseState(c), c.alg, s.id), R.parse(c.alg), c.id);
+});
+test('mọi chặng giải khối đều có mục tiêu đúng', () => {
+  let seed = 11; const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+  for (let i = 0; i < 25; i++) for (const flow of ['lbl', 'cfop2', 'cfop']) {
+    let s = R.apply(R.solved(), R.scramble(25, rnd));
+    for (const g of R.solve(s, flow)) { if (g.key !== 'orient') check(R.intent(s, g.moves, g.key), g.moves, flow + ' ' + g.title); s = R.apply(s, g.moves); }
+  }
+});
+test('lời mô tả đúng với các ca quen thuộc', () => {
+  assert.match(of('pllT').segments[0].text, /^2 góc đổi chỗ cho nhau, 2 cạnh đổi chỗ cho nhau$/);
+  assert.match(of('pllUa').segments[0].text, /^3 cạnh đổi chỗ theo vòng$/);
+  assert.match(of('2l-pllUa').segments[0].text, /^3 cạnh đổi chỗ theo vòng$/);
+  // Xoay cả khối thì ô đích xoay theo: Aa bắt đầu bằng x nên tầng trên chuyển ra mặt sau
+  const aa = of('pllAa'), on = (i) => new Set(R.intentTargets(aa, aa.segments[0], i).map((t) => R.facelets[t[0]].face));
+  assert.deepEqual([[...on(0)], [...on(1)]], [['U'], ['B']]);
+  assert.match(of('pllH').segments[0].text, /^2 cặp cạnh đổi chỗ$/);
+  assert.match(of('x-two').segments[0].text, /^2 góc xoay tại chỗ$/);
+  assert.match(of('m-right').segments[0].text, /^Đưa cạnh xanh lá-cam vào ô trước-phải$/);
+  assert.deepEqual(of('i-1').phases.map((p) => p.label), ['Chèn cặp vào ô']);
+  assert.deepEqual(of('i-5').phases.map((p) => p.label), ['Ghép góc với cạnh', 'Chèn cặp vào ô']);
+  assert.equal(of('c-all').segments.length, 4);
+  assert.deepEqual(of('k-up').phases.map((p) => p.label), ['Lần 1', 'Lần 2', 'Lần 3']);
+});

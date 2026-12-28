@@ -275,5 +275,5 @@
       },
     };
   }
-  Object.assign(R, { TRICKS, fingerPlan, fingerText, createHands, HOME_GRIP: { R: 0, L: 0 } });
+  Object.assign(R, { TRICKS, pieceName, fingerPlan, fingerText, createHands, HOME_GRIP: { R: 0, L: 0 } });
 })((globalThis.Rubik = globalThis.Rubik || {}));
