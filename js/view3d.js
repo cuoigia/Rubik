@@ -13,7 +13,7 @@
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
     const canvas = renderer.domElement;
     canvas.setAttribute('role', 'img');
-    canvas.setAttribute('aria-label', 'Khối Rubik 3D. Kéo chuột trái trên khối để xoay lớp, kéo chuột phải để đổi góc nhìn, bấm chuột giữa để về góc chuẩn.');
+    canvas.dataset.trLabel = 'Khối Rubik 3D. Kéo chuột trái trên khối để xoay lớp, kéo chuột phải để đổi góc nhìn, bấm chuột giữa để về góc chuẩn.';
     host.appendChild(canvas);
     scene.add(new T.HemisphereLight(0xffffff, 0x8890a8, 0.85));
     const sun = new T.DirectionalLight(0xffffff, 0.55);

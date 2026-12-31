@@ -3,49 +3,51 @@
 <head>
 <meta charset="utf-8">
 <title>Tập xoay Rubik</title>
-<meta name="claude:search" content="Ứng dụng tập giải khối Rubik 3x3 bằng tiếng Việt với khối 3D xoay được bằng tay. Người học đi qua bốn flow từ làm quen, từng tầng, CFOP rút gọn đến CFOP đầy đủ, xem mẫu và tự làm từng công thức, được dẫn giải khối xáo ngẫu nhiên và bấm giờ. Nền xanh dương, khối nhựa đen. Rubik's cube trainer, speedcubing timer, OLL PLL F2L.">
+<meta name="claude:search" content="Ứng dụng tập giải khối Rubik 3x3 bằng mười ngôn ngữ (Việt, Anh, Trung, Hindi, Tây Ban Nha, Bồ Đào Nha, Pháp, Ba Lan, Nhật, Indonesia) với khối 3D xoay được bằng tay. Người học đi qua bốn flow từ làm quen, từng tầng, CFOP rút gọn đến CFOP đầy đủ, xem mẫu và tự làm từng công thức, được dẫn giải khối xáo ngẫu nhiên và bấm giờ. Nền xanh dương, khối nhựa đen. Rubik's cube trainer, speedcubing timer, OLL PLL F2L.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <header>
-  <h1>Tập xoay Rubik</h1>
-  <nav aria-label="Chế độ">
-    <a href="#learn" data-view="learn">Lộ trình</a>
-    <a href="#solve" data-view="solve">Giải khối</a>
-    <a href="#timer" data-view="timer">Bấm giờ</a>
+  <h1 data-tr="Tập xoay Rubik">Tập xoay Rubik</h1>
+  <nav data-tr-label="Chế độ">
+    <a href="#learn" data-view="learn" data-tr="Lộ trình">Lộ trình</a>
+    <a href="#solve" data-view="solve" data-tr="Giải khối">Giải khối</a>
+    <a href="#timer" data-view="timer" data-tr="Bấm giờ">Bấm giờ</a>
   </nav>
+  <div id="langbox"><select id="lang" data-tr-label="Ngôn ngữ"></select></div>
 </header>
 <main>
-  <section class="stage" aria-label="Khối 3D">
+  <section class="stage" data-tr-label="Khối 3D">
     <div class="top">
       <div id="caption"><strong></strong><span></span></div>
       <div class="tools">
-        <button id="undo" type="button">Lùi</button>
-        <button id="flip" type="button" aria-pressed="false">Mặt khuất</button>
-        <button id="home" type="button">Góc chuẩn</button>
+        <button id="undo" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 4 12l5 5M4 12h11a5 5 0 0 1 0 10h-2"/></svg><span data-tr="Lùi">Lùi</span></button>
+        <button id="flip" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h13l-4-4M20 15H7l4 4"/></svg><span data-tr="Mặt khuất">Mặt khuất</span></button>
+        <button id="home" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 11 8-7 8 7M6 10v10h12V10"/></svg><span data-tr="Góc chuẩn">Góc chuẩn</span></button>
       </div>
     </div>
     <p id="goal" role="status" hidden></p>
     <output id="clock" hidden></output>
-    <div id="cube"><p id="loading">Đang dựng khối 3D…</p></div>
+    <div id="cube"><p id="loading" data-tr="Đang dựng khối 3D…">Đang dựng khối 3D…</p></div>
     <p id="toast" role="status" aria-live="polite"></p>
-    <div class="handbar" id="handbar"><label><input id="hands" type="checkbox"> Tay và ngón</label><span id="finger"></span></div>
+    <div class="handbar" id="handbar"><label><input id="hands" type="checkbox"> <span data-tr="Tay và ngón">Tay và ngón</span></label><span id="finger"></span></div>
     <div id="player">
       <ol id="tokens"></ol>
       <div class="row">
-        <button id="restart" type="button">Làm lại</button>
-        <button id="prev" type="button" aria-label="Lùi một nước">‹</button>
+        <button id="restart" type="button" data-tr="Làm lại">Làm lại</button>
+        <button id="prev" type="button" data-tr-label="Lùi một nước">‹</button>
         <button id="play" type="button" class="main">Xem mẫu</button>
-        <button id="next" type="button" aria-label="Tiến một nước">›</button>
-        <label>Tốc độ <input id="speed" type="range" min="1" max="10" value="4"></label>
+        <button id="next" type="button" data-tr-label="Tiến một nước">›</button>
+        <label><span data-tr="Tốc độ">Tốc độ</span> <input id="speed" type="range" min="1" max="10" value="4"></label>
       </div>
     </div>
     <div id="pad"></div>
   </section>
-  <section id="panel" aria-label="Nội dung"></section>
+  <section id="panel" data-tr-label="Nội dung"></section>
 </main>
 <script src="vendor/three-r128.min.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/cube.js"></script>
 <script src="js/algs.js"></script>
 <script src="js/solver.js"></script>

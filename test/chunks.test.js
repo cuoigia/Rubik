@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert');
-for (const f of ['cube', 'algs', 'solver', 'chunks', 'lessons']) require(`../js/${f}.js`);
+for (const f of ['i18n', 'cube', 'algs', 'solver', 'chunks', 'lessons']) require(`../js/${f}.js`);
 const R = globalThis.Rubik;
 const show = (alg) => { const t = R.parse(alg); return R.chunks(t).map((h) => h.name || t.slice(h.from, h.to).join(' ')); };
 const all = R.FLOWS.flatMap((f) => f.steps.flatMap((s) => s.cases.map((c) => ({ f, s, c }))));

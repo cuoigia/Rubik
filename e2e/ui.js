@@ -172,15 +172,40 @@ const parts = {
     assert.equal(wide, null, `${h} ${w}: ${wide}`);
   }
   },
+  async ngon_ngu({ p, errors }) {
+  assert.equal(await p.getAttribute('html', 'lang'), 'vi');
+  await p.click('[data-tick=p-edge]'); await p.click('[data-case=p-corner]');
+  const langs = await p.$$eval('#lang option', (o) => o.map((x) => x.value)); assert.equal(langs.length, 10);
+  const VI = /[ăđĩũơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i;
+  for (const l of langs.slice(1)) {
+    await p.goto(url + '#learn'); await p.selectOption('#lang', l); await p.waitForFunction((x) => document.documentElement.lang === x, l);
+    await p.check('#hands');
+    for (const w of [360, 1280]) for (const h of ['learn', 'solve', 'timer']) {
+      await p.setViewportSize({ width: w, height: 780 }); await p.evaluate((x) => (location.hash = x), h); await p.waitForTimeout(120);
+      const r = await p.evaluate(() => {
+        const P = document.getElementById('panel'), say = [...document.querySelectorAll('body *:not(option):not(script)')].map((e) => [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data).join('') + ' ' + ['aria-label', 'title', 'placeholder'].map((a) => e.getAttribute(a) || '').join(' ')).join('\n');
+        const shown = (e) => e.offsetParent && getComputedStyle(e).position !== 'absolute';
+        return { say, wide: document.documentElement.scrollWidth > innerWidth || P.scrollWidth > P.clientWidth, cut: [...document.querySelectorAll('header a, .row button, .bar button, .fhead, .fhead b')].filter((e) => shown(e) && (e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > innerWidth + 0.5)).map((e) => e.textContent.slice(0, 40)), stage: document.querySelector('canvas').clientHeight };
+      });
+      assert.doesNotMatch(r.say, VI, `${l} ${h}: ${(r.say.split('\n').find((s) => VI.test(s)) || '')}`); assert.ok(!r.wide, `${l} ${h} ${w}: tràn ngang`); assert.equal(r.cut.join(" | "), "", `${l} ${h} ${w}: chữ bị cắt: ${r.cut.join(" | ")}`); assert.ok(r.stage > (h === "learn" ? 75 : 90), `${l} ${h} ${w}: khối còn ${r.stage}px`);
+    }
+  }
+  // Nhớ ngôn ngữ và tiến độ sau khi tải lại
+  await p.reload(); await p.waitForFunction(() => document.documentElement.lang === 'id'); await p.evaluate(() => (location.hash = 'learn')); await p.waitForTimeout(150);
+  assert.equal(await p.getAttribute('[data-tick=p-edge]', 'aria-pressed'), 'true');
+  // Đổi ngôn ngữ giữa chừng vẫn ở đúng ca đang mở
+  await p.click('[data-case=p-corner]'); await p.selectOption('#lang', 'en'); await p.waitForTimeout(150);
+  assert.match(await p.textContent('#caption'), /8 corners/); assert.equal(await p.title(), "Rubik's Trainer"); assert.deepEqual(errors, []);
+  },
 };
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
   let bad = 0;
   // Ba luồng song song, mỗi phần một phiên trình duyệt riêng.
-  const queue = Object.entries(parts);
+  const only = process.argv.slice(2), queue = Object.entries(parts).filter(([n]) => !only.length || only.includes(n));
   await Promise.all([1, 2, 3].map(async () => {
     while (queue.length) {
-      const [name, fn] = queue.shift(), t0 = Date.now(), c = await b.newContext(), t = await open(c);
+      const [name, fn] = queue.shift(), t0 = Date.now(), c = await b.newContext({ locale: 'vi-VN' }), t = await open(c);
       try { await fn(t); assert.deepEqual(t.errors, []); console.log('ok', name, Math.round((Date.now() - t0) / 1000) + 's'); } catch (e) { bad++; console.error('LỖI', name, e); }
       await c.close();
     }

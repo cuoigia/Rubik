@@ -2,7 +2,7 @@
    Mọi thứ được tính từ thế đầu và thế cuối nên không thể lệch với công thức. */
 (function (R) {
   'use strict';
-  const { apply, ref, spot, ids } = R;
+  const { apply, ref, spot, ids, tr } = R;
   const COLOR = { U: 'vàng', D: 'trắng', F: 'xanh lá', B: 'xanh dương', R: 'cam', L: 'đỏ' };
   const piece = (n) => spot(n), list = (s) => s.split(' ').map(piece);
   const CROSS = list('DF DR DB DL'), CORNERS = list('DFR DFL DBL DBR'), MIDDLE = list('FR FL BL BR'), TOP_E = list('UF UR UB UL'), TOP_C = list('UFR UFL UBL UBR');
@@ -18,9 +18,10 @@
   /** Chỗ của ô dán so với các tâm: không đổi khi chỉ xoay cả khối. */
   const rel = (s, id) => ref(s).id[s.indexOf(id)];
   const sameSpot = (a, b, unit) => unit.every((id) => rel(a, id) === rel(b, id));
-  const colorName = (unit) => `${unit.length === 3 ? 'góc' : 'cạnh'} ${unit.map((i) => COLOR[R.colorOf(i)]).join('-')}`;
+  const colors = (unit) => unit.map((i) => tr(COLOR[R.colorOf(i)])).join('-');
+  const colorName = (unit) => tr(unit.length === 3 ? 'góc {c}' : 'cạnh {c}', { c: colors(unit) });
   const cap = (s) => s[0].toUpperCase() + s.slice(1);
-  const slotName = (s, unit) => R.pieceName(unit.map((id) => face(s.indexOf(id))).join('')).replace(/^\S+/, 'ô');
+  const slotName = (s, unit) => tr('ô {p}', { p: R.placeName(unit.map((id) => face(s.indexOf(id))).join('')) });
   /** Góc và cạnh đã dính thành cặp đúng màu (ở bất kỳ đâu trên khối). */
   const TURNS24 = (() => { const seen = new Map(), q = [R.solved()]; while (q.length) { const s = q.pop(), k = s.join(); if (seen.has(k)) continue; seen.set(k, s); q.push(apply(s, 'x'), apply(s, 'y')); } return [...seen.values()]; })();
   const joined = (s, unit) => TURNS24.some((t) => unit.every((id) => s.indexOf(id) === t.indexOf(id)));
@@ -39,10 +40,11 @@
   }
   function describe({ cycles: c, twist }, what) {
     const out = [], two = c.filter((n) => n === 2).length;
-    if (two === 1) out.push(`2 ${what} đổi chỗ cho nhau`);
-    if (two === 2) out.push(`2 cặp ${what} đổi chỗ`);
-    c.filter((n) => n > 2).forEach((n) => out.push(`${n} ${what} đổi chỗ theo vòng`));
-    if (twist) out.push(`${twist} ${what} xoay tại chỗ`);
+    const e = what === 'cạnh';
+    if (two === 1) out.push(tr(e ? '2 cạnh đổi chỗ cho nhau' : '2 góc đổi chỗ cho nhau'));
+    if (two === 2) out.push(tr(e ? '2 cặp cạnh đổi chỗ' : '2 cặp góc đổi chỗ'));
+    c.filter((n) => n > 2).forEach((n) => out.push(tr(e ? '{n} cạnh đổi chỗ theo vòng' : '{n} góc đổi chỗ theo vòng', { n })));
+    if (twist === 1) out.push(tr('1 góc xoay tại chỗ')); else if (twist) out.push(tr('{n} góc xoay tại chỗ', { n: twist }));
     return out;
   }
 
@@ -57,8 +59,8 @@
     if (kind === 'face') {
       // Chỉ quan tâm ô vàng có ngửa lên không, không quan tâm nó đứng chỗ nào
       const up = (u) => face(start.indexOf(u[0])) === 'U', focus = units.filter((u) => !up(u));
-      const e = focus.filter((u) => u.length === 2).length, k = focus.length - e, what = [e && `${e} cạnh`, k && `${k} góc`].filter(Boolean).join(' và ');
-      if (focus.length) seg(0, n, focus.map((u) => [u[0]]), `Lật ${what} cho ô vàng ngửa lên trên`, e && !k ? 'Đã thành chữ thập vàng' : 'Mặt trên đã vàng hết', { target: false });
+      const e = focus.filter((u) => u.length === 2).length, k = focus.length - e, what = e && k ? 'Lật {e} cạnh và {k} góc cho ô vàng ngửa lên trên' : e ? 'Lật {e} cạnh cho ô vàng ngửa lên trên' : 'Lật {k} góc cho ô vàng ngửa lên trên';
+      if (focus.length) seg(0, n, focus.map((u) => [u[0]]), tr(what, { e, k }), e && !k ? tr('Đã thành chữ thập vàng') : tr('Mặt trên đã vàng hết'), { target: false });
     } else if (kind === 'top') {
       // Bỏ qua phần chỉ do xoay cả tầng trên
       // Góc của bước cạnh (hoặc cạnh của bước góc) chưa xong thì không lấy làm mốc
@@ -66,7 +68,7 @@
       const best = ['', 'U', 'U2', "U'"].map((u) => { const s = apply(start, u); return { u, s, off: mark.filter((x) => !sameSpot(s, end, x)).length, moved: units.filter((x) => !sameSpot(s, end, x)) }; }).reduce((a, b) => (b.off < a.off ? b : a));
       const e = best.moved.filter((u) => u.length === 2), k = best.moved.filter((u) => u.length === 3);
       const parts = [...describe(cycles(best.s, end, k), 'góc'), ...describe(cycles(best.s, end, e), 'cạnh')];
-      if (parts.length) seg(0, n, best.moved, cap(parts.join(', ')) + (best.u ? ', cả tầng trên xoay theo' : '') + (key === 'cpll' ? '. Cạnh để bước sau' : ''), key === 'twist' ? 'Các góc đã đúng chiều' : 'Các viên đã về đúng chỗ');
+      if (parts.length) seg(0, n, best.moved, cap(parts.join(tr(', '))) + (best.u ? tr(', cả tầng trên xoay theo') : '') + (key === 'cpll' ? tr('. Cạnh để bước sau') : ''), key === 'twist' ? tr('Các góc đã đúng chiều') : tr('Các viên đã về đúng chỗ'));
     } else if (kind !== 'auf') {
       const ok = (s, u) => sameSpot(s, end, u);
       const done = new Set(units.filter((u) => ok(start, u)));
@@ -75,15 +77,15 @@
         if (t < n && ![...done].every((u) => ok(states[t], u))) continue;
         const fresh = units.filter((u) => !done.has(u) && ok(states[t], u));
         if (!fresh.length) continue;
-        const u = fresh[0], turned = tokens.slice(from, t).some(R.isRotation) ? ' (sau khi xoay khối)' : '';
+        const u = fresh[0], turned = tokens.slice(from, t).some(R.isRotation) ? tr(' (sau khi xoay khối)') : '';
         let text, fin;
         if (u.length === 5) {
           const c = u.slice(0, 3), g = u.slice(3), slot = slotName(states[t], g);
-          text = `Đưa ${colorName(c).replace('góc', 'cặp')} vào ${slot}${turned}`; fin = 'Cặp đã vào đúng ô';
-        } else if (fresh.length > 1) { text = `Đưa ${fresh.length} ${u.length === 3 ? 'góc' : 'cạnh'} trắng về đúng ô`; fin = 'Các viên đã về đúng ô'; }
+          text = cap(tr('đưa {x} vào {y}', { x: tr('cặp {c}', { c: colors(c) }), y: slot })) + turned; fin = tr('Cặp đã vào đúng ô');
+        } else if (fresh.length > 1) { text = tr(u.length === 3 ? 'Đưa {n} góc về đúng ô' : 'Đưa {n} cạnh về đúng ô', { n: fresh.length }); fin = tr('Các viên đã về đúng chỗ'); }
         else {
           const same = spotKey(states[from], u) === spotKey(states[t], u) && !turned;
-          text = same ? `Lật ${colorName(u)} ngay tại ô của nó` : `Đưa ${colorName(u)} vào ${slotName(states[t], u)}${turned}`; fin = `${cap(colorName(u))} đã vào đúng ô`;
+          text = same ? cap(tr('lật {x} ngay tại ô của nó', { x: colorName(u) })) : cap(tr('đưa {x} vào {y}', { x: colorName(u), y: slotName(states[t], u) })) + turned; fin = cap(tr('{x} đã vào đúng ô', { x: colorName(u) }));
         }
         seg(from, t, fresh, text, fin);
         fresh.forEach((x) => done.add(x)); from = t;
@@ -91,7 +93,7 @@
       if (segments.length) segments[segments.length - 1].to = n;
     }
     // Chỉ còn lệch cả tầng trên
-    if (!segments.length && tokens.every((t) => t[0] === 'U')) seg(0, n, [...TOP_E, ...TOP_C], 'Xoay tầng trên cho khớp với tâm', 'Tầng trên đã khớp', { target: false });
+    if (!segments.length && tokens.every((t) => t[0] === 'U')) seg(0, n, [...TOP_E, ...TOP_C], tr('Xoay tầng trên cho khớp với tâm'), tr('Tầng trên đã khớp'), { target: false });
     if (!segments.length) return null;
     const bright = new Set([4, 13, 22, 31, 40, 49, ...(kind === 'face' ? units.map((u) => u[0]) : kind === 'top' || kind === 'auf' ? [...TOP_E, ...TOP_C].flat() : [])]);
     return { segments, top: kind === 'top' || kind === 'face', repeat: segments.length > 1, phases: phases(tokens, states, segments), states, tokens, bright };
@@ -102,16 +104,16 @@
   function phases(tokens, states, segments) {
     const out = [], n = tokens.length;
     if (segments.length > 1) {
-      segments.forEach((g) => out.push({ from: g.from, to: g.to, label: g.units.length > 1 ? `${g.units.length} viên` : g.units[0].length === 5 ? 'cặp' : colorName(g.units[0]) }));
+      segments.forEach((g) => out.push({ from: g.from, to: g.to, label: g.units.length > 1 ? tr('{n} viên', { n: g.units.length }) : g.units[0].length === 5 ? tr('cặp') : colorName(g.units[0]) }));
       return out;
     }
     const g = segments[0];
     if (g.units.length === 1 && g.units[0].length === 5) {
       let i = n; while (i > 0 && joined(states[i - 1], g.units[0])) i--;
-      if (i >= n - 1) return [{ from: 0, to: n, label: 'Đưa góc và cạnh vào cùng lúc' }];
-      return [...(i ? [{ from: 0, to: i, label: 'Ghép góc với cạnh' }] : []), { from: i, to: n, label: 'Chèn cặp vào ô' }];
+      if (i >= n - 1) return [{ from: 0, to: n, label: tr('Đưa góc và cạnh vào cùng lúc') }];
+      return [...(i ? [{ from: 0, to: i, label: tr('Ghép góc với cạnh') }] : []), { from: i, to: n, label: tr('Chèn cặp vào ô') }];
     }
-    for (let k = 3; k <= n / 2; k++) if (n % k === 0 && tokens.every((t, i) => t === tokens[i % k])) return Array.from({ length: n / k }, (_, i) => ({ from: i * k, to: (i + 1) * k, label: `Lần ${i + 1}` }));
+    for (let k = 3; k <= n / 2; k++) if (n % k === 0 && tokens.every((t, i) => t === tokens[i % k])) return Array.from({ length: n / k }, (_, i) => ({ from: i * k, to: (i + 1) * k, label: tr('Lần {n}', { n: i + 1 }) }));
     return [{ from: 0, to: n, label: '' }];
   }
   /** Chặng đang làm khi đã xoay xong i nước. */
@@ -127,7 +129,7 @@
   function track(start, alg, [name, text, done]) {
     const tokens = R.parse(alg), ids = name.length === 1 ? [R.FACES.indexOf(name) * 9 + 4] : spot(name), states = [start];
     tokens.forEach((t) => states.push(apply(states[states.length - 1], [t])));
-    return { segments: [{ from: 0, to: tokens.length, units: [ids], ids, text, done, target: false }], phases: [{ from: 0, to: tokens.length, label: '' }], states, tokens, bright: new Set(R.solved()), top: false, repeat: false };
+    return { segments: [{ from: 0, to: tokens.length, units: [ids], ids, text: tr(text), done: tr(done), target: false }], phases: [{ from: 0, to: tokens.length, label: '' }], states, tokens, bright: new Set(R.solved()), top: false, repeat: false };
   }
   Object.assign(R, { intent, trackPiece: track, segmentAt, intentTargets: targets, COLOR_NAMES: COLOR });
 })((globalThis.Rubik = globalThis.Rubik || {}));

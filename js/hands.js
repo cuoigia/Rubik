@@ -4,9 +4,17 @@
   'use strict';
   /* Thế cổ tay: -1 ngón cái ở đáy, 0 ngón cái ở mặt trước, 1 ngón cái ở trên.
      R và L' đưa ngón cái đi lên (+1), R' và L đưa xuống (-1). */
-  const NAME = { thumb: 'ngón cái', index: 'ngón trỏ', middle: 'ngón giữa', ring: 'ngón áp út', pinky: 'ngón út' };
-  const SIDE = { R: 'phải', L: 'trái' };
-  const THUMB = { '-1': 'ở đáy', 0: 'ở mặt trước', 1: 'ở mặt trên' };
+  const { tr } = R;
+  const NAME = {
+    R: { index: 'ngón trỏ phải', middle: 'ngón giữa phải', ring: 'ngón áp út phải', pinky: 'ngón út phải' },
+    L: { index: 'ngón trỏ trái', middle: 'ngón giữa trái', ring: 'ngón áp út trái', pinky: 'ngón út trái' },
+  };
+  const THUMB = {
+    R: { '-1': 'ngón cái phải ở đáy', 0: 'ngón cái phải ở mặt trước', 1: 'ngón cái phải ở mặt trên' },
+    L: { '-1': 'ngón cái trái ở đáy', 0: 'ngón cái trái ở mặt trước', 1: 'ngón cái trái ở mặt trên' },
+  };
+  const WRISTS = { R: ['Cổ tay phải xoay xuống', 'Cổ tay phải xoay lên'], L: ['Cổ tay trái xoay xuống', 'Cổ tay trái xoay lên'] };
+  const FACE_OF = { U: 'mặt trên', D: 'mặt dưới', F: 'mặt trước', B: 'mặt sau', L: 'mặt trái', R: 'mặt phải' };
   /* Điểm chạm chuẩn: mỗi nước = tay + ngón + đúng một ô (viên, mặt). Nguồn và mức chắc chắn: docs/finger-tricks.md.
      Nước 180° dùng hai ngón nối nhau trên cùng một ô. Khoá: chữ + chiều (+ là chiều của chữ không dấu). */
   const trick = (hand, fingers, piece, face, how, cost = 0) => ({ hand, fingers, piece, face, how, cost });
@@ -27,8 +35,9 @@
     'E-': [trick('R', ['middle', 'ring'], 'BR', 'B', 'kéo sang phải')],
   };
   const PLACE = { U: 'trên', D: 'dưới', F: 'trước', B: 'sau', L: 'trái', R: 'phải' };
-  /** 'UBR' → 'góc sau-trên-phải' */
-  const pieceName = (p) => `${p.length === 3 ? 'góc' : 'cạnh'} ${['F', 'B', 'U', 'D', 'L', 'R'].filter((c) => p.includes(c)).map((c) => PLACE[c]).join('-')}`;
+  /** 'UBR' → 'sau-trên-phải' */
+  const placeName = (p) => ['F', 'B', 'U', 'D', 'L', 'R'].filter((c) => p.includes(c)).map((c) => tr(PLACE[c])).join('-');
+  const pieceName = (p) => tr(p.length === 3 ? 'góc {c}' : 'cạnh {c}', { c: placeName(p) });
   const PAD = 0.3; // khớp đầu ngón cách mặt ô bằng độ dày thịt ngón (đo từ lưới)
   function contact(piece, face) {
     const f = R.facelets[R.spot(piece)[piece.indexOf(face)]], on = (h) => f.pos.map((v, i) => v + f.normal[i] * h);
@@ -37,12 +46,12 @@
   const cap = (s) => s[0].toUpperCase() + s.slice(1);
   function options(token) {
     const m = R.move(token), c = token[0], up = c.toUpperCase(), half = Math.abs(m.turns) === 2, out = [];
-    if (R.isRotation(token)) return [{ turns: m.turns, free: true, act: { type: 'both' }, cost: 0, text: 'Hai tay xoay cả khối rồi cầm lại' }];
+    if (R.isRotation(token)) return [{ turns: m.turns, free: true, act: { type: 'both' }, cost: 0, text: tr('Hai tay xoay cả khối rồi cầm lại') }];
     const dirs = half ? [1, -1] : [Math.sign(m.turns)]; // chiều quanh trục dương
     for (const d of dirs) {
       const turns = d * Math.abs(m.turns);
       if (up === 'R' || up === 'L') {
-        out.push({ turns, hand: up, delta: turns, cost: d === Math.sign(m.turns) ? 0 : 0.05, act: { type: 'wrist', hand: up }, text: `Cổ tay ${SIDE[up]} xoay ${d > 0 ? 'lên' : 'xuống'}${half ? ', nửa vòng' : ''}` });
+        out.push({ turns, hand: up, delta: turns, cost: d === Math.sign(m.turns) ? 0 : 0.05, act: { type: 'wrist', hand: up }, text: tr(WRISTS[up][d > 0 ? 1 : 0]) + (half ? tr(', nửa vòng') : '') });
         continue;
       }
       const sign = R.move(up).turns * d > 0 ? '+' : '-';
@@ -50,7 +59,7 @@
         const use = half ? k.fingers : k.fingers.slice(0, 1), awkward = half && (sign === '-') !== (up === 'M') ? 0.05 : 0;
         out.push({ turns, hand: k.hand, delta: 0, cost: k.cost + awkward, slice: up === 'M',
           act: { type: 'finger', hand: k.hand, fingers: use, piece: k.piece, face: k.face, ...contact(k.piece, k.face) },
-          text: `${cap(use.map((f) => NAME[f]).join(' rồi '))} ${SIDE[k.hand]} chạm mặt ${PLACE[k.face]} ${pieceName(k.piece)}, ${k.how}` });
+          text: cap(tr('{x} chạm {f} {p}, {h}', { x: use.map((f) => tr(NAME[k.hand][f])).join(tr(' rồi ')), f: tr(FACE_OF[k.face]), p: pieceName(k.piece), h: tr(k.how) })) });
       }
     }
     return out;
@@ -86,10 +95,9 @@
     for (; end.step; end = end.prev) out.unshift(end.step);
     return out;
   }
-  const thumbText = (h, w) => `ngón cái ${SIDE[h]} ${THUMB[w]}`;
   function fingerText(plan, i) {
     const s = plan[i], moved = i ? s.regrip : ['R', 'L'].filter((h) => s.grip[h]);
-    const lead = moved.length ? `${i ? 'Đổi thế cầm:' : 'Cầm'} ${moved.map((h) => thumbText(h, s.grip[h])).join(', ')}. ` : '';
+    const lead = moved.length ? tr(i ? 'Đổi thế cầm: {x}. ' : 'Cầm {x}. ', { x: moved.map((h) => tr(THUMB[h][s.grip[h]])).join(tr(', ')) }) : '';
     return lead + s.text;
   }
 
@@ -275,5 +283,5 @@
       },
     };
   }
-  Object.assign(R, { TRICKS, pieceName, fingerPlan, fingerText, createHands, HOME_GRIP: { R: 0, L: 0 } });
+  Object.assign(R, { TRICKS, placeName, fingerPlan, fingerText, createHands, HOME_GRIP: { R: 0, L: 0 } });
 })((globalThis.Rubik = globalThis.Rubik || {}));

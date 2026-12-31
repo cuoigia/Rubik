@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert');
-for (const f of ['cube', 'algs', 'solver', 'lessons', 'hands']) require(`../js/${f}.js`);
+for (const f of ['i18n', 'cube', 'algs', 'solver', 'lessons', 'hands']) require(`../js/${f}.js`);
 const R = globalThis.Rubik;
 const regrips = (p) => p.slice(1).reduce((n, s) => n + s.regrip.length, 0);
 

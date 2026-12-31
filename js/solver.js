@@ -245,11 +245,11 @@
   function solve(state, flow) {
     const stages = [];
     let s = state;
-    const step = (key, title, why, moves) => {
+    const step = (key, title, why, moves, n) => {
       moves = simplify(moves, flow === 'lbl' ? 'Uxyz' : undefined);
       if (!moves.length) return;
       s = apply(s, moves);
-      stages.push({ key, title, why, moves });
+      stages.push({ key, title, why, moves, n });
     };
     if (R.isSolved(s)) return stages;
     step('orient', 'Cầm khối', 'Đưa tâm vàng lên trên, tâm trắng xuống dưới.', orient(s));
@@ -267,7 +267,7 @@
     step('cross', 'Chữ thập trắng', 'Giải thẳng ở đáy trong ít nước nhất. Khi ngắm trước hãy cố nhìn hết chuỗi này.', crossOptimal(s));
     for (let n = 1; !f2lDone(s); n++) {
       const m = nextPair(s, !full);
-      step('f2l', 'F2L cặp ' + n, full ? 'Chọn cặp nào ngắn nhất, chèn thẳng vào ô không cần xoay khối.' : 'Xoay khối để ô cần giải nằm ở trước bên phải, ghép góc với cạnh rồi chèn vào.', m);
+      step('f2l', 'F2L cặp {n}', full ? 'Chọn cặp nào ngắn nhất, chèn thẳng vào ô không cần xoay khối.' : 'Xoay khối để ô cần giải nằm ở trước bên phải, ghép góc với cạnh rồi chèn vào.', m, n);
     }
     if (full) {
       if (!ollDone(s)) { const c = lookup(s, R.OLL, (t) => (ollDone(t) ? [] : null)); step('oll', c.name, 'Nhìn hình màu vàng, làm một công thức là vàng hết mặt trên.', c.moves); }

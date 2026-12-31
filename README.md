@@ -30,6 +30,7 @@ Chuột trái kéo trên khối để xoay lớp, chuột phải kéo để đ�
 - `js/chunks.js`: nhận ra cụm tay trong công thức
 - `js/algs.js`: bảng OLL và PLL
 - `js/solver.js`: bộ giải theo từng flow, sinh 41 ca F2L
+- `js/i18n.js`, `js/lang/*.js`: 10 ngôn ngữ (vi, en, zh, hi, es, pt, fr, pl, ja, id). Tiếng Việt viết ngay trong mã, mỗi file `js/lang/<mã>.js` là bảng {câu gốc: bản dịch}. Thêm ngôn ngữ: thêm mã vào `R.LANGS` và một file bảng dịch. Sửa câu gốc thì sửa khoá trong các bảng; `npm test` báo câu nào còn thiếu
 - `js/lessons.js`: nội dung bài học
 - `js/hands.js`: chọn ngón cho từng nước, bàn tay 3D
 - `js/intent.js`: suy ra viên mục tiêu, ô đích và các cụm của công thức

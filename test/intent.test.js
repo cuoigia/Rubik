@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert');
-for (const f of ['cube', 'algs', 'solver', 'lessons', 'hands', 'intent']) require(`../js/${f}.js`);
+for (const f of ['i18n', 'cube', 'algs', 'solver', 'lessons', 'hands', 'intent']) require(`../js/${f}.js`);
 const R = globalThis.Rubik;
 const of = (id) => { for (const f of R.FLOWS) for (const s of f.steps) { const c = s.cases.find((x) => x.id === id); if (c) return R.intent(R.caseState(c), c.alg, s.id); } };
 function check(it, tokens, name) {
