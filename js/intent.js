@@ -123,5 +123,11 @@
     const goal = it.states[g.to], turns = it.tokens.slice(i, g.to).filter(R.isRotation).reverse().map((t) => (quarter[t] = quarter[t] || apply(R.facelets.map((_, k) => k), [t])));
     return g.units.map((u) => u.map((id) => turns.reduce((p, from) => from[p], goal.indexOf(id))));
   }
-  Object.assign(R, { intent, segmentAt, intentTargets: targets, COLOR_NAMES: COLOR });
+  /** Chỉ theo dõi một viên, không có đích (bài làm quen). */
+  function track(start, alg, [name, text, done]) {
+    const tokens = R.parse(alg), ids = name.length === 1 ? [R.FACES.indexOf(name) * 9 + 4] : spot(name), states = [start];
+    tokens.forEach((t) => states.push(apply(states[states.length - 1], [t])));
+    return { segments: [{ from: 0, to: tokens.length, units: [ids], ids, text, done, target: false }], phases: [{ from: 0, to: tokens.length, label: '' }], states, tokens, bright: new Set(R.solved()), top: false, repeat: false };
+  }
+  Object.assign(R, { intent, trackPiece: track, segmentAt, intentTargets: targets, COLOR_NAMES: COLOR });
 })((globalThis.Rubik = globalThis.Rubik || {}));

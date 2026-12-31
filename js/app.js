@@ -162,7 +162,7 @@
   function load(tokens, start, m, opt = {}) {
     quiz = null; quizAgain = null;
     setState(start, m);
-    player = { tokens, i: 0, pending: 0, start, byHand: 0, ...opt, intent: opt.key ? R.intent(start, tokens, opt.key) : null };
+    player = { tokens, i: 0, pending: 0, start, byHand: 0, ...opt, intent: opt.track ? R.trackPiece(start, tokens, opt.track) : opt.key ? R.intent(start, tokens, opt.key) : null };
     renderPlayer(); refreshIntent();
   }
   function advance() {
@@ -254,7 +254,7 @@
     current = c;
     caption(c.name, c.note || (st.title !== c.name ? st.title : ''));
     load(R.parse(c.alg), R.caseState(c), maskOf(st, c), {
-      covered: hideAlg, key: st.id,
+      covered: hideAlg, key: st.id, track: c.track,
       onDone(byHand) {
         if (byHand) { store.known[c.id] = 1; save(); render(); }
         const i = st.cases.indexOf(c), next = st.cases[i + 1];
@@ -319,7 +319,7 @@
           if (c.group && c.group !== group) { group = c.group; cards += `${cards ? '</div>' : ''}<p class="group">${group} (${s.cases.filter((x) => x.group === group).length})</p><div class="cases">`; }
           else if (!cards) cards = '<div class="cases">';
           const m = maskOf(s, c);
-          const pic = R.diagram(c.from ? R.apply(R.solved(), c.alg) : R.caseState(c), s.diagram, m);
+          const pic = R.diagram(c.track ? R.solved() : c.from ? R.apply(R.solved(), c.alg) : R.caseState(c), s.diagram, m);
           cards += `<div class="case" data-id="${c.id}"><button type="button" data-case="${c.id}">${pic}<b>${esc(c.name)}</b><small>${esc(c.note || '')}</small>${c.alg !== c.name ? `<code>${esc(c.alg)}</code>` : ''}</button><button type="button" class="tick" data-tick="${c.id}" aria-pressed="${!!store.known[c.id]}" aria-label="Đánh dấu đã thuộc ${esc(c.name)}"></button></div>`;
         }
         steps += `<div class="${hideAlg || quiz ? 'hidealg' : ''}">${cards}</div></div></div>`;

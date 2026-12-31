@@ -7,7 +7,7 @@
   const all = R.solved();
   const kind = (n) => all.filter((i) => R.facelets[i].pos.filter((v) => v).length === n);
   const mask = {
-    centres, edges: [...centres, ...kind(2)], corners: [...centres, ...kind(3)],
+    centres, edges: kind(2), corners: kind(3),
     cross: [...centres, ...ids.cross], layer1: [...centres, ...ids.cross, ...ids.corners1],
     f2l: [...centres, ...ids.f2l], oll: [...centres, ...ids.f2l, ...ids.topFace],
     ycross: [...centres, ...ids.f2l, 1, 3, 5, 7], yedges: [...centres, ...ids.f2l, ...ids.topEdges, ...ids.topFace.filter((i) => i % 2)],
@@ -38,11 +38,11 @@
       steps: [
         {
           id: 'parts', title: 'Tâm, cạnh, góc', diagram: 'iso', mask: mask.centres,
-          text: ['Sáu ô tâm không bao giờ đổi chỗ so với nhau. Tâm màu gì thì mặt đó phải là màu ấy: trắng đối vàng, xanh lá đối xanh dương, đỏ đối cam.', 'Cạnh có 2 màu, góc có 3 màu. Cạnh luôn ở vị trí cạnh, góc luôn ở vị trí góc. Vì thế ta giải từng viên về đúng nhà, không giải từng ô màu.'],
+          text: ['Khối được ghép từ ba loại viên. Viên tâm nằm giữa mặt, có 1 màu. Viên góc nằm ở đỉnh khối, có 3 màu. Viên cạnh nằm giữa hai viên góc, có 2 màu. Các bài sau gọi tắt là tâm, góc, cạnh: đó luôn là tên viên, không phải đường viền giữa hai mặt.', 'Sáu viên tâm không bao giờ đổi chỗ so với nhau. Tâm màu gì thì mặt đó phải là màu ấy: trắng đối vàng, xanh lá đối xanh dương, đỏ đối cam.', 'Viên cạnh luôn ở chỗ của viên cạnh, viên góc luôn ở chỗ của viên góc. Vì thế ta đưa từng viên về đúng nhà, không giải từng ô màu.'],
           cases: [
-            c('p-centre', '6 tâm', 'R U F', 'Xoay thử: tâm vẫn đứng yên.', { from: 'solved', mask: mask.centres }),
-            c('p-edge', '12 cạnh', 'R U F', 'Cạnh chỉ chạy sang chỗ của cạnh khác.', { from: 'solved', mask: mask.edges }),
-            c('p-corner', '8 góc', 'R U F', 'Góc chỉ chạy sang chỗ của góc khác.', { from: 'solved', mask: mask.corners }),
+            c('p-centre', '6 viên tâm', 'R U F', 'Mỗi viên 1 màu, nằm giữa mặt. Xoay thế nào cũng đứng yên.', { from: 'solved', mask: mask.centres, track: ['F', 'Theo dõi viên tâm xanh lá', 'Viên tâm vẫn ở nguyên chỗ cũ'] }),
+            c('p-edge', '12 viên cạnh', 'R U F', 'Mỗi viên 2 màu, nằm giữa hai viên góc. Chỉ đổi chỗ với viên cạnh khác.', { from: 'solved', mask: mask.edges, track: ['FR', 'Theo dõi viên cạnh xanh lá-cam', 'Viên cạnh vẫn nằm ở một chỗ của viên cạnh'] }),
+            c('p-corner', '8 viên góc', 'R U F', 'Mỗi viên 3 màu, nằm ở đỉnh khối. Chỉ đổi chỗ với viên góc khác.', { from: 'solved', mask: mask.corners, track: ['UFR', 'Theo dõi viên góc vàng-xanh lá-cam', 'Viên góc vẫn nằm ở một chỗ của viên góc'] }),
           ],
         },
         {

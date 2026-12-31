@@ -39,3 +39,12 @@ test('lời mô tả đúng với các ca quen thuộc', () => {
   assert.equal(of('c-all').segments.length, 4);
   assert.deepEqual(of('k-up').phases.map((p) => p.label), ['Lần 1', 'Lần 2', 'Lần 3']);
 });
+test('bài làm quen: viên theo dõi luôn ở chỗ của đúng loại viên', () => {
+  for (const c of R.FLOWS[0].steps[0].cases) {
+    const it = R.trackPiece(R.caseState(c), c.alg, c.track), ids = it.segments[0].ids, kind = (p) => R.facelets[p].pos.filter((v) => v).length, spots = it.states.map((s) => ids.map((id) => s.indexOf(id)).sort().join());
+    assert.equal(ids.length, kind(ids[0]), c.id); ids.forEach((id) => assert.ok(c.mask.includes(id)));
+    it.states.forEach((s) => ids.forEach((id) => assert.equal(kind(s.indexOf(id)), ids.length)));
+    // Tâm đứng yên; viên cạnh và viên góc phải di chuyển ở cả ba nước để có cái mà nhìn
+    for (let i = 1; i < spots.length; i++) assert.equal(spots[i] !== spots[i - 1], ids.length > 1, c.id);
+  }
+});

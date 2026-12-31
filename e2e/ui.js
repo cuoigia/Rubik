@@ -140,7 +140,10 @@ const parts = {
   async muc_dich({ p, idle, same, press }) {
   // Mỗi công thức cho biết viên nào đi tới đâu; tới nơi thì báo xong
   const goal = () => p.textContent('#goal'), look = () => p.evaluate(() => { const o = Rubik.app.view.intent(); return o && { ids: o.ids.length, slots: o.slots.length, paths: o.paths.length, done: o.done }; });
-  assert.ok(await p.isHidden('#goal'), 'Làm quen không có viên mục tiêu');
+  await p.click('[data-case=p-edge]'); await p.waitForTimeout(60); await idle();
+  assert.match(await goal(), /^Theo dõi viên cạnh/); assert.deepEqual(await look(), { ids: 2, slots: 0, paths: 0, done: false });
+  await press(['R', 'U', 'F']); assert.match(await goal(), /^Viên cạnh vẫn/);
+  await p.click('[data-step=triggers]'); await p.waitForTimeout(450); assert.ok(await p.isHidden('#goal'), 'cụm tay không có viên mục tiêu');
   await p.click('[data-flow=cfop2]'); await p.waitForTimeout(450); await p.click('[data-step=f2l-i]'); await p.waitForTimeout(450); await p.click('[data-case=i-5]'); await p.waitForTimeout(60); await idle();
   assert.equal(await goal(), 'Đưa cặp trắng-xanh lá-cam vào ô trước-phải');
   assert.deepEqual(await look(), { ids: 5, slots: 5, paths: 2, done: false });
