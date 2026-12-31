@@ -15,7 +15,7 @@ function check(it, tokens, name) {
   }
 }
 test('mọi ca sau phần Làm quen đều có mục tiêu đúng', () => {
-  for (const f of R.FLOWS.slice(1)) for (const s of f.steps) for (const c of s.cases) check(R.intent(R.caseState(c), c.alg, s.id), R.parse(c.alg), c.id);
+  for (const f of R.FLOWS.slice(1)) for (const s of f.steps) if (s.id !== 'wide') for (const c of s.cases) check(R.intent(R.caseState(c), c.alg, s.id), R.parse(c.alg), c.id);
 });
 test('mọi chặng giải khối đều có mục tiêu đúng', () => {
   let seed = 11; const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;

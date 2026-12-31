@@ -46,12 +46,12 @@
           ],
         },
         {
-          id: 'faces', title: 'Ký hiệu 6 mặt', diagram: 'iso',
-          text: ['Chữ cái là tên mặt: R phải, L trái, U trên, D dưới, F trước, B sau. Chỉ có chữ cái nghĩa là xoay 90° theo chiều kim đồng hồ khi nhìn thẳng vào mặt đó.', 'Thêm dấu phẩy là xoay ngược chiều (R\'), thêm số 2 là xoay 180° (R2).'],
+          id: 'faces', title: 'Ký hiệu cơ bản', diagram: 'iso',
+          text: ['Chữ cái là tên mặt: R phải, L trái, U trên, D dưới, F trước, B sau. Chỉ có chữ cái nghĩa là xoay 90° theo chiều kim đồng hồ khi nhìn thẳng vào mặt đó.', 'Thêm dấu phẩy là xoay ngược chiều (R\'), thêm số 2 là xoay 180° (R2).', 'Chữ thường y là xoay cả khối theo chiều U để đổi mặt trước, các viên không đổi chỗ so với nhau.'],
           cases: [
             demo('n-R', 'R', 'Mặt phải đi lên'), demo('n-Rp', "R'", 'Mặt phải đi xuống'), demo('n-U', 'U', 'Tầng trên sang trái'), demo('n-Up', "U'", 'Tầng trên sang phải'),
             demo('n-F', 'F', 'Mặt trước xoay phải'), demo('n-Fp', "F'", 'Mặt trước xoay trái'), demo('n-L', 'L', 'Mặt trái đi xuống'), demo('n-Lp', "L'", 'Mặt trái đi lên'),
-            demo('n-D', 'D', 'Tầng dưới sang phải'), demo('n-B', 'B', 'Mặt sau, nhìn từ phía sau'), demo('n-R2', 'R2', 'Mặt phải nửa vòng'), demo('n-U2', 'U2', 'Tầng trên nửa vòng'),
+            demo('n-D', 'D', 'Tầng dưới sang phải'), demo('n-B', 'B', 'Mặt sau, nhìn từ phía sau'), demo('n-R2', 'R2', 'Mặt phải nửa vòng'), demo('n-U2', 'U2', 'Tầng trên nửa vòng'), demo('w-y', 'y', 'Xoay cả khối như U'),
           ],
         },
         {
@@ -62,11 +62,6 @@
             demo('t-sledge', "R' F R F'", 'Cụm búa'), demo('t-sune', "R U R' U R U2 R'", 'Sune'),
             c('t-six', 'Tay phải × 6', rep("R U R' U'", 6), 'Kết thúc đúng như lúc đầu', { from: 'solved' }),
           ],
-        },
-        {
-          id: 'wide', title: 'Lớp giữa, xoay đôi, xoay khối', diagram: 'iso', optional: true,
-          text: ['M là lớp giữa đi cùng chiều L. Chữ thường (r, f) là xoay hai lớp cùng lúc. x, y, z là xoay cả khối theo chiều R, U, F.', 'Chưa cần cho flow cơ bản, ngoại trừ y. Quay lại đây khi bắt đầu CFOP.'],
-          cases: [demo('w-M', 'M', 'Lớp giữa đi xuống'), demo('w-Mp', "M'", 'Lớp giữa đi lên'), demo('w-r', 'r', 'Hai lớp bên phải'), demo('w-f', 'f', 'Hai lớp phía trước'), demo('w-y', 'y', 'Xoay cả khối như U'), demo('w-x', 'x', 'Xoay cả khối như R')],
         },
       ],
     },
@@ -120,6 +115,11 @@
       id: 'cfop2', name: 'CFOP rút gọn', moves: 69, time: '35 đến 60 giây', level: 'Trung cấp',
       intro: 'Ghép góc với cạnh để giải hai tầng cùng lúc, rồi xử lý tầng cuối bằng 16 công thức. Số nước giảm hơn một nửa.',
       steps: [
+        {
+          id: 'wide', title: 'Lớp giữa, xoay đôi, xoay khối', diagram: 'iso',
+          text: ['M là lớp giữa đi cùng chiều L. Chữ thường (r, f) là xoay hai lớp cùng lúc. x, y, z là xoay cả khối theo chiều R, U, F.', 'Từ đây các công thức bắt đầu dùng những ký hiệu này, nhiều nhất ở tầng vàng. Nước y đã học ở phần Làm quen.'],
+          cases: [demo('w-M', 'M', 'Lớp giữa đi xuống'), demo('w-Mp', "M'", 'Lớp giữa đi lên'), demo('w-r', 'r', 'Hai lớp bên phải'), demo('w-f', 'f', 'Hai lớp phía trước'), demo('w-x', 'x', 'Xoay cả khối như R')],
+        },
         {
           id: 'cross2', title: 'Chữ thập ở đáy', diagram: 'iso', mask: mask.cross, goal: 'cross', drill: 'cross',
           text: ['Bỏ bông cúc, giải chữ thập thẳng ở đáy. Mọi khối đều làm được trong tối đa 8 nước, thường chỉ 5 đến 6.', 'Không cần khớp tâm ngay: đặt 4 cạnh đúng thứ tự với nhau (xanh lá, cam, xanh dương, đỏ) rồi xoay D một lần cuối.'],
