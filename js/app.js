@@ -303,6 +303,14 @@
     load(tokens, q.start, mask, { key: st.id });
     quizAgain = st; render();
   }
+  /** Tên trên hàng tab dài tối đa hai dòng: tên nào dài hơn thì giảm cỡ chữ của riêng tab đó. */
+  function fitTabs() {
+    const names = mode === 'learn' ? panel.querySelectorAll('.fhead b') : [];
+    for (const b of names) b.style.fontSize = '';
+    if (tabs()) for (const b of names) for (let s = 12.5; s > 8 && b.offsetHeight > s * 1.2 * 2 + 1;) b.style.fontSize = (s -= 0.5) + 'px';
+  }
+  addEventListener('resize', fitTabs);
+  document.fonts.ready.then(fitTabs); document.fonts.addEventListener('loadingdone', fitTabs);
   function renderLearn() {
     const f = flow(), st = openStep(), max = Math.max(...R.FLOWS.map((x) => x.moves));
     const known = (s) => s.cases.filter((c) => store.known[c.id]).length;
@@ -339,6 +347,7 @@
     // Vẽ lại cùng một bước thì giữ nguyên chỗ đang cuộn.
     const old = panel.querySelector('.body'), keep = old && st && old.dataset.body === st.id ? old.scrollTop : 0;
     panel.innerHTML = html.replace('%STEPS%', () => steps);
+    fitTabs();
     if (keep) panel.querySelector('.body').scrollTop = keep;
     markCase();
   }
