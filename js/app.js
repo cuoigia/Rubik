@@ -256,7 +256,10 @@
   // ---------- Lộ trình ----------
   let current = null, hideAlg = false, closed = false, quizAgain = null;
   const flow = () => R.FLOWS.find((f) => f.id === store.flow) || R.FLOWS[0];
-  const openStep = () => { const f = flow(), id = store.step[f.id]; return id === '' ? null : f.steps.find((s) => s.id === id) || f.steps[0]; };
+  /** Điện thoại: tiêu đề là hàng tab nên luôn có một mục mở, bấm lại không đóng. */
+  const phone = matchMedia('(max-width:680px)'), tabs = () => phone.matches;
+  phone.addEventListener('change', () => { if (mode === 'learn') { if (tabs()) closed = false; render(); } });
+  const openStep = () => { const f = flow(), id = store.step[f.id]; return id === '' && !tabs() ? null : f.steps.find((s) => s.id === id) || f.steps[0]; };
   const maskOf = (st, c) => { const m = (c && c.mask) || st.mask; return m ? new Set(m) : null; };
   function openCase(st, c) {
     current = c;
@@ -315,7 +318,7 @@
       const k = known(s), open = s === st, full = k === s.cases.length, status = full ? tr('Đã thuộc') : tr('{k}/{n} đã thuộc', { k, n: s.cases.length }), title = esc(tr(s.title));
       steps += `<button type="button" class="shead ${full ? 'full' : ''}" data-step="${s.id}" aria-expanded="${open}" aria-label="${title}, ${status}" title="${title}"><b>${f.steps.indexOf(s) + 1}</b><span class="t">${title}</span><span class="k">${status}</span></button>`;
       if (open) {
-        steps += `<div class="body" data-body="${s.id}"><h3>${title}</h3>${s.text.map((t) => `<p>${esc(tr(t))}</p>`).join('')}<div class="bar">`;
+        steps += `<div class="body" data-body="${s.id}"><h3>${title}</h3><p class="meta">${esc(tr(f.name))}: ${f.moves ? `${moves(f.moves)}, ${tr(f.time)}` : tr(f.time)}</p>${s.text.map((t) => `<p>${esc(tr(t))}</p>`).join('')}<div class="bar">`;
         if (quiz) steps += `<button type="button" data-act="reveal" class="main">${tr('Xem lời giải')}</button><button type="button" data-act="quit">${tr('Thôi luyện')}</button>`;
         else {
           if (s.goal && (s.cases.length > 2 || s.drill)) steps += `<button type="button" data-act="quiz" class="main">${quizAgain ? tr('Luyện thế khác') : tr('Luyện ngẫu nhiên')}</button>`;
@@ -489,7 +492,7 @@
   }
   panel.addEventListener('click', (e) => {
     const b = e.target.closest('button');
-    if (!b) return;
+    if (!b || (tabs() && b.matches('[aria-expanded=true]'))) return;
     if (b.matches('.fhead,.shead')) animateMenu(() => onPanel(b)); else onPanel(b);
   });
   function onPanel(b) {

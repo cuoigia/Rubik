@@ -109,13 +109,18 @@ const parts = {
       const r = await p.evaluate(() => {
         const q = (s) => [...document.querySelectorAll(s)], box = (e) => e.getBoundingClientRect(), P = document.getElementById('panel');
         return { open: [q('.fhead[aria-expanded=true]').length, q('.shead[aria-expanded=true]').length, q('.body').length],
-          under: q('.fhead[aria-expanded=true]')[0].nextElementSibling.className, scroll: P.scrollHeight - P.clientHeight, room: box(q('.body')[0]).height,
+          under: q('.fhead[aria-expanded=true]')[0].nextElementSibling.className, tabs: new Set(q('.fhead').map((e) => Math.round(box(e).top))).size, scroll: P.scrollHeight - P.clientHeight, room: box(q('.body')[0]).height,
           out: q('.fhead,.shead').filter((e) => box(e).bottom > innerHeight || box(e).top < box(P).top).length };
       });
       assert.deepEqual([r.open, r.under, r.out, r.scroll <= 0], [[1, 1, 1], 'fbody', 0, true], `${w}x${h} ${f} ${JSON.stringify(r)}`);
+      if (w <= 680) { assert.equal(r.tabs, 1, 'điện thoại: một hàng tab'); assert.ok(r.room >= 170, `${w}x${h} chi tiết chỉ cao ${r.room}`); await p.click(`[data-flow=${f}]`); await p.locator('.shead').last().click(); await p.waitForTimeout(420); assert.equal(await p.locator('.body').count(), 1, 'bấm lại tab không đóng'); }
       console.log(`${w}x${h} ${f}: chi tiết cao ${Math.round(r.room)}px`);
     }
   }
+  // Đóng ở màn hình rộng rồi thu nhỏ: tab không được trống
+  await p.setViewportSize({ width: 1280, height: 800 }); await p.waitForTimeout(100); await p.click('[data-flow=cfop]'); await p.waitForTimeout(450); assert.equal(await p.locator('.body').count(), 0);
+  await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(150); assert.equal(await p.locator('.body').count(), 1);
+  await p.setViewportSize({ width: 1280, height: 800 }); await p.waitForTimeout(100);
   await p.click('[data-flow=cfop]');
   assert.ok(await p.evaluate(() => document.getAnimations().length > 0), 'menu có hiệu ứng');
   await p.waitForTimeout(450); assert.equal(await p.locator('.fbody').count(), 0);
