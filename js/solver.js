@@ -48,44 +48,7 @@
     for (const m of [[], ['x'], ['x2'], ["x'"], ['z'], ["z'"]]) if (centre(apply(s, m), 'U') === 'U') return m;
   }
 
-  // ---- Chữ thập trắng: bông cúc (cơ bản) ----
   const FACE_MOVES = [...'URFDLB'].flatMap((f) => [f, f + "'", f + '2']);
-  const petals = (s) => edgeSpots.filter((p) => colorOf(s[p]) === 'D').length;
-  function daisy(s) {
-    const out = [];
-    while (petals(s) < 4) {
-      const goal = petals(s) + 1;
-      let found = null;
-      const dfs = (st, path, left) => {
-        if (petals(st) >= goal) { found = path; return true; }
-        if (!left) return false;
-        for (const m of FACE_MOVES) {
-          if (path.length && path[path.length - 1][0] === m[0]) continue;
-          if (dfs(apply(st, [m]), [...path, m], left - 1)) return true;
-        }
-        return false;
-      };
-      for (let d = 1; !found; d++) dfs(s, [], d);
-      out.push(...found); s = apply(s, found);
-    }
-    return out;
-  }
-  function daisyToCross(s) {
-    const out = [];
-    for (let left = 4; left; left--) {
-      let best = null;
-      for (const u of AUF) {
-        const t = apply(s, u);
-        for (const f of SIDES) {
-          const [up, side] = spot('U' + f);
-          if (colorOf(t[up]) === 'D' && colorOf(t[side]) === centre(t, f) && (!best || u.length < best.length - 1)) best = [...u, f + '2'];
-        }
-      }
-      out.push(...best); s = apply(s, best);
-    }
-    return out;
-  }
-
   // ---- Chữ thập trắng tối ưu: BFS trên vị trí 4 ô trắng của cạnh ----
   const EDGE_POS = R.facelets.map((_, i) => i).filter((i) => R.facelets[i].pos.filter((v) => v).length === 2);
   const EDGE_IDX = {}; EDGE_POS.forEach((p, i) => (EDGE_IDX[p] = i));
@@ -106,6 +69,34 @@
     }
     const out = [];
     for (let k = goal; k !== start; k = from[k]) out.unshift(FACE_MOVES[via[k]]);
+    return out;
+  }
+
+  // ---- Chữ thập trắng từng cạnh (cơ bản): đưa thẳng xuống đáy, giữ nguyên các cạnh đã xong, không xoay D ----
+  function crossByEdge(s) {
+    const out = [], moves = FACE_MOVES.filter((m) => m[0] !== 'D'), whites = SIDES.map((f) => spot('D' + f)[0]), done = (t, p) => t[p] === ref(t).id[p] && t[spotOther(p)] === ref(t).id[spotOther(p)];
+    const spotOther = (p) => spot('D' + SIDES[whites.indexOf(p)])[1];
+    while (!crossDone(s)) {
+      const r = ref(s), kept = whites.filter((p) => done(s, p));
+      let best = null;
+      for (const w of whites.filter((p) => !kept.includes(p))) {
+        // Chỉ cần theo dõi ô trắng của cạnh đang đưa và của các cạnh đã xong
+        const goal = [w, ...kept].join(), queue = [{ at: [where(s, r.id[w]), ...kept], m: [] }], seen = new Set([queue[0].at.join()]);
+        let found = null;
+        for (let q = 0; q < queue.length && !found; q++) {
+          const n = queue[q];
+          if (best && n.m.length >= best.length) break;
+          for (const m of moves) {
+            if (n.m.length && n.m[n.m.length - 1][0] === m[0]) continue;
+            const to = move(m).to, at = n.at.map((p) => to[p]), k = at.join();
+            if (k === goal) { found = [...n.m, m]; break; }
+            if (!seen.has(k)) { seen.add(k); queue.push({ at, m: [...n.m, m] }); }
+          }
+        }
+        if (found && (!best || found.length < best.length)) best = found;
+      }
+      out.push(...best); s = apply(s, best);
+    }
     return out;
   }
 
@@ -263,10 +254,7 @@
     if (R.isSolved(s)) return stages;
     step('orient', 'Cầm khối', 'Đưa tâm vàng lên trên, tâm trắng xuống dưới.', orient(s));
     if (flow === 'lbl') {
-      if (!crossDone(s)) {
-        step('daisy', 'Bông cúc', 'Gom 4 cạnh trắng quanh tâm vàng.', daisy(s));
-        step('cross', 'Chữ thập trắng', 'Khớp màu bên của từng cánh hoa với tâm rồi xoay 180° xuống đáy.', daisyToCross(s));
-      }
+      step('cross', 'Chữ thập trắng', 'Đưa từng cạnh trắng xuống đáy, mặt bên khớp với tâm. Xong cạnh nào giữ nguyên cạnh đó.', crossByEdge(s));
       step('corners', '4 góc trắng', "Đưa góc lên ngay trên ô của nó rồi lặp R U R' U' đến khi vào đúng.", firstCorners(s));
       step('middle', 'Tầng giữa', 'Tìm cạnh không có màu vàng ở tầng trên, khớp với tâm rồi đẩy sang phải hoặc trái.', middleEdges(s));
       step('ycross', 'Chữ thập vàng', "Lặp F R U R' U' F' cho tới khi thành chữ thập.", macro(s, AUF, [A.line], topCross));

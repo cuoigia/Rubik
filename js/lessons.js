@@ -15,7 +15,6 @@
   const c = (id, name, alg, note, extra) => ({ id, name, alg, note, ...extra });
   const demo = (id, alg, note) => c(id, alg, alg, note, { from: 'solved' });
   const rep = (alg, n) => Array(n).fill(alg).join(' ');
-  const DAISY = { after: 'F2 R2 B2 L2' };
   const oll = (n, name) => ({ ...R.OLL[n - 1], id: '2l-oll' + n, name });
   const pll = (k, name, note) => ({ ...R.PLL.find((p) => p.id === 'pll' + k), id: '2l-pll' + k, ...(name && { name }), note });
 
@@ -66,18 +65,13 @@
       ],
     },
     {
-      id: 'lbl', name: 'Từng tầng', moves: 152, time: '1,5 đến 3 phút', level: 'Cơ bản',
+      id: 'lbl', name: 'Từng tầng', moves: 151, time: '1,5 đến 3 phút', level: 'Cơ bản',
       intro: 'Giải từ tầng trắng lên tầng vàng. Ít thứ phải nhớ, đổi lại phải xoay nhiều.',
       steps: [
         {
-          id: 'daisy', title: 'Bông cúc', diagram: 'iso', mask: mask.cross,
-          text: ['Cầm tâm vàng ở trên. Đưa 4 cạnh trắng lên vây quanh tâm vàng, mặt trắng ngửa lên.', 'Trước khi đẩy một cạnh lên, xoay U để chỗ đó đang trống, nếu không sẽ hất cánh hoa cũ xuống.'],
-          cases: [c('d-mid', 'Cạnh ở tầng giữa', 'R', 'Một nước là lên', DAISY), c('d-bottom', 'Cạnh ở đáy', 'F2', 'Xoay nửa vòng mặt chứa nó', DAISY), c('d-flip', 'Trắng quay ngang', "F U' R", 'Hạ xuống tầng giữa rồi đẩy lên', DAISY)],
-        },
-        {
           id: 'cross', title: 'Chữ thập trắng', diagram: 'iso', mask: mask.cross, goal: 'cross',
-          text: ['Mỗi cánh hoa còn một màu ở mặt bên. Xoay U đến khi màu đó trùng với tâm, rồi xoay mặt ấy 180° để hạ cạnh xuống đáy.', 'Làm đủ 4 cạnh thì có chữ thập trắng ở đáy, và 4 màu bên đều khớp tâm.'],
-          cases: [c('c-one', 'Đã khớp tâm', 'F2', 'Hạ thẳng xuống'), c('c-turn', 'Lệch một mặt', 'U F2', 'Xoay U cho khớp rồi hạ'), c('c-all', 'Cả bốn cánh', 'F2 R2 B2 L2', 'Lần lượt từng mặt')],
+          text: ['Cầm tâm vàng ở trên, tâm trắng ở đáy. Đưa từng cạnh trắng xuống đáy sao cho mặt trắng úp xuống và màu còn lại khớp với tâm ở mặt bên. Đủ 4 cạnh là có chữ thập trắng.', 'Cạnh ở tầng trên, trắng ngửa lên: xoay U cho màu mặt bên khớp tâm rồi hạ xuống. Cạnh ở tầng giữa: nếu màu còn lại khớp với tâm bên cạnh thì một nước là xuống đáy, chưa khớp thì đưa lên tầng trên trước. Cạnh đã ở đáy nhưng sai chỗ hoặc bị lật: xoay mặt đó 180° để đưa lên tầng trên rồi làm lại.'],
+          cases: [c('c-one', 'Đã khớp tâm', 'F2', 'Hạ thẳng xuống'), c('c-turn', 'Lệch một mặt', 'U F2', 'Xoay U cho khớp rồi hạ'), c('c-mid', 'Ở tầng giữa', "R'", 'Một nước là xuống đáy'), c('c-flip', 'Trắng quay ngang', "U' R' F R", 'Đi vòng qua tầng giữa để lật lại'), c('c-all', 'Cả bốn cạnh', 'F2 R2 B2 L2', 'Lần lượt từng mặt')],
         },
         {
           id: 'corners', title: '4 góc trắng', diagram: 'iso', mask: mask.layer1, goal: 'layer1',
@@ -122,7 +116,7 @@
         },
         {
           id: 'cross2', title: 'Chữ thập ở đáy', diagram: 'iso', mask: mask.cross, goal: 'cross', drill: 'cross',
-          text: ['Bỏ bông cúc, giải chữ thập thẳng ở đáy. Mọi khối đều làm được trong tối đa 8 nước, thường chỉ 5 đến 6.', 'Không cần khớp tâm ngay: đặt 4 cạnh đúng thứ tự với nhau (xanh lá, cam, xanh dương, đỏ) rồi xoay D một lần cuối.'],
+          text: ['Thay vì đưa từng cạnh, nhìn trước cả bốn cạnh rồi đưa vào liền một mạch. Mọi khối đều làm được trong tối đa 8 nước, thường chỉ 5 đến 6.', 'Không cần khớp tâm ngay: đặt 4 cạnh đúng thứ tự với nhau (xanh lá, cam, xanh dương, đỏ) rồi xoay D một lần cuối.'],
           cases: [c('q-ins', 'Chèn từ tầng giữa', "F'", 'Không cần đưa lên trên'), c('q-flip', 'Cạnh lật tại chỗ', "F' D R' D'", 'Lật bằng cách đi vòng qua mặt bên'), c('q-swap', 'Hai cạnh đổi chỗ', "R D R' D' R", 'Tạm đưa một cạnh ra khỏi đáy')],
         },
         {

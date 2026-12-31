@@ -74,6 +74,16 @@ test('bộ giải giải được mọi khối xáo và flow khó thì ít nư�
   assert.ok(avg.lbl > avg.cfop2 && avg.cfop2 > avg.cfop);
   assert.deepEqual(R.solve(base, 'cfop'), []);
 });
+test('chữ thập trắng cơ bản: từng cạnh một, không đụng cạnh đã xong, không xoay D', () => {
+  let most = 0;
+  for (let i = 0; i < 200; i++) {
+    const s = R.apply(base, R.scramble(25, rnd)), g = R.solve(s, 'lbl')[0];
+    if (g.key !== 'cross') continue;
+    most = Math.max(most, g.moves.length);
+    assert.ok(g.moves.every((m) => m[0] !== 'D')); assert.ok(R.placed(R.apply(s, g.moves), R.ids.cross));
+  }
+  console.log('chữ thập dài nhất', most);
+});
 test('mọi ca trong bài học bắt đầu chưa xong và công thức đưa tới đích', () => {
   const seen = new Set();
   for (const f of R.FLOWS) for (const st of f.steps) for (const c of st.cases) {

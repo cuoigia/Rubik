@@ -37,6 +37,9 @@ test('lời mô tả đúng với các ca quen thuộc', () => {
   assert.deepEqual(of('i-1').phases.map((p) => p.label), ['Chèn cặp vào ô']);
   assert.deepEqual(of('i-5').phases.map((p) => p.label), ['Ghép góc với cạnh', 'Chèn cặp vào ô']);
   assert.equal(of('c-all').segments.length, 4);
+  for (const id of ['c-one', 'c-mid', 'c-flip']) assert.match(of(id).segments[0].text, /^Đưa cạnh trắng-\S.* vào ô /);
+  // Ca lật: cạnh nằm ngay trên ô của nó, mặt trắng quay ra trước
+  assert.equal(of('c-flip').states[0].indexOf(R.spot('DF')[0]), R.spot('UF')[1]);
   assert.deepEqual(of('k-up').phases.map((p) => p.label), ['Lần 1', 'Lần 2', 'Lần 3']);
 });
 test('bài làm quen: viên theo dõi luôn ở chỗ của đúng loại viên', () => {

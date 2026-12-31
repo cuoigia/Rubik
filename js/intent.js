@@ -7,9 +7,9 @@
   const piece = (n) => spot(n), list = (s) => s.split(' ').map(piece);
   const CROSS = list('DF DR DB DL'), CORNERS = list('DFR DFL DBL DBR'), MIDDLE = list('FR FL BL BR'), TOP_E = list('UF UR UB UL'), TOP_C = list('UFR UFL UBL UBR');
   const PAIRS = ['FR', 'FL', 'BL', 'BR'].map((s) => [...piece('D' + s), ...piece(s)]);
-  // Mỗi bước nhắm vào loại viên nào. place: về đúng ô; daisy: trắng ngửa lên; face: vàng ngửa lên; top: hoán vị tầng trên
+  // Mỗi bước nhắm vào loại viên nào. place: về đúng ô; face: vàng ngửa lên; top: hoán vị tầng trên
   const AIMS = {
-    daisy: ['daisy', CROSS], cross: ['place', CROSS], cross2: ['place', CROSS], cross3: ['place', CROSS],
+    cross: ['place', CROSS], cross2: ['place', CROSS], cross3: ['place', CROSS],
     corners: ['place', CORNERS], middle: ['place', MIDDLE], f2l: ['place', PAIRS], 'f2l-i': ['place', PAIRS], f2l41: ['place', PAIRS],
     ycross: ['face', TOP_E], eoll: ['face', TOP_E], coll: ['face', [...TOP_E, ...TOP_C]], oll: ['face', [...TOP_E, ...TOP_C]],
     yedges: ['top', TOP_E], ycorners: ['top', TOP_C], twist: ['top', TOP_C], cpll: ['top', TOP_C], epll: ['top', TOP_E], pll: ['top', [...TOP_E, ...TOP_C]], auf: ['auf', []],
@@ -68,7 +68,7 @@
       const parts = [...describe(cycles(best.s, end, k), 'góc'), ...describe(cycles(best.s, end, e), 'cạnh')];
       if (parts.length) seg(0, n, best.moved, cap(parts.join(', ')) + (best.u ? ', cả tầng trên xoay theo' : '') + (key === 'cpll' ? '. Cạnh để bước sau' : ''), key === 'twist' ? 'Các góc đã đúng chiều' : 'Các viên đã về đúng chỗ');
     } else if (kind !== 'auf') {
-      const ok = kind === 'daisy' ? (s, u) => face(s.indexOf(u[0])) === 'U' : (s, u) => sameSpot(s, end, u);
+      const ok = (s, u) => sameSpot(s, end, u);
       const done = new Set(units.filter((u) => ok(start, u)));
       let from = 0;
       for (let t = 1; t <= n; t++) {
@@ -83,7 +83,7 @@
         } else if (fresh.length > 1) { text = `Đưa ${fresh.length} ${u.length === 3 ? 'góc' : 'cạnh'} trắng về đúng ô`; fin = 'Các viên đã về đúng ô'; }
         else {
           const same = spotKey(states[from], u) === spotKey(states[t], u) && !turned;
-          text = same ? `Lật ${colorName(u)} ngay tại ô của nó` : `Đưa ${colorName(u)} vào ${slotName(states[t], u)}${kind === 'daisy' ? ', trắng ngửa lên' : ''}${turned}`; fin = `${cap(colorName(u))} đã vào đúng ô`;
+          text = same ? `Lật ${colorName(u)} ngay tại ô của nó` : `Đưa ${colorName(u)} vào ${slotName(states[t], u)}${turned}`; fin = `${cap(colorName(u))} đã vào đúng ô`;
         }
         seg(from, t, fresh, text, fin);
         fresh.forEach((x) => done.add(x)); from = t;

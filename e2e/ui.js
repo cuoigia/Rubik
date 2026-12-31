@@ -70,7 +70,7 @@ const parts = {
   await press(await p.evaluate(() => Rubik.crossOptimal(Rubik.app.state)));
   assert.match(await p.textContent('#toast'), /Xong trong/);
   },
-  async giai_va_gio({ p, idle, same, drag, press }) {
+  async giai({ p, idle, same, drag, press }) {
   await p.goto(url + '#solve'); await p.setViewportSize({ width: 1000, height: 600 }); await p.fill('#speed', '10'); await p.waitForTimeout(300);
   // Giải khối: chạy hết mọi chặng, cả ba flow
   await p.click('[data-view=solve]'); await p.waitForTimeout(200);
@@ -84,6 +84,8 @@ const parts = {
   assert.ok(await p.evaluate(() => !!Rubik.app.player));
   await p.fill('#scr-in', 'R Q'); await p.click('#own button'); assert.match(await p.textContent('#toast'), /không hợp lệ/);
 
+  },
+  async gio({ p, press }) {
   // Bấm giờ khối 3D và khối thật
   await p.click('[data-view=timer]'); await p.waitForTimeout(150);
   await press(await p.evaluate(() => Rubik.solve(Rubik.app.state, 'cfop').flatMap((g) => g.moves).map((t) => t.replace("2'", '2'))).then((m) => m.every((t) => 'RLUDFBMESxyz'.includes(t[0])) ? m : []));
