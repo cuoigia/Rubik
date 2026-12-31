@@ -20,6 +20,6 @@ module.exports = function strings(R) {
     if (/data(set)?[.-]tr|what = /.test(line)) lits(line).forEach(add);
   }
   for (const f of ['js/view3d.js', 'index.html']) for (const m of read(f).matchAll(/(?:data-tr(?:-label)?=|trLabel = )(?:"([^"]*)"|'([^']*)')/g)) add(m[1] || m[2]);
-  ['Xong', 'cam', 'sau', ', '].forEach((s) => out.add(s)); // câu không có dấu nên bộ lọc trên bỏ qua
+  ['Lui', 'Xong', 'cam', 'sau', ', '].forEach((s) => out.add(s)); // câu không có dấu nên bộ lọc trên bỏ qua
   return [...out];
 };

@@ -1,14 +1,15 @@
 /* Cụm tay: nhận ra trong công thức dài những cụm người học đã tập, để nhớ vài cụm thay vì cả dãy nước. */
 (function (R) {
   'use strict';
+  // Tên một âm tiết, gợi đúng động tác. Cặp xuôi/ngược: Vẫy/Rụt, Chào/Lui, Búa/Kìm, Cá/Tôm. Bản hai lớp: Quạt, Vồ.
   const NAMED = {
-    'Tay phải': "R U R' U'", 'Tay trái': "L' U' L U", 'Búa': "R' F R F'", 'Nửa búa': "R' F R", 'Sune': "R U R' U R U2 R'",
-    'Tay phải ngược': "U R U' R'", 'Tay trái ngược': "U' L' U L", 'Búa ngược': "F R' F' R", 'Sune ngược': "R U2 R' U' R U' R'",
-    'Tay phải (r)': "r U R' U'", 'Búa (r)': "r' F R F'", 'Cụm đáy': "R' D' R D",
+    'Vẫy': "R U R' U'", 'Chào': "L' U' L U", 'Búa': "R' F R F'", 'Gõ': "R' F R", 'Cá': "R U R' U R U2 R'",
+    'Rụt': "U R U' R'", 'Lui': "U' L' U L", 'Kìm': "F R' F' R", 'Tôm': "R U2 R' U' R U' R'",
+    'Quạt': "r U R' U'", 'Vồ': "r' F R F'", 'Múc': "R' D' R D",
   };
   const list = Object.entries(NAMED).map(([name, alg]) => ({ name, seq: alg.split(' ') }));
   // Nhấc: đưa một ô lên, xoay tầng trên một góc bất kỳ, trả ô về
-  for (const [name, up, down] of [['Nhấc phải', 'R', "R'"], ['Nhấc sau', "R'", 'R'], ['Nhấc trái', "L'", 'L'], ['Nhấc trước', "F'", 'F']])
+  for (const [name, up, down] of [['Nhấc', 'R', "R'"], ['Nhún', "R'", 'R'], ['Nâng', "L'", 'L'], ['Hé', "F'", 'F']])
     for (const u of ['U', "U'", 'U2']) list.push({ name, seq: [up, u, down] });
 
   const names = [...new Set(list.map((c) => c.name))];

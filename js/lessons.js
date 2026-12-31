@@ -56,16 +56,16 @@
         },
         {
           id: 'triggers', title: 'Cụm tay', diagram: 'iso',
-          text: ['Công thức dài gần như luôn ghép từ vài cụm ngắn. Tập các cụm này tới khi tay tự chạy, rồi học công thức bằng cách nhớ tên cụm thay vì nhớ từng nước.', "Ví dụ F R U R' U' F' có 6 nước, nhưng chỉ cần nhớ: F, Tay phải, F'. Từ đây về sau, cụm nào có trong công thức đều được khoanh lại và ghi tên.", "Khi hai cụm dính nhau, hai nước giống nhau ở chỗ nối được viết gộp: R' rồi R' thành R2."],
+          text: ['Công thức dài gần như luôn ghép từ vài cụm ngắn. Tập các cụm này tới khi tay tự chạy, rồi học công thức bằng cách nhớ tên cụm thay vì nhớ từng nước.', "Ví dụ F R U R' U' F' có 6 nước, nhưng chỉ cần nhớ: F, Vẫy, F'. Từ đây về sau, cụm nào có trong công thức đều được khoanh lại và ghi tên.", "Khi hai cụm dính nhau, hai nước giống nhau ở chỗ nối được viết gộp: R' rồi R' thành R2."],
           cases: [
-            k('Cụm chính', 't-lift', 'Nhấc phải', "R U R'", 'Đưa ô lên, xoay tầng trên, trả ô về. U có thể là U\' hoặc U2'), k('Cụm chính', 't-sexy', 'Tay phải', "R U R' U'", 'Dùng nhiều nhất'),
-            k('Cụm chính', 't-left', 'Tay trái', "L' U' L U", 'Đối xứng gương của Tay phải'), k('Cụm chính', 't-sledge', 'Búa', "R' F R F'", 'Hay đi ngay sau Tay phải'), k('Cụm chính', 't-sledge-h', 'Nửa búa', "R' F R", 'Búa bỏ nước cuối, có trong T perm'), k('Cụm chính', 't-sune', 'Sune', "R U R' U R U2 R'", 'Hai lần Nhấc phải, có U ở giữa'),
-            k('Làm ngược lại', 't-sexy-r', 'Tay phải ngược', "U R U' R'", 'Hoàn tác Tay phải'), k('Làm ngược lại', 't-left-r', 'Tay trái ngược', "U' L' U L", 'Hoàn tác Tay trái'),
-            k('Làm ngược lại', 't-sledge-r', 'Búa ngược', "F R' F' R", 'Hoàn tác Búa'), k('Làm ngược lại', 't-sune-r', 'Sune ngược', "R U2 R' U' R U' R'", 'Hoàn tác Sune'),
-            k('Nhấc ở ô khác', 't-lift-b', 'Nhấc sau', "R' U' R", 'Nhấc ô phía sau bên phải'), k('Nhấc ở ô khác', 't-lift-l', 'Nhấc trái', "L' U' L", 'Nhấc ô bên trái'), k('Nhấc ở ô khác', 't-lift-f', 'Nhấc trước', "F' U' F", 'Nhấc cùng ô với Nhấc phải, bằng mặt trước'),
-            k('Ghép cụm thành công thức', 't-mix-f', 'Kẹp giữa F và F\'', "F R U R' U' F'", 'Công thức tạo chữ thập vàng'), k('Ghép cụm thành công thức', 't-mix-s', 'Tay phải + Búa', "R U R' U' R' F R F'", 'Chính là OLL 33'),
-            k('Ghép cụm thành công thức', 't-mix-2', 'Nhấc phải + Búa', "R U2 R2 F R F'", "R' cuối và R' đầu gộp lại thành R2"),
-            k('Ghép cụm thành công thức', 't-six', 'Tay phải × 6', rep("R U R' U'", 6), 'Khối trở về đúng như lúc đầu'),
+            k('Cụm chính', 't-lift', 'Nhấc', "R U R'", 'Nhấc ô lên, xoay tầng trên, trả ô về. U có thể là U\' hoặc U2'), k('Cụm chính', 't-sexy', 'Vẫy', "R U R' U'", 'Tay lên xuống như vẫy, dùng nhiều nhất. Quốc tế: Sexy move'),
+            k('Cụm chính', 't-left', 'Chào', "L' U' L U", 'Vẫy bằng tay trái'), k('Cụm chính', 't-sledge', 'Búa', "R' F R F'", 'Hay đi ngay sau Vẫy. Quốc tế: Sledgehammer'), k('Cụm chính', 't-sledge-h', 'Gõ', "R' F R", 'Búa gõ nhẹ: bỏ nước cuối, có trong T perm'), k('Cụm chính', 't-sune', 'Cá', "R U R' U R U2 R'", 'Mặt vàng có hình con cá. Là hai lần Nhấc, có U ở giữa. Quốc tế: Sune'),
+            k('Làm ngược lại', 't-sexy-r', 'Rụt', "U R U' R'", 'Vẫy làm ngược: rụt tay về'), k('Làm ngược lại', 't-left-r', 'Lui', "U' L' U L", 'Chào làm ngược: chào xong thì lui'),
+            k('Làm ngược lại', 't-sledge-r', 'Kìm', "F R' F' R", 'Búa làm ngược: búa đóng đinh, kìm nhổ đinh'), k('Làm ngược lại', 't-sune-r', 'Tôm', "R U2 R' U' R U' R'", 'Cá làm ngược: tôm bơi giật lùi. Quốc tế: Antisune'),
+            k('Nhấc ở ô khác', 't-lift-b', 'Nhún', "R' U' R", 'Tay phải nhún xuống rồi lên, cho ô phía sau bên phải'), k('Nhấc ở ô khác', 't-lift-l', 'Nâng', "L' U' L", 'Như Nhấc, cho ô bên trái'), k('Nhấc ở ô khác', 't-lift-f', 'Hé', "F' U' F", 'Hé mặt trước ra rồi khép lại, cùng ô với Nhấc'),
+            k('Ghép cụm thành công thức', 't-mix-f', 'Kẹp giữa F và F\'', "F R U R' U' F'", 'Công thức tạo chữ thập vàng'), k('Ghép cụm thành công thức', 't-mix-s', 'Vẫy + Búa', "R U R' U' R' F R F'", 'Chính là OLL 33'),
+            k('Ghép cụm thành công thức', 't-mix-2', 'Nhấc + Búa', "R U2 R2 F R F'", "R' cuối và R' đầu gộp lại thành R2"),
+            k('Ghép cụm thành công thức', 't-six', 'Vẫy × 6', rep("R U R' U'", 6), 'Khối trở về đúng như lúc đầu'),
           ],
         },
       ],
@@ -106,7 +106,7 @@
         },
         {
           id: 'twist', title: 'Xoay góc vàng', diagram: 'top', goal: 'solved',
-          text: ["Đặt góc chưa đúng ở trước bên phải, lặp R' D' R D (Cụm đáy) cho tới khi mặt vàng ngửa lên (2 hoặc 4 lần).", 'Chỉ xoay U để đưa góc sai kế tiếp vào chỗ đó, không xoay cả khối. Hai tầng dưới sẽ rối giữa chừng, đừng dừng lại: xong góc cuối cùng chúng tự về.'],
+          text: ["Đặt góc chưa đúng ở trước bên phải, lặp R' D' R D (Múc) cho tới khi mặt vàng ngửa lên (2 hoặc 4 lần).", 'Chỉ xoay U để đưa góc sai kế tiếp vào chỗ đó, không xoay cả khối. Hai tầng dưới sẽ rối giữa chừng, đừng dừng lại: xong góc cuối cùng chúng tự về.'],
           cases: [c('x-two', 'Hai góc kề', `${rep(A.twist, 2)} U ${rep(A.twist, 4)} U'`), c('x-three', 'Ba góc', `${rep(A.twist, 2)} U ${rep(A.twist, 2)} U ${rep(A.twist, 2)} U2`)],
         },
       ],
@@ -118,7 +118,7 @@
         {
           id: 'wide', title: 'Lớp giữa, xoay đôi, xoay khối', diagram: 'iso',
           text: ['M là lớp giữa đi cùng chiều L. Chữ thường (r, f) là xoay hai lớp cùng lúc. x, y, z là xoay cả khối theo chiều R, U, F.', 'Từ đây các công thức bắt đầu dùng những ký hiệu này, nhiều nhất ở tầng vàng. Nước y đã học ở phần Làm quen.'],
-          cases: [demo('w-M', 'M', 'Lớp giữa đi xuống'), demo('w-Mp', "M'", 'Lớp giữa đi lên'), demo('w-r', 'r', 'Hai lớp bên phải'), demo('w-f', 'f', 'Hai lớp phía trước'), demo('w-x', 'x', 'Xoay cả khối như R'), c('w-sexy', 'Tay phải (r)', "r U R' U'", 'Tay phải, mở đầu bằng hai lớp', { from: 'solved' }), c('w-sledge', 'Búa (r)', "r' F R F'", 'Búa, mở đầu bằng hai lớp', { from: 'solved' })],
+          cases: [demo('w-M', 'M', 'Lớp giữa đi xuống'), demo('w-Mp', "M'", 'Lớp giữa đi lên'), demo('w-r', 'r', 'Hai lớp bên phải'), demo('w-f', 'f', 'Hai lớp phía trước'), demo('w-x', 'x', 'Xoay cả khối như R'), c('w-sexy', 'Quạt', "r U R' U'", 'Vẫy to hơn: mở đầu bằng hai lớp', { from: 'solved' }), c('w-sledge', 'Vồ', "r' F R F'", 'Vồ là búa to: mở đầu bằng hai lớp', { from: 'solved' })],
         },
         {
           id: 'cross2', title: 'Chữ thập ở đáy', diagram: 'iso', mask: mask.cross, goal: 'cross', drill: 'cross',
