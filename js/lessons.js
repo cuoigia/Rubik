@@ -14,6 +14,7 @@
   };
   const c = (id, name, alg, note, extra) => ({ id, name, alg, note, ...extra });
   const demo = (id, alg, note) => c(id, alg, alg, note, { from: 'solved' });
+  const k = (group, id, name, alg, note) => c(id, name, alg, note, { from: 'solved', group });
   const rep = (alg, n) => Array(n).fill(alg).join(' ');
   const oll = (n, name) => ({ ...R.OLL[n - 1], id: '2l-oll' + n, name });
   const pll = (k, name, note) => ({ ...R.PLL.find((p) => p.id === 'pll' + k), id: '2l-pll' + k, ...(name && { name }), note });
@@ -54,12 +55,17 @@
           ],
         },
         {
-          id: 'triggers', title: 'Bốn cụm tay', diagram: 'iso',
-          text: ['Công thức dài đều ghép từ vài cụm ngắn. Tập các cụm này tới khi tay tự chạy thì học công thức nào cũng nhanh.', 'Làm cụm tay phải 6 lần liên tiếp, khối sẽ trở về như cũ.'],
+          id: 'triggers', title: 'Cụm tay', diagram: 'iso',
+          text: ['Công thức dài gần như luôn ghép từ vài cụm ngắn. Tập các cụm này tới khi tay tự chạy, rồi học công thức bằng cách nhớ tên cụm thay vì nhớ từng nước.', "Ví dụ F R U R' U' F' có 6 nước, nhưng chỉ cần nhớ: F, Tay phải, F'. Từ đây về sau, cụm nào có trong công thức đều được khoanh lại và ghi tên.", "Khi hai cụm dính nhau, hai nước giống nhau ở chỗ nối được viết gộp: R' rồi R' thành R2."],
           cases: [
-            demo('t-sexy', "R U R' U'", 'Cụm tay phải, dùng nhiều nhất'), demo('t-left', "L' U' L U", 'Cụm tay trái, đối xứng gương'),
-            demo('t-sledge', "R' F R F'", 'Cụm búa'), demo('t-sune', "R U R' U R U2 R'", 'Sune'),
-            c('t-six', 'Tay phải × 6', rep("R U R' U'", 6), 'Kết thúc đúng như lúc đầu', { from: 'solved' }),
+            k('Cụm chính', 't-lift', 'Nhấc phải', "R U R'", 'Đưa ô lên, xoay tầng trên, trả ô về. U có thể là U\' hoặc U2'), k('Cụm chính', 't-sexy', 'Tay phải', "R U R' U'", 'Dùng nhiều nhất'),
+            k('Cụm chính', 't-left', 'Tay trái', "L' U' L U", 'Đối xứng gương của Tay phải'), k('Cụm chính', 't-sledge', 'Búa', "R' F R F'", 'Hay đi ngay sau Tay phải'), k('Cụm chính', 't-sledge-h', 'Nửa búa', "R' F R", 'Búa bỏ nước cuối, có trong T perm'), k('Cụm chính', 't-sune', 'Sune', "R U R' U R U2 R'", 'Hai lần Nhấc phải, có U ở giữa'),
+            k('Làm ngược lại', 't-sexy-r', 'Tay phải ngược', "U R U' R'", 'Hoàn tác Tay phải'), k('Làm ngược lại', 't-left-r', 'Tay trái ngược', "U' L' U L", 'Hoàn tác Tay trái'),
+            k('Làm ngược lại', 't-sledge-r', 'Búa ngược', "F R' F' R", 'Hoàn tác Búa'), k('Làm ngược lại', 't-sune-r', 'Sune ngược', "R U2 R' U' R U' R'", 'Hoàn tác Sune'),
+            k('Nhấc ở ô khác', 't-lift-b', 'Nhấc sau', "R' U' R", 'Nhấc ô phía sau bên phải'), k('Nhấc ở ô khác', 't-lift-l', 'Nhấc trái', "L' U' L", 'Nhấc ô bên trái'), k('Nhấc ở ô khác', 't-lift-f', 'Nhấc trước', "F' U' F", 'Nhấc cùng ô với Nhấc phải, bằng mặt trước'),
+            k('Ghép cụm thành công thức', 't-mix-f', 'Kẹp giữa F và F\'', "F R U R' U' F'", 'Công thức tạo chữ thập vàng'), k('Ghép cụm thành công thức', 't-mix-s', 'Tay phải + Búa', "R U R' U' R' F R F'", 'Chính là OLL 33'),
+            k('Ghép cụm thành công thức', 't-mix-2', 'Nhấc phải + Búa', "R U2 R2 F R F'", "R' cuối và R' đầu gộp lại thành R2"),
+            k('Ghép cụm thành công thức', 't-six', 'Tay phải × 6', rep("R U R' U'", 6), 'Khối trở về đúng như lúc đầu'),
           ],
         },
       ],
@@ -100,7 +106,7 @@
         },
         {
           id: 'twist', title: 'Xoay góc vàng', diagram: 'top', goal: 'solved',
-          text: ["Đặt góc chưa đúng ở trước bên phải, lặp R' D' R D cho tới khi mặt vàng ngửa lên (2 hoặc 4 lần).", 'Chỉ xoay U để đưa góc sai kế tiếp vào chỗ đó, không xoay cả khối. Hai tầng dưới sẽ rối giữa chừng, đừng dừng lại: xong góc cuối cùng chúng tự về.'],
+          text: ["Đặt góc chưa đúng ở trước bên phải, lặp R' D' R D (Cụm đáy) cho tới khi mặt vàng ngửa lên (2 hoặc 4 lần).", 'Chỉ xoay U để đưa góc sai kế tiếp vào chỗ đó, không xoay cả khối. Hai tầng dưới sẽ rối giữa chừng, đừng dừng lại: xong góc cuối cùng chúng tự về.'],
           cases: [c('x-two', 'Hai góc kề', `${rep(A.twist, 2)} U ${rep(A.twist, 4)} U'`), c('x-three', 'Ba góc', `${rep(A.twist, 2)} U ${rep(A.twist, 2)} U ${rep(A.twist, 2)} U2`)],
         },
       ],
@@ -112,7 +118,7 @@
         {
           id: 'wide', title: 'Lớp giữa, xoay đôi, xoay khối', diagram: 'iso',
           text: ['M là lớp giữa đi cùng chiều L. Chữ thường (r, f) là xoay hai lớp cùng lúc. x, y, z là xoay cả khối theo chiều R, U, F.', 'Từ đây các công thức bắt đầu dùng những ký hiệu này, nhiều nhất ở tầng vàng. Nước y đã học ở phần Làm quen.'],
-          cases: [demo('w-M', 'M', 'Lớp giữa đi xuống'), demo('w-Mp', "M'", 'Lớp giữa đi lên'), demo('w-r', 'r', 'Hai lớp bên phải'), demo('w-f', 'f', 'Hai lớp phía trước'), demo('w-x', 'x', 'Xoay cả khối như R')],
+          cases: [demo('w-M', 'M', 'Lớp giữa đi xuống'), demo('w-Mp', "M'", 'Lớp giữa đi lên'), demo('w-r', 'r', 'Hai lớp bên phải'), demo('w-f', 'f', 'Hai lớp phía trước'), demo('w-x', 'x', 'Xoay cả khối như R'), c('w-sexy', 'Tay phải (r)', "r U R' U'", 'Tay phải, mở đầu bằng hai lớp', { from: 'solved' }), c('w-sledge', 'Búa (r)', "r' F R F'", 'Búa, mở đầu bằng hai lớp', { from: 'solved' })],
         },
         {
           id: 'cross2', title: 'Chữ thập ở đáy', diagram: 'iso', mask: mask.cross, goal: 'cross', drill: 'cross',

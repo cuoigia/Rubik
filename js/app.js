@@ -216,7 +216,7 @@
         refreshIntent(false);
       }
       await stepForward();
-      await new Promise((ok) => setTimeout(ok, duration() * 0.25));
+      await new Promise((ok) => setTimeout(ok, duration() * (endsChunk(p, p.i) ? 0.8 : 0.25)));
     }
     if (player === p && id === playId) { playing = false; renderPlayer(); refreshIntent(); }
   }
@@ -226,6 +226,11 @@
     player.i = 0; player.pending = 0; player.byHand = 0;
     renderPlayer(); refreshIntent();
   }
+  const chunksOf = (tokens, g) => R.chunks(tokens, g.from, g.to);
+  /** Công thức dạng chữ, mỗi cụm đã học được khoanh lại. */
+  const algHtml = (tokens) => R.chunks(tokens).map((h) => { const s = esc(tokens.slice(h.from, h.to).join(' ')); return h.name ? `<span class="ch" title="${h.name}">${s}</span>` : s; }).join(' ');
+  /** Nước thứ i có kết thúc một cụm không: xem mẫu sẽ ngắt nhịp ở đó. */
+  const endsChunk = (p, i) => (p.intent ? p.intent.phases : [{ from: 0, to: p.tokens.length }]).some((g) => i > g.from && i <= g.to && chunksOf(p.tokens, g).some((h) => h.name ? i === h.to || i === h.from : false));
   function renderPlayer() {
     const has = !!player && !quiz && mode !== 'timer';
     $('player').hidden = !has; $('pad').hidden = has || real();
@@ -237,7 +242,7 @@
     const cell = (t, i) => `<button type="button" data-i="${i}" class="${i < player.i ? 'done' : i === player.i ? 'now' : ''}" ${i === player.i ? 'aria-current="step"' : ''}>${player.covered && i >= player.i ? '?' : t}</button>`;
     // Mỗi cụm là một việc: nhãn cho biết các nước đó để làm gì
     const parts = player.intent ? player.intent.phases : [{ from: 0, to: player.tokens.length, label: '' }];
-    list.innerHTML = parts.map((g) => `<li class="${player.i >= g.to ? 'past' : player.i >= g.from ? 'on' : ''}">${g.label ? `<small>${g.label}</small>` : ''}<div>${player.tokens.slice(g.from, g.to).map((t, k) => cell(t, g.from + k)).join('')}</div></li>`).join('');
+    list.innerHTML = parts.map((g) => `<li class="${player.i >= g.to ? 'past' : player.i >= g.from ? 'on' : ''}">${g.label ? `<small>${g.label}</small>` : ''}<div>${chunksOf(player.tokens, g).map((h) => { const cells = player.tokens.slice(h.from, h.to).map((t, k) => cell(t, h.from + k)).join(''); return h.name && !player.covered ? `<span class="chunk ${player.i >= h.from && player.i < h.to ? 'on' : ''}"><span>${cells}</span><em>${h.name}</em></span>` : cells; }).join('')}</div></li>`).join('');
     const now = list.querySelector('.now');
     if (now) { const a = now.getBoundingClientRect(), b = list.getBoundingClientRect(); list.scrollLeft += a.left - b.left - b.width / 2 + 20; list.scrollTop += a.top - b.top - 44; }
     $('play').textContent = playing ? 'Dừng' : player.i && player.i < player.tokens.length ? 'Chạy tiếp' : 'Xem mẫu';
@@ -320,7 +325,7 @@
           else if (!cards) cards = '<div class="cases">';
           const m = maskOf(s, c);
           const pic = R.diagram(c.track ? R.solved() : c.from ? R.apply(R.solved(), c.alg) : R.caseState(c), s.diagram, m);
-          cards += `<div class="case" data-id="${c.id}"><button type="button" data-case="${c.id}">${pic}<b>${esc(c.name)}</b><small>${esc(c.note || '')}</small>${c.alg !== c.name ? `<code>${esc(c.alg)}</code>` : ''}</button><button type="button" class="tick" data-tick="${c.id}" aria-pressed="${!!store.known[c.id]}" aria-label="Đánh dấu đã thuộc ${esc(c.name)}"></button></div>`;
+          cards += `<div class="case" data-id="${c.id}"><button type="button" data-case="${c.id}">${pic}<b>${esc(c.name)}</b><small>${esc(c.note || '')}</small>${c.alg !== c.name ? `<code>${algHtml(R.parse(c.alg))}</code>` : ''}</button><button type="button" class="tick" data-tick="${c.id}" aria-pressed="${!!store.known[c.id]}" aria-label="Đánh dấu đã thuộc ${esc(c.name)}"></button></div>`;
         }
         steps += `<div class="${hideAlg || quiz ? 'hidealg' : ''}">${cards}</div></div></div>`;
       }
@@ -377,7 +382,7 @@
       <div class="bar"><button type="button" data-act="scramble" class="main">Xáo khối mới</button>${player ? '<button type="button" data-act="free">Tự giải tiếp</button>' : '<button type="button" data-act="guide">Dẫn từ thế này</button>'}</div>
       <form class="field" id="own"><input type="text" id="scr-in" aria-label="Chuỗi xáo" placeholder="Dán chuỗi xáo, ví dụ R U2 F' D" autocomplete="off" spellcheck="false" value="${esc(solve.scramble.join(' '))}"><button>Dùng</button></form>
       <p class="soft small">Xáo khối thật theo chuỗi này khi cầm vàng ở trên, xanh lá ở trước, để giải song song với khối 3D.</p>
-      <ol class="stages">${plan.map((g, i) => `<li><button type="button" data-stage="${i}" class="${i < solve.at ? 'past' : ''}" ${i === solve.at && player ? 'aria-current="step"' : ''}><div>${esc(g.title)}<span>${R.countMoves(g.moves)} nước</span></div>${i === solve.at && player ? `<p>${esc(g.why)}</p>` : ''}<code>${g.moves.join(' ')}</code></button></li>`).join('')}</ol>`;
+      <ol class="stages">${plan.map((g, i) => `<li><button type="button" data-stage="${i}" class="${i < solve.at ? 'past' : ''}" ${i === solve.at && player ? 'aria-current="step"' : ''}><div>${esc(g.title)}<span>${R.countMoves(g.moves)} nước</span></div>${i === solve.at && player ? `<p>${esc(g.why)}</p>` : ''}<code>${algHtml(g.moves)}</code></button></li>`).join('')}</ol>`;
   }
   function enterSolve() { if (!solve) newSolve(R.scramble()); else goStage(Math.min(solve.at, solve.plans[store.solveFlow].length)); }
 
