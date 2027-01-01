@@ -330,14 +330,14 @@
     for (const t of R.TABS) {
       const x = lastOf(t), on = t === tabOf(f) && !closed;
       html += `<button type="button" class="fhead" data-tab="${t.flows[0]}" aria-expanded="${on}"><b>${esc(tr(t.name || x.name))}</b><span>${x.moves ? `${moves(x.moves)}, ${tr(x.time)}` : tr(x.time)}</span>${x.moves ? `<i style="width:${(x.moves / max) * 100}%"></i>` : ''}</button>`;
-      if (on) html += `<div class="fbody"><p class="intro">${esc(tr(f.intro))}</p>${tabs() ? '' : level}<div class="steps" style="--n:${n};--rows:${at < 0 ? 'none' : `repeat(${at + 1},auto) minmax(0,1fr)`}">%STEPS%</div></div>`;
+      if (on) html += `<div class="fbody"><p class="intro">${esc(tr(f.intro))}</p>${level}<div class="steps" style="--n:${n};--rows:${at < 0 ? 'none' : `repeat(${at + 1},auto) minmax(0,1fr)`}">%STEPS%</div></div>`;
     }
     let steps = '';
     for (const s of closed ? [] : f.steps) {
       const k = known(s), size = items(s).length, open = s === st, full = k === size, status = full ? tr('Đã thuộc') : tr('{k}/{n} đã thuộc', { k, n: size }), title = esc(tr(s.title));
       steps += `<button type="button" class="shead ${full ? 'full' : ''}" data-step="${s.id}" aria-expanded="${open}" aria-label="${title}, ${status}" title="${title}"><b>${f.steps.indexOf(s) + 1}</b><span class="t">${title}</span><span class="k">${status}</span></button>`;
       if (open) {
-        steps += `<div class="body" data-body="${f.id + s.id}">${tabs() ? level : ''}<h3>${title}</h3><p class="meta">${esc(tr(f.name))}: ${f.moves ? `${moves(f.moves)}, ${tr(f.time)}` : tr(f.time)}</p>${s.text.map((t) => `<p>${esc(tr(t))}</p>`).join('')}<div class="bar">`;
+        steps += `<div class="body" data-body="${f.id + s.id}"><h3>${title}</h3><p class="meta">${esc(tr(f.name))}: ${f.moves ? `${moves(f.moves)}, ${tr(f.time)}` : tr(f.time)}</p>${s.text.map((t) => `<p>${esc(tr(t))}</p>`).join('')}<div class="bar">`;
         if (quiz) steps += `<button type="button" data-act="reveal" class="main">${tr('Xem lời giải')}</button><button type="button" data-act="quit">${tr('Thôi luyện')}</button>`;
         else {
           if (s.goal && (s.cases.length > 2 || s.drill)) steps += `<button type="button" data-act="quiz" class="main">${quizAgain ? tr('Luyện thế khác') : tr('Luyện ngẫu nhiên')}</button>`;

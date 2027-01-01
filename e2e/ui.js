@@ -35,10 +35,11 @@ async function fit(p, sizes) {
         const q = (s) => [...document.querySelectorAll(s)], box = (e) => e.getBoundingClientRect(), P = document.getElementById('panel');
         return { open: [q('.fhead[aria-expanded=true]').length, q('.shead[aria-expanded=true]').length, q('.body').length],
           under: q('.fhead[aria-expanded=true]')[0].nextElementSibling.className, tabs: new Set(q('.fhead').map((e) => Math.round(box(e).top))).size, scroll: P.scrollHeight - P.clientHeight, room: box(q('.body')[0]).height,
-          out: q('.fhead,.shead').filter((e) => box(e).bottom > innerHeight || box(e).top < box(P).top).length };
+          order: !q('.levels')[0] || box(q('.levels')[0]).bottom <= box(q('.shead')[0]).top, out: q('.fhead,.shead,.levels').filter((e) => box(e).bottom > innerHeight || box(e).top < box(P).top).length };
       });
       assert.deepEqual([r.open, r.under, r.out, r.scroll <= 0], [[1, 1, 1], 'fbody', 0, true], `${w}x${h} ${f} ${JSON.stringify(r)}`);
-      if (w <= 680) { assert.equal(r.tabs, 1, 'điện thoại: một hàng tab'); assert.ok(r.room >= 170, `${w}x${h} chi tiết chỉ cao ${r.room}`); await p.click(`[data-tab=${tabId(f)}]`); await p.locator('.shead').last().click(); await p.waitForTimeout(420); assert.equal(await p.locator('.body').count(), 1, 'bấm lại tab không đóng'); }
+      assert.ok(r.order, `${w}x${h} ${f}: mức phải nằm trên bước`);
+      if (w <= 680) { assert.equal(r.tabs, 1, 'điện thoại: một hàng tab'); assert.ok(r.room >= (/^(cfop|roux)/.test(f) ? 135 : 170), `${w}x${h} chi tiết chỉ cao ${r.room}`); await p.click(`[data-tab=${tabId(f)}]`); await p.locator('.shead').last().click(); await p.waitForTimeout(420); assert.equal(await p.locator('.body').count(), 1, 'bấm lại tab không đóng'); }
       console.log(`${w}x${h} ${f}: chi tiết cao ${Math.round(r.room)}px`);
     }
   }
