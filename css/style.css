@@ -24,6 +24,7 @@ button.main{background:var(--go);color:#14171f}
 .stage :focus-visible{outline-color:#fff}
 header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 24px;padding:8px 20px;border-bottom:1px solid var(--line)}
 h1{margin:0;font-size:20px;font-weight:800;letter-spacing:-.02em}
+#menu{display:none}
 nav{display:flex;gap:4px}
 nav a{display:grid;place-items:center;min-height:44px;padding:0 14px;border-radius:10px;color:var(--soft);font-weight:600;text-decoration:none}
 nav a[aria-current]{background:var(--ink);color:var(--bg)}
@@ -164,7 +165,13 @@ select,input[type=text]{min-height:44px;border:1px solid var(--line);border-radi
 #hold.ready{background:var(--go);color:#14171f}
 @media(max-width:920px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#panel.learn{padding-inline:16px}.tools{flex-direction:column}}
 @media(max-width:680px){.tools{flex-direction:row}
-  header{padding:6px 16px}h1{font-size:17px}nav a{padding:0 10px;font-size:15px}
+  header{padding:6px 16px}h1{font-size:17px}
+  h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}header{position:relative;z-index:5}
+  #menu{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px 0 8px;border-radius:10px;background:none;font-size:17px;font-weight:700}
+  #menu svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}#menu .x,.open #menu .bars{display:none}.open #menu .x{display:inline}
+  nav{position:absolute;left:12px;top:calc(100% + 4px);flex-direction:column;min-width:220px;padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--bg);box-shadow:0 12px 32px #0004;visibility:hidden;opacity:0;transform:translateY(-6px);transition:opacity .15s,transform .15s,visibility .15s}
+  .open nav{visibility:visible;opacity:1;transform:none}
+  nav a{place-items:center start;min-height:48px;font-size:17px}
   main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(240px,46%) minmax(0,1fr)}
   .top{padding:10px 16px 0}#caption strong{font-size:18px}#caption span{font-size:14px}
   #player,#pad{padding:0 12px 10px;gap:8px}.handbar{padding:0 12px 2px;font-size:14px}.handbar label{min-height:34px}
@@ -175,7 +182,7 @@ select,input[type=text]{min-height:44px;border:1px solid var(--line);border-radi
   #panel{padding:18px 16px 40px}#panel.learn{padding:10px 16px}h2{font-size:32px}
 }
 @media(max-width:560px){
-  h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}header{padding:4px 12px}header{flex-wrap:nowrap;gap:4px}nav{flex:1}nav a{flex:1;padding:0 4px;font-size:14px;text-align:center;line-height:1.2}#lang{width:48px;padding:0;color:transparent;appearance:none}
+  header{padding:4px 12px}header{flex-wrap:nowrap;gap:4px}#lang{width:48px;padding:0;color:transparent;appearance:none}
   .tools button{display:grid;place-items:center;width:42px;padding:0}.tools svg{display:block}.tools span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
   #player label{display:none}.row{flex-wrap:nowrap}.row button{padding:8px 10px;font-size:15px;line-height:1.2}
   main{grid-template-rows:minmax(240px,52%) minmax(0,1fr)}main:has(#panel:not(.learn)){grid-template-rows:minmax(280px,54%) minmax(0,1fr)}

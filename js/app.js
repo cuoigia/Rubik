@@ -508,6 +508,7 @@
     mode = ['learn', 'solve', 'timer'].includes(want) ? want : 'learn';
     cancelAnimationFrame(T.raf); T.phase = 'idle'; T.holdAt = 0; quiz = null; player = null; playing = false; quizAgain = null;
     document.querySelectorAll('nav a').forEach((a) => (a.dataset.view === mode ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+    openMenu(false); nameMenu();
     $('clock').hidden = mode !== 'timer';
     $('handbar').hidden = mode !== 'learn';
     panel.scrollTop = 0; lastY = 0; panel.classList.remove('up'); panel.classList.toggle('learn', mode === 'learn');
@@ -515,6 +516,19 @@
     applyHands();
   }
   addEventListener('hashchange', go);
+
+  /* Điện thoại: ba chế độ nằm trong nút ba gạch; nút ghi luôn tên chế độ đang mở */
+  const menuBtn = $('menu');
+  function openMenu(on) { menuBtn.setAttribute('aria-expanded', on); document.querySelector('header').classList.toggle('open', on); }
+  function nameMenu() {
+    const name = document.querySelector('nav [aria-current]').textContent;
+    menuBtn.querySelector('span').textContent = name; menuBtn.setAttribute('aria-label', `${tr('Chế độ')}: ${name}`);
+  }
+  const menuOpen = () => menuBtn.getAttribute('aria-expanded') === 'true';
+  menuBtn.onclick = () => { openMenu(!menuOpen()); if (menuOpen()) document.querySelector('nav [aria-current]').focus({ focusVisible: false }); };
+  $('nav').addEventListener('click', (e) => { if (e.target.closest('a')) { openMenu(false); menuBtn.focus({ focusVisible: false }); } });
+  addEventListener('pointerdown', (e) => { if (menuOpen() && !e.target.closest('#nav,#menu')) openMenu(false); }, true);
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && menuOpen()) { e.stopPropagation(); openMenu(false); menuBtn.focus(); } }, true);
 
   /** Đóng/mở menu: tiêu đề trượt tới chỗ mới, phần cũ khép lại, phần mới mở ra. */
   function animateMenu(change) {

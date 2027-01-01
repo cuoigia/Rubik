@@ -137,6 +137,22 @@ const parts = {
   },
   async menu_dt({ p }) { await fit(p, [[390, 844], [360, 640]]); },
   async menu_vua({ p }) { await fit(p, [[720, 780]]); },
+  async ba_gach({ p }) {
+  // Điện thoại: ba chế độ nằm trong nút ba gạch. Màn hình rộng: vẫn là hàng ngang
+  const open = () => p.getAttribute('#menu', 'aria-expanded'), seen = () => p.locator('#nav a').first().isVisible(), rest = () => p.waitForTimeout(250), gone = () => p.locator('#nav a').first().waitFor({ state: 'hidden', timeout: 3000 });
+  for (const [w, h] of [[390, 844], [360, 640]]) {
+    await p.setViewportSize({ width: w, height: h }); await p.goto(url + '#learn'); await gone(); assert.equal(await p.innerText('#menu'), 'Lộ trình');
+    await p.click('#menu'); await rest(); assert.equal(await seen(), true);
+    assert.ok(await p.evaluate(() => [...document.querySelectorAll('#nav a')].every((a) => { const b = a.getBoundingClientRect(); return b.height >= 44 && a.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)); })), 'mục menu bấm được');
+    await p.click('#nav [data-view=solve]'); await gone(); assert.equal(await p.innerText('#menu'), 'Giải khối'); assert.ok(p.url().endsWith('#solve'));
+    await p.click('#menu'); await p.keyboard.press('Escape'); await rest(); assert.equal(await open(), 'false');
+    await p.click('#menu'); await p.mouse.click(w / 2, h - 30); await gone(); // chạm ngoài thì đóng
+    await p.click('#menu'); await p.click('#nav [data-view=timer]'); await rest(); assert.equal(await p.innerText('#menu'), 'Bấm giờ');
+    await p.selectOption('#lang', 'en'); await p.waitForFunction(() => document.documentElement.lang === 'en'); assert.equal(await p.innerText('#menu'), await p.textContent('#nav [data-view=timer]'));
+    await p.selectOption('#lang', 'vi'); await p.waitForFunction(() => document.documentElement.lang === 'vi');
+  }
+  await p.setViewportSize({ width: 1280, height: 800 }); await rest(); assert.equal(await p.locator('#menu').isVisible(), false); assert.equal(await seen(), true);
+  },
   async cuon({ p }) {
   // Điện thoại: cuộn xuống chỉ còn hàng bước, cuộn lên thì hàng mục và hàng mức hiện lại
   const look = () => p.evaluate(() => { const P = document.getElementById('panel').getBoundingClientRect(), see = (s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return b.bottom > P.top + 4 && b.top >= P.top - 1 && b.bottom <= P.bottom; }, top = (s) => Math.round(document.querySelector(s).getBoundingClientRect().top - P.top); return { tab: see('.fhead'), level: see('.levels'), step: see('.shead'), at: top('.shead'), title: top('.body h3') - Math.round(document.querySelector('.shead').getBoundingClientRect().bottom - P.top) }; });
