@@ -3,7 +3,7 @@
 (function (R) {
   'use strict';
   const { apply, ref, spot, ids, tr } = R;
-  const COLOR = { U: 'vàng', D: 'trắng', F: 'xanh lá', B: 'xanh dương', R: 'cam', L: 'đỏ' };
+  const COLOR = R.COLOR_NAMES = { U: 'vàng', D: 'trắng', F: 'xanh lá', B: 'xanh dương', R: 'cam', L: 'đỏ' };
   const piece = (n) => spot(n), list = (s) => s.split(' ').map(piece);
   const CROSS = list('DF DR DB DL'), CORNERS = list('DFR DFL DBL DBR'), MIDDLE = list('FR FL BL BR'), TOP_E = list('UF UR UB UL'), TOP_C = list('UFR UFL UBL UBR');
   const PAIRS = ['FR', 'FL', 'BL', 'BR'].map((s) => [...piece('D' + s), ...piece(s)]);

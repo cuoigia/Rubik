@@ -124,6 +124,34 @@ const parts = {
     assert.ok(await p.evaluate(() => Rubik.isSolved(Rubik.app.state)), f);
   }
   },
+  async khoi_that({ p, idle, press }) {
+  // Tô màu khối thật: chặn tô thiếu, báo lắp sai, chỉ bước, mở bài dạy, lưu lại
+  await p.goto(url + '#solve'); await p.fill('#speed', '10'); await p.click('[data-own="1"]'); await idle();
+  const alg = "R U2 F' D L2 B U' R2 F D2 L U'", colors = await p.evaluate((a) => Rubik.colorsOf(Rubik.apply(Rubik.solved(), a)), alg);
+  const dye = async (c) => { await p.click('[data-act=wipe]'); await p.evaluate((c) => { for (const f of 'URFDLB') { document.querySelector(`[data-brush=${f}]`).click(); c.forEach((x, i) => { if (x === f && i % 9 !== 4) document.querySelector(`[data-cell="${i}"]`).click(); }); } }, c); await idle(); };
+  await p.click('[data-brush=D]'); await p.click('[data-cell="0"]'); assert.equal(await p.getAttribute('[data-cell="0"]', 'data-c'), 'D');
+  await idle(); assert.equal(await p.evaluate(() => Rubik.colorOf(Rubik.app.state[0])), 'D', 'khối 3D tô theo');
+  await p.click('[data-act=check]'); assert.match(await p.textContent('#toast'), /Còn 47 ô/);
+  await p.click('[data-cell="0"]'); assert.equal(await p.getAttribute('[data-cell="0"]', 'data-c'), '.');
+  await p.keyboard.press('KeyR'); await idle(); assert.match(await p.textContent('#toast'), /Tô xong/);
+  const twisted = colors.slice(), c = await p.evaluate(() => Rubik.spot('URF')); c.forEach((x, i) => (twisted[c[(i + 1) % 3]] = colors[x]));
+  await dye(twisted); await p.click('[data-act=check]'); assert.match(await p.textContent('#own-status'), /góc bị vặn/);
+  const odd = colors.slice(); [odd[c[0]], odd[c[1]]] = [odd[c[1]], odd[c[0]]];
+  await dye(odd); await p.click('[data-act=check]'); assert.ok(await p.locator('.face .bad').count() >= 3, 'chỉ ra viên sai');
+  await dye(colors); await p.reload(); await p.waitForTimeout(400); await p.click('[data-own="1"]'); await idle(); // màu đã tô được nhớ
+  await p.click('[data-act=check]'); await p.click('[data-plan=lbl]'); await idle();
+  assert.match(await p.textContent('.here'), /Chữ thập trắng/); assert.equal(await p.evaluate((a) => Rubik.app.state.join() === Rubik.apply(Rubik.solved(), a).join(), alg), true);
+  assert.match(await p.textContent('#say'), /^\S+ \S/);
+  await p.fill('#speed', '10');
+  for (let i = 0; i < 20 && (await p.evaluate(() => !!Rubik.app.player)); i++) { const n = await p.textContent('#caption'); await p.click('#play'); await p.waitForFunction((x) => document.getElementById('caption').textContent !== x, n, { timeout: 30000 }); await idle(); }
+  assert.ok(await p.evaluate(() => Rubik.isSolved(Rubik.app.state)), 'giải xong khối thật');
+  // Khối chỉ còn OLL, PLL: mở đúng thẻ
+  const late = await p.evaluate(() => Rubik.colorsOf(Rubik.apply(Rubik.solved(), Rubik.invert("R U R' U R U2 R'"))));
+  await p.click('.bar [data-own="1"]'); await dye(late); await p.click('[data-act=check]'); await p.click('[data-plan=cfop]'); await idle(); await p.click('[data-lesson]'); await p.waitForTimeout(400);
+  assert.ok(p.url().endsWith('#learn')); assert.match(await p.textContent('.case.on code'), /R U R' U R U2 R'/);
+  // Cuối bước có dấu hiệu xong và nút sang bước sau
+  const at = await p.textContent('.shead[aria-expanded=true]'); assert.ok((await p.textContent('.fin')).length > 30); await p.click('[data-next]'); await p.waitForTimeout(400); assert.notEqual(await p.textContent('.shead[aria-expanded=true]'), at);
+  },
   async gio({ p, press }) {
   // Bấm giờ khối 3D và khối thật
   await p.click('[data-view=timer]'); await p.waitForTimeout(150);

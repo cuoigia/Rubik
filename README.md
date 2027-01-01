@@ -40,6 +40,7 @@ Chuột trái kéo trên khối để xoay lớp, chuột phải kéo để đ�
 - `js/lessons.js`: nội dung bài học
 - `js/hands.js`: chọn ngón cho từng nước, bàn tay 3D
 - `js/intent.js`: suy ra viên mục tiêu, ô đích và các cụm của công thức
+- `js/own.js`: đọc màu khối thật đã tô, tìm chỗ sai, nói nước xoay bằng lời
 - `js/view3d.js`: khối 3D và hình nhỏ
 - `js/app.js`: giao diện
 - `vendor/`: Three.js r128 (MIT), lưới bàn tay của WebXR Input Profiles (MIT) và font Be Vietnam Pro (OFL)

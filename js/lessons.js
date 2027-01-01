@@ -354,5 +354,36 @@
       ],
     });
   }
+  /** "Xong bước này khi...": dấu hiệu nhìn thấy được trên khối để biết lúc nào đi tiếp. */
+  const SOLVED = 'Cả 6 mặt đều kín màu.', F2L = 'Hai tầng dưới đã kín màu, chỉ còn tầng trên.', CROSS = 'Mặt đáy có chữ thập trắng, và 4 cạnh trắng đều khớp màu với tâm ở mặt bên.';
+  const YC = 'Mặt trên có chữ thập vàng. Góc đã vàng hay chưa đều được.', TOP = 'Mặt trên kín màu vàng.', CORNERS = 'Ở mỗi mặt bên, hai góc trên cùng màu với nhau.', BOTH = 'Mặt trên có 4 góc vàng, và ở mỗi mặt bên hai góc trên cùng màu với nhau.';
+  const DONE = R.DONE = {
+    parts: 'Cầm một viên bất kỳ lên là biết nó là tâm, cạnh hay góc.', faces: 'Nhìn một chữ là biết xoay lớp nào, chiều nào.', tri: 'Tay tự chạy hết từng cụm, không cần nhìn công thức.',
+    cross: CROSS, cross2: CROSS, cross3: 'Ngắm xong là xoay một mạch tới khi có chữ thập trắng, không phải dừng lại tìm.',
+    corners: 'Mặt đáy kín màu trắng, và hàng dưới của mỗi mặt bên cùng màu với tâm.', middle: F2L, 'f2l-i': F2L, f2l41: F2L, bs: F2L,
+    ycross: YC, eoll: YC, keep: 'Hai tầng dưới đã kín màu và mặt trên có sẵn chữ thập vàng.',
+    yedges: '4 cạnh của chữ thập vàng đều khớp màu với tâm ở mặt bên.', ycorners: 'Góc nào cũng có ba màu trùng với ba tâm quanh nó, dù còn bị vặn.', twist: SOLVED,
+    wide: 'Nhìn là phân biệt được R, r và M.', coll: TOP, oll: TOP, cpll: CORNERS, epll: SOLVED, pll: SOLVED, coll42: 'Mặt trên kín màu vàng, và ở mỗi mặt bên hai góc trên cùng màu với nhau.',
+    'rx-fb': 'Hai tầng dưới của mặt trái kín một màu, và các viên đó khớp nhau ở mặt đáy, trước và sau.', 'rx-sb': 'Hai bên trái phải đều xong hai tầng dưới, chỉ còn tầng trên và cột giữa.',
+    'rx-co': 'Mặt trên có 4 góc vàng. Cạnh chưa vàng cũng không sao.', 'rx-cp': BOTH, cmll1: BOTH, cmll2: BOTH,
+    'rx-eo': '6 cạnh còn lại đều có ô vàng hoặc trắng quay lên trên hoặc xuống đáy.', 'rx-last': SOLVED, 'rx-eolr': 'Hai cạnh trái phải đã về chỗ, 4 cạnh còn lại đều có ô vàng hoặc trắng quay lên trên hoặc xuống đáy.',
+    'rx-fb8': 'Khối trái đã xong, với đáy trắng hoặc vàng.', 'rx-nm': 'Nhận ra lúc nào khối phải lệch nửa vòng, và nhớ xoay R2 ở cuối.',
+  };
+  for (const f of R.FLOWS) for (const s of f.steps) s.done = DONE[s.id];
+
+  /** Bài dạy ứng với một chặng của bộ giải: {flow, step, case}. Mức nào không có bước đó thì lấy ở mức trước. */
+  const TEACH = { cross: ['cross', 'cross2', 'cross3'], f2l: ['f2l-i', 'f2l41'], 'rx-cmll': ['cmll1', 'cmll2'], 'rx-lr': ['rx-last'], 'rx-ep': ['rx-last'], 'rx-fb': ['rx-fb', 'rx-fb8'] };
+  const core = (alg) => { const a = R.parse(alg).slice(); while (a.length && a[0][0] === 'U') a.shift(); while (a.length && a[a.length - 1][0] === 'U') a.pop(); return ` ${a.join(' ')} `; };
+  R.lessonOf = function (flowId, stage) {
+    const want = TEACH[stage.key] || [stage.key], text = ` ${stage.moves.join(' ')} `;
+    for (let f = R.FLOWS.find((x) => x.id === flowId); f; f = R.FLOWS.find((x) => x.id === f.after)) {
+      const steps = f.steps.filter((s) => want.includes(s.id));
+      if (!steps.length) continue;
+      let best = { flow: f.id, step: steps[0].id, case: null }, size = 2; // khớp dưới hai nước thì chưa nói lên điều gì
+      for (const s of steps) for (const c of s.cases) { const k = core(c.alg), n = k.trim().split(' ').length; if (n >= size && (n > size || !best.case) && text.includes(k)) { best = { flow: f.id, step: s.id, case: c.id }; size = n; } }
+      return best;
+    }
+    return null;
+  };
   R.caseState = (k) => (k.from === 'solved' ? R.solved() : R.apply(R.apply(R.solved(), k.after || []), R.invert(k.alg)));
 })((globalThis.Rubik = globalThis.Rubik || {}));

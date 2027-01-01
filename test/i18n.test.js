@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert');
-for (const f of ['i18n', 'cube', 'algs', 'solver', 'chunks', 'lessons', 'hands', 'intent']) require(`../js/${f}.js`);
+for (const f of ['i18n', 'cube', 'algs', 'solver', 'chunks', 'lessons', 'hands', 'intent', 'own']) require(`../js/${f}.js`);
 const R = globalThis.Rubik, all = require('./strings.js')(R), langs = Object.keys(R.LANGS).filter((l) => l !== 'vi');
 for (const l of langs) require(`../js/lang/${l}.js`);
 const VI = /[ăđĩũơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i;

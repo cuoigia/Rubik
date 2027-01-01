@@ -110,6 +110,7 @@
   /** Mọi nước xoay của người dùng đi qua đây. angle: góc lớp đang bị kéo tới. */
   function userMove(axis, layers, turns, angle = 0) {
     if (playing) return;
+    if (painting()) { run(() => view.turn(axis, layers, angle || -Math.sign(turns) * 0.2, 0, 120)); toast(tr('Tô xong đã rồi mới xoay')); return; }
     run(async () => {
       const m = quiz ? null : expected();
       const snap = Math.abs(angle) ? 120 : 170;
@@ -238,7 +239,9 @@
     $('player').hidden = !has; $('pad').hidden = has || real();
     syncHands();
     $('undo').hidden = has || mode === 'timer';
+    if (painting()) { $('pad').hidden = true; $('undo').hidden = true; }
     if (!has) return;
+    renderWords();
     const list = $('tokens');
     list.classList.toggle('covered', !!player.covered); list.classList.toggle('repeat', !!player.intent && player.intent.repeat);
     const cell = (t, i) => `<button type="button" data-i="${i}" class="${i < player.i ? 'done' : i === player.i ? 'now' : ''}" ${i === player.i ? 'aria-current="step"' : ''}>${player.covered && i >= player.i ? '?' : t}</button>`;
@@ -249,6 +252,12 @@
     if (now) { const a = now.getBoundingClientRect(), b = list.getBoundingClientRect(); list.scrollLeft += a.left - b.left - b.width / 2 + 20; list.scrollTop += a.top - b.top - 44; }
     $('play').textContent = playing ? tr('Dừng') : player.i && player.i < player.tokens.length ? tr('Chạy tiếp') : tr('Xem mẫu');
     $('prev').disabled = playing || (!player.i && !player.pending); $('next').disabled = playing || player.i === player.tokens.length;
+  }
+  /** Người mới chưa quen chữ cái: nước sắp làm được nói thêm bằng lời. */
+  function renderWords() {
+    const beginner = mode === 'solve' ? store.solveFlow === 'lbl' : ['basics', 'lbl'].includes(store.flow) || (openStep() || {}).id === 'wide', t = player && !player.covered && player.tokens[player.i], el = $('say');
+    el.hidden = !beginner || handsOn();
+    el.innerHTML = t ? `<b>${esc(t)}</b> ${esc(R.moveWords(t))}` : '&nbsp;';
   }
   const moves = (n) => tr('{n} nước', { n }), stageTitle = (g) => tr(g.title, { n: g.n });
   const caption = (a, b = '') => { $('caption').firstElementChild.textContent = a; $('caption').lastElementChild.textContent = b; };
@@ -337,6 +346,11 @@
   panel.addEventListener('focusin', (e) => { if (e.target.closest('.fhead,.levels')) panel.classList.add('up'); });
   addEventListener('resize', layoutHead);
   document.fonts.ready.then(layoutHead); document.fonts.addEventListener('loadingdone', layoutHead);
+  /** Cuối mỗi bước: dấu hiệu đã xong và lối sang bước sau. */
+  function fin(f, s) {
+    const next = f.steps[f.steps.indexOf(s) + 1];
+    return `<div class="fin"><p><b>${tr('Xong bước này khi')}</b>${esc(tr(s.done))}</p>${next ? `<button type="button" data-next="${next.id}">${esc(tr('Bước tiếp: {x}', { x: tr(next.title) }))}</button>` : ''}</div>`;
+  }
   function renderLearn() {
     const f = flow(), st = openStep(), max = Math.max(...R.FLOWS.map((x) => x.moves));
     const known = (s) => s.cases.filter((c) => store.known[c.id]).length;
@@ -370,7 +384,7 @@
           else if (!cards) cards = '<div class="cases">';
           cards += card(c);
         }
-        steps += `<div class="${hideAlg || quiz ? 'hidealg' : ''}">${cards}</div></div></div>`;
+        steps += `<div class="${hideAlg || quiz ? 'hidealg' : ''}">${cards}</div></div>%FIN%</div>`.replace('%FIN%', () => fin(f, s));
       }
     }
     // Vẽ lại cùng một bước thì giữ nguyên chỗ đang cuộn.
@@ -393,8 +407,8 @@
   let solve = null; // {scramble, start, plans, at, states}
   function newSolve(tokens) {
     const start = R.apply(R.solved(), tokens);
-    solve = { scramble: tokens, start, base: start, custom: false };
-    plan(); 
+    solve = { scramble: tokens, start, own: false, edit: false };
+    plan();
   }
   function plan() {
     solve.plans = {};
@@ -422,16 +436,84 @@
     render(); renderPlayer();
   }
   const total = (p) => p.reduce((a, g) => a + R.countMoves(g.moves), 0);
-  function renderSolve() {
-    const plan = solve.plans[store.solveFlow], totals = SOLVERS.map((f) => total(solve.plans[f])), max = Math.max(1, ...totals);
-    panel.innerHTML = `<h2>${tr('Cùng một khối, bảy cách giải')}</h2><p>${tr('Chọn cách giải rồi xoay theo từng chặng. Xoay sai thì lớp tự bật lại.')}</p>
-      <div class="flows">${SOLVERS.map((f, i) => `<button type="button" data-plan="${f}" aria-pressed="${f === store.solveFlow}"><b>${tr(R.FLOWS.find((x) => x.id === f).name)}</b><span>${moves(totals[i])}</span><span></span><i style="width:${(totals[i] / max) * 100}%"></i></button>`).join('')}</div>
-      <div class="bar"><button type="button" data-act="scramble" class="main">${tr('Xáo khối mới')}</button>${player ? `<button type="button" data-act="free">${tr('Tự giải tiếp')}</button>` : `<button type="button" data-act="guide">${tr('Dẫn từ thế này')}</button>`}</div>
-      <form class="field" id="own"><input type="text" id="scr-in" aria-label="${tr('Chuỗi xáo')}" placeholder="${esc(tr('Dán chuỗi xáo, ví dụ {x}', { x: "R U2 F' D" }))}" autocomplete="off" spellcheck="false" value="${esc(solve.scramble.join(' '))}"><button>${tr('Dùng')}</button></form>
-      <p class="soft small">${tr('Xáo khối thật theo chuỗi này khi cầm vàng ở trên, xanh lá ở trước, để giải song song với khối 3D.')}</p>
-      <ol class="stages">${plan.map((g, i) => `<li><button type="button" data-stage="${i}" class="${i < solve.at ? 'past' : ''}" ${i === solve.at && player ? 'aria-current="step"' : ''}><div>${esc(stageTitle(g))}<span>${moves(R.countMoves(g.moves))}</span></div>${i === solve.at && player ? `<p>${esc(tr(g.why))}</p>` : ''}<code>${algHtml(g.moves, R.learned(store.solveFlow, g.key))}</code></button></li>`).join('')}</ol>`;
+  // ---------- Khối của người dùng ----------
+  const painting = () => mode === 'solve' && !!solve && solve.edit;
+  const CENTRE = new Set([4, 13, 22, 31, 40, 49]), BLANK = [...'.'.repeat(54)].map((c, i) => (CENTRE.has(i) ? R.colorOf(i) : c));
+  let paint = typeof store.own === 'string' && /^[URFDLB.]{54}$/.test(store.own) ? [...store.own].map((c, i) => (CENTRE.has(i) ? R.colorOf(i) : c)) : BLANK.slice();
+  let brush = 'U', report = null;
+  const SIDE = { U: 'Trên', L: 'Trái', F: 'Trước', R: 'Phải', B: 'Sau', D: 'Đáy' };
+  const colorName = (f) => tr(R.COLOR_NAMES[f]);
+  /** Khối 3D hiện đúng những ô đã tô, ô chưa tô để xám. */
+  const painted = () => paint.map((c) => (c === '.' ? 0 : R.FACES.indexOf(c) * 9 + 4));
+  function enterPaint() {
+    solve = { ...(solve || {}), own: true, edit: true }; player = null; quiz = null; report = null;
+    setState(painted(), CENTRE);
+    caption(tr('Khối của bạn'), tr('Khối 3D hiện những ô đã tô'));
+    render(); renderPlayer();
   }
-  function enterSolve() { if (!solve) newSolve(R.scramble()); else goStage(Math.min(solve.at, solve.plans[store.solveFlow].length)); }
+  const cellLabel = (i) => `${tr(SIDE[R.colorOf(i)])} ${(i % 9) + 1}: ${paint[i] === '.' ? tr('chưa tô') : colorName(paint[i])}`;
+  function paintStatus() {
+    const left = paint.filter((c) => c === '.').length;
+    if (!report) return `<p>${left ? tr('Còn {n} ô chưa tô.', { n: left }) : tr('Đã tô đủ.')}</p>`;
+    const say = (e) => ({
+      count: () => tr('Màu {c} đang có {n} ô, đúng ra là 9.', { c: colorName(e.face), n: e.n }),
+      piece: () => tr('Viên viền đỏ có bộ màu không tồn tại. Xem lại các ô của viên đó.'),
+      twin: () => tr('Hai viên viền đỏ đang giống hệt nhau, nên một viên bị tô nhầm.'),
+      twist: () => tr('Có một góc bị vặn tại chỗ, nên xoay thế nào cũng không giải được. Vặn một góc bất kỳ trên khối thật một nấc rồi tô lại góc đó. Vẫn báo lỗi thì vặn thêm một nấc.'),
+      flip: () => tr('Có một cạnh bị lắp ngược. Tháo một cạnh ra, lật lại rồi lắp vào.'),
+      swap: () => tr('Có hai viên bị lắp đổi chỗ cho nhau. Tháo hai cạnh bất kỳ ra, đổi chỗ rồi lắp vào.'),
+    })[e.type]();
+    const broken = report.some((e) => ['twist', 'flip', 'swap'].includes(e.type));
+    return `<div class="bad">${broken ? `<p><b>${tr('Xem lại màu một lượt trước. Nếu đã tô đúng thì khối bị lắp sai:')}</b></p>` : ''}${[...new Set(report.map(say))].map((x) => `<p>${esc(x)}</p>`).join('')}</div>`;
+  }
+  function updatePaint() {
+    store.own = paint.join(''); save();
+    const bad = new Set((report || []).flatMap((e) => e.cells));
+    panel.querySelectorAll('[data-cell]').forEach((b) => { const i = +b.dataset.cell; b.dataset.c = paint[i]; b.style.background = paint[i] === '.' ? '' : R.COLORS[paint[i]]; b.setAttribute('aria-label', cellLabel(i)); b.classList.toggle('bad', bad.has(i)); });
+    panel.querySelectorAll('[data-brush]').forEach((b) => { const f = b.dataset.brush, n = 9 - paint.filter((c) => c === f).length; b.setAttribute('aria-pressed', f === brush); b.textContent = n; b.setAttribute('aria-label', `${colorName(f)}, ${tr('còn {n} ô', { n })}`); });
+    $('own-status').innerHTML = paintStatus();
+    run(async () => { if (painting()) { state = painted(); mask = CENTRE; view.paint(state, mask); } });
+  }
+  function checkPaint() {
+    const left = paint.indexOf('.');
+    if (left >= 0) { toast(tr('Còn {n} ô chưa tô.', { n: paint.filter((c) => c === '.').length })); panel.querySelector(`[data-cell="${left}"]`).focus(); return; }
+    const r = R.readColors(paint);
+    if (r.errors) { report = r.errors; updatePaint(); $('own-status').scrollIntoView({ block: 'nearest' }); return; }
+    solve = { scramble: [], start: r.state, own: true, edit: false };
+    plan(); panel.scrollTop = 0;
+  }
+  /** Bước mà khối người dùng đang đứng, theo cách giải đang chọn. */
+  const here = () => { const g = solve.plans[store.solveFlow].find((x) => x.key !== 'orient'); return g ? stageTitle(g) : ''; };
+  const ownTabs = () => `<div class="seg"><button type="button" data-own="0" aria-pressed="${!solve.own}">${tr('Khối xáo sẵn')}</button><button type="button" data-own="1" aria-pressed="${solve.own}">${tr('Khối của bạn')}</button></div>`;
+  function renderPaint() {
+    const face = (f) => `<div class="face" style="grid-area:${f}">${Array.from({ length: 9 }, (_, k) => { const i = R.FACES.indexOf(f) * 9 + k; return k === 4 ? `<span style="background:${R.COLORS[f]}">${tr(SIDE[f])}</span>` : `<button type="button" data-cell="${i}"></button>`; }).join('')}</div>`;
+    panel.innerHTML = `${ownTabs()}<div class="own"><p>${tr('Cầm khối thật với tâm vàng ở trên, xanh lá ở trước, cam bên phải. Chọn màu rồi bấm vào từng ô, bấm lần nữa để xoá.')}</p>
+      <div class="brushes" role="group" aria-label="${tr('Màu')}">${[...'UDFBRL'].map((f) => `<button type="button" data-brush="${f}" style="background:${R.COLORS[f]};color:${'UD'.includes(f) ? '#14171f' : '#fff'}"></button>`).join('')}</div>
+      <div class="net">${[...'ULFRBD'].map(face).join('')}</div>
+      <div id="own-status" role="status"></div>
+      <div class="bar"><button type="button" data-act="check" class="main">${tr('Kiểm tra và giải')}</button><button type="button" data-act="wipe">${tr('Tô lại từ đầu')}</button></div>
+      <p class="soft small">${tr('Muốn nhìn mặt khác thì nghiêng cả khối, đừng xoay lớp nào. Hàng dưới của mặt trên và hàng trên của mặt đáy là hai hàng sát mặt trước.')}</p></div>`;
+    updatePaint();
+  }
+  function openLesson(g) {
+    const l = R.lessonOf(store.solveFlow, g), f = R.FLOWS.find((x) => x.id === l.flow), st = f.steps.find((s) => s.id === l.step), t = tabOf(f);
+    store.flow = l.flow; store.step[l.flow] = l.step; if (t.levels) store.level[t.flows[0]] = l.flow; save();
+    closed = false; current = st.cases.find((c) => c.id === l.case) || null;
+    location.hash = 'learn';
+    setTimeout(() => { const el = l.case && panel.querySelector('.case.on'); if (el) el.scrollIntoView({ block: 'center' }); }, 60);
+  }
+  function renderSolve() {
+    if (solve.edit) { renderPaint(); return; }
+    const plan = solve.plans[store.solveFlow], totals = SOLVERS.map((f) => total(solve.plans[f])), max = Math.max(1, ...totals);
+    const lesson = (g, i) => (i === solve.at && player && R.lessonOf(store.solveFlow, g) ? `<button type="button" class="learnit" data-lesson="${i}">${tr('Xem bài dạy bước này')}</button>` : '');
+    panel.innerHTML = `${ownTabs()}<h2 class="here">${solve.own && here() ? esc(tr('Khối của bạn đang ở bước: {x}', { x: here() })) : tr('Cùng một khối, bảy cách giải')}</h2><p>${tr('Chọn cách giải rồi xoay theo từng chặng. Xoay sai thì lớp tự bật lại.')}</p>
+      <div class="flows">${SOLVERS.map((f, i) => `<button type="button" data-plan="${f}" aria-pressed="${f === store.solveFlow}"><b>${tr(R.FLOWS.find((x) => x.id === f).name)}</b><span>${moves(totals[i])}</span><span></span><i style="width:${(totals[i] / max) * 100}%"></i></button>`).join('')}</div>
+      <div class="bar">${solve.own ? `<button type="button" data-own="1">${tr('Sửa màu')}</button>` : `<button type="button" data-act="scramble" class="main">${tr('Xáo khối mới')}</button>`}${player ? `<button type="button" data-act="free">${tr('Tự giải tiếp')}</button>` : `<button type="button" data-act="guide">${tr('Dẫn từ thế này')}</button>`}</div>
+      ${solve.own ? '' : `<form class="field" id="own"><input type="text" id="scr-in" aria-label="${tr('Chuỗi xáo')}" placeholder="${esc(tr('Dán chuỗi xáo, ví dụ {x}', { x: "R U2 F' D" }))}" autocomplete="off" spellcheck="false" value="${esc(solve.scramble.join(' '))}"><button>${tr('Dùng')}</button></form>
+      <p class="soft small">${tr('Xáo khối thật theo chuỗi này khi cầm vàng ở trên, xanh lá ở trước, để giải song song với khối 3D.')}</p>`}
+      <ol class="stages">${plan.map((g, i) => `<li><button type="button" data-stage="${i}" class="${i < solve.at ? 'past' : ''}" ${i === solve.at && player ? 'aria-current="step"' : ''}><div>${esc(stageTitle(g))}<span>${moves(R.countMoves(g.moves))}</span></div>${i === solve.at && player ? `<p>${esc(tr(g.why))}</p>` : ''}<code>${algHtml(g.moves, R.learned(store.solveFlow, g.key))}</code></button>${lesson(g, i)}</li>`).join('')}</ol>`;
+  }
+  function enterSolve() { if (solve && solve.edit) enterPaint(); else if (!solve) newSolve(R.scramble()); else goStage(Math.min(solve.at, solve.plans[store.solveFlow].length)); }
 
   // ---------- Bấm giờ ----------
   const T = { phase: 'idle', scramble: null, t0: 0, raf: 0, holdAt: 0 };
@@ -575,6 +657,13 @@
       if (d.del) store.times = store.times.filter((x) => x !== r); else { const p = d.p2 ? 2 : 'dnf'; r.p = r.p === p ? 0 : p; }
       save(); render();
     }
+    else if (d.own) { if (d.own === '1') { if (!solve.own || !solve.edit) enterPaint(); } else if (solve.own) newSolve(R.scramble()); }
+    else if (d.brush) { brush = d.brush; updatePaint(); }
+    else if (d.cell) { const i = +d.cell; paint[i] = paint[i] === brush ? '.' : brush; report = null; updatePaint(); }
+    else if (d.act === 'check') checkPaint();
+    else if (d.act === 'wipe') { paint = BLANK.slice(); report = null; updatePaint(); }
+    else if (d.lesson) openLesson(solve.plans[store.solveFlow][+d.lesson]);
+    else if (d.next) panel.querySelector(`[data-step="${d.next}"]`).click();
     else if (d.act === 'quiz') startQuiz(st);
     else if (d.act === 'reveal') reveal();
     else if (d.act === 'quit') { quiz = null; enterLearn(); }
@@ -598,7 +687,7 @@
   $('undo').onclick = () => { if (busy) return; const t = undoStack.pop(); if (!t) return toast(tr('Chưa có nước nào để lùi')); const m = R.move(t); run(() => turn(m.axis, m.layers, -m.turns, 0, 150)); };
   $('home').onclick = () => { view.reset(); $('flip').setAttribute('aria-pressed', false); };
   $('flip').onclick = () => $('flip').setAttribute('aria-pressed', view.flip());
-  const applyHands = () => { $('handbar').hidden = !handsOn(); view.showHands(!!handsOn()); $('finger').textContent = ''; syncHands(); refreshIntent(); };
+  const applyHands = () => { $('handbar').hidden = !handsOn(); view.showHands(!!handsOn()); $('finger').textContent = ''; syncHands(); renderWords(); refreshIntent(); };
   $('hands').checked = !!store.hands;
   $('hands').onchange = (e) => { store.hands = e.target.checked; save(); applyHands(); };
   $('speed').value = store.speed;
