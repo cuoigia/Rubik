@@ -129,14 +129,17 @@ const parts = {
   },
   async tay({ p, idle, same, drag, press }) {
   // Tay và ngón: bật lên, xem mẫu, nước 180° hai nhịp, lùi, luyện tự do
-  await p.setViewportSize({ width: 1280, height: 800 }); await p.click('[data-step=triggers]'); await p.waitForTimeout(450); await p.click('#hands');
+  await p.setViewportSize({ width: 1280, height: 800 }); await p.click('[data-flow=lbl]'); await p.waitForTimeout(450); await p.click('[data-step=corners]'); await p.waitForTimeout(450); await p.click('#hands');
   await p.click('[data-case=t-sexy]'); assert.equal((await p.$$eval('#tokens em', (e) => e.map((x) => x.textContent))).join(), 'Nhấc', 'Vẫy mở ra thấy Nhấc'); assert.match(await p.textContent('#finger'), /^R: Cầm ngón cái phải ở đáy/);
   const tall = await p.evaluate(() => document.getElementById('cube').clientHeight);
   await p.click('#next'); await p.waitForTimeout(60); await idle(); assert.match(await p.textContent('#finger'), /^U: Ngón trỏ phải chạm mặt sau góc sau-trên-phải/);
   assert.equal(await p.evaluate(() => document.getElementById('cube').clientHeight), tall, 'khối không nhảy cỡ');
   await drag([1, 1, 1.5], [-1, 1, 1.5]); assert.ok(await same('R U'));
   await p.click('#prev'); await p.waitForTimeout(60); await idle(); assert.ok(await same('R')); assert.match(await p.textContent('#finger'), /^U:/);
-  await p.click('[data-case=t-sune]'); await p.click('#play'); await p.waitForFunction(() => Rubik.app.player.i === 7); await idle(); assert.ok(await same("R U R' U R U2 R'"));
+  // Bước sau: dải nhà có cụm đã học, bấm là xem lại tại chỗ
+  await p.click('[data-step=yedges]'); await p.waitForTimeout(450); assert.deepEqual(await p.locator('.kin').first().locator('.pill').allTextContents(), ['Nhấc', 'Vẫy', 'Rút', 'Cá']);
+  await p.click('.pill[data-case=t-sexy]'); await p.waitForTimeout(700); assert.match(await p.textContent('#caption'), /^Vẫy/); assert.equal(await p.getAttribute('.pill[data-case=t-sexy]', 'aria-pressed'), 'true');
+  await p.click('.case [data-case=t-sune]'); await p.click('#play'); await p.waitForFunction(() => Rubik.app.player.i === 7); await idle(); assert.ok(await same("R U R' U R U2 R'"));
   await p.click('#prev'); await p.waitForTimeout(60); await idle(); await p.click('#prev'); await p.waitForTimeout(60); await idle();
   await p.keyboard.press('KeyU'); await p.waitForTimeout(60); await idle(); assert.match(await p.textContent('#finger'), /^U2:/); await p.click('#prev'); await p.waitForTimeout(60); await idle(); assert.ok(await same("R U R' U R"));
   // Chỉ có trong Lộ trình
@@ -151,7 +154,7 @@ const parts = {
   await p.click('[data-case=p-edge]'); await p.waitForTimeout(60); await idle();
   assert.match(await goal(), /^Theo dõi viên cạnh/); assert.deepEqual(await look(), { ids: 2, slots: 0, paths: 0, done: false });
   await press(['R', 'U', 'F']); assert.match(await goal(), /^Viên cạnh vẫn/);
-  await p.click('[data-step=triggers]'); await p.waitForTimeout(450); assert.ok(await p.isHidden('#goal'), 'cụm tay không có viên mục tiêu');
+  await p.click('[data-flow=lbl]'); await p.waitForTimeout(450); await p.click('[data-step=corners]'); await p.waitForTimeout(450); assert.ok(await p.isHidden('#goal'), 'cụm tay không có viên mục tiêu');
   await p.click('[data-flow=cfop2]'); await p.waitForTimeout(450); await p.click('[data-step=f2l-i]'); await p.waitForTimeout(450); await p.click('[data-case=i-5]'); await p.waitForTimeout(60); await idle();
   assert.equal(await goal(), 'Đưa cặp trắng-xanh lá-cam vào ô trước-phải');
   assert.deepEqual(await look(), { ids: 5, slots: 5, paths: 2, done: false });

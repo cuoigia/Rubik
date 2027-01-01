@@ -10,7 +10,7 @@ module.exports = function strings(R) {
     [f.name, f.time, f.level, f.intro].forEach(add);
     for (const s of f.steps) { add(s.title); s.text.forEach(add); for (const c of s.cases) { add(c.group); name(c.name); add(c.note); if (c.track) c.track.slice(1).forEach(add); } }
   }
-  R.CHUNK_NAMES.forEach(add);
+  R.CHUNK_NAMES.forEach(add); for (const c of R.TRIGGERS) { add(c.group); add(c.note); }
   read('js/solver.js').split('\n').filter((l) => /step\('/.test(l)).forEach((l) => lits(l).forEach(add));
   // Bảng tên trong hands.js và intent.js được dịch khi ghép câu
   const hands = read('js/hands.js'); lits(hands.slice(hands.indexOf('const NAME'), hands.indexOf('const PAD')).replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, '')).forEach(add);

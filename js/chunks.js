@@ -21,15 +21,17 @@
     if (x === b.seq[0] && !x.includes('2')) list.push({ name: `${a.name} + ${b.name}`, seq: [...a.seq.slice(0, -1), x[0] + '2', ...b.seq.slice(1)], cost: 1.2 });
   }
 
-  /** Chia tokens[from..to) thành [{from, to, name}], name rỗng là nước lẻ. Ưu tiên phủ nhiều nước nhất bằng ít cụm nhất. skip: tên cụm muốn mở ra để thấy các cụm con. */
-  R.chunks = function (tokens, from = 0, to = tokens.length, skip) {
+  for (const c of list) c.parts = c.name.split(' + ');
+
+  /** Chia tokens[from..to) thành [{from, to, name}], name rỗng là nước lẻ. Ưu tiên phủ nhiều nước nhất bằng ít cụm nhất. only: chỉ nhận các cụm trong tập này (cụm đã học); bỏ tên cụm cha ra thì thấy cụm con bên trong. */
+  R.chunks = function (tokens, from = 0, to = tokens.length, only) {
     const plain = tokens.map((t) => t.replace("2'", '2')), best = [];
     best[to] = { score: 0 };
     for (let i = to - 1; i >= from; i--) {
       best[i] = { score: best[i + 1].score, next: i + 1, name: '' };
       for (const c of list) {
         const end = i + c.seq.length;
-        if (c.name === skip || end > to || !c.seq.every((t, k) => plain[i + k] === t)) continue;
+        if ((only && !c.parts.every((n) => only.has(n))) || end > to || !c.seq.every((t, k) => plain[i + k] === t)) continue;
         const score = best[end].score + c.seq.length - (c.cost || 0.6);
         if (score > best[i].score) best[i] = { score, next: end, name: c.name };
       }

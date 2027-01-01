@@ -31,9 +31,29 @@
   const pllOrder = ['Chỉ đổi cạnh', 'Chỉ đổi góc', 'Đổi hai góc kề', 'Đổi hai góc chéo'];
   const pllAll = R.PLL.map((p) => ({ ...p, group: PLL_GROUP[p.name.split(' ')[0]] || 'Đổi hai góc kề' })).sort((a, b) => pllOrder.indexOf(a.group) - pllOrder.indexOf(b.group));
 
+  /* Cụm tay, xếp theo nhà, mỗi nhà đi từ cụm con tới cụm cha: cha = con + một hai nước.
+     Bước nào cần cụm mới thì khai trong teach; các bước sau tự hiện cụm đã học. */
+  R.TRIGGERS = [
+    k('Nhà Nhấc, tay phải', 't-lift', 'Nhấc', "R U R'", 'Nhấc ô lên, xoay tầng trên, trả ô về. U có thể là U\' hoặc U2'),
+    k('Nhà Nhấc, tay phải', 't-sexy', 'Vẫy', "R U R' U'", 'Nhấc, rồi phẩy ngón trỏ trái (U\'). Dùng nhiều nhất. Quốc tế: Sexy move'),
+    k('Nhà Nhấc, tay phải', 't-sexy-r', 'Rút', "U R U' R'", 'Vẫy làm ngược: phẩy U trước, rồi Nhấc với U\''),
+    k('Nhà Nhấc, tay phải', 'w-sexy', 'Quạt', "r U R' U'", 'Vẫy to hơn: mở đầu bằng hai lớp'),
+    k('Nhà Nhấc, tay phải', 't-sune', 'Cá', "R U R' U R U2 R'", 'Nhấc, U, rồi Nhấc với U2. Mặt vàng có hình con cá. Quốc tế: Sune'),
+    k('Nhà Nhấc, tay phải', 't-sune-r', 'Tôm', "R U2 R' U' R U' R'", 'Cá làm ngược, như tôm bơi lùi: Nhấc với U2, U\', rồi Nhấc với U\'. Quốc tế: Antisune'),
+    k('Nhà Giơ, tay trái', 't-lift-l', 'Giơ', "L' U' L", 'Nhấc bằng tay trái'),
+    k('Nhà Giơ, tay trái', 't-left', 'Chào', "L' U' L U", 'Giơ, rồi phẩy ngón trỏ phải (U). Là Vẫy bằng tay trái'),
+    k('Nhà Giơ, tay trái', 't-left-r', 'Lui', "U' L' U L", 'Phẩy U\' trước, rồi Giơ với U. Là Rút bằng tay trái'),
+    k('Nhà Gõ, mặt trước', 't-sledge-h', 'Gõ', "R' F R", 'Hạ mặt phải, xoay mặt trước, đưa mặt phải lên. F có thể là F\''),
+    k('Nhà Gõ, mặt trước', 't-sledge', 'Búa', "R' F R F'", 'Gõ, rồi trả mặt trước về (F\'). Hay đi ngay sau Vẫy. Quốc tế: Sledgehammer'),
+    k('Nhà Gõ, mặt trước', 'w-sledge', 'Cuốc', "r' F R F'", 'Bổ xuống như Búa nhưng to hơn: mở đầu bằng hai lớp'),
+    k('Nhà Gõ, mặt trước', 't-sledge-r', 'Kìm', "F R' F' R", 'Búa làm ngược: F trước, rồi Gõ với F\''),
+    k('Nhấc ở ô khác', 't-lift-b', 'Nhún', "R' U' R", 'Tay phải nhún xuống rồi lên, cho ô phía sau bên phải'),
+    k('Nhấc ở ô khác', 't-lift-f', 'Hé', "F' U' F", 'Hé mặt trước ra rồi khép lại, cùng ô với Nhấc'),
+    k('Nhà Múc, tầng đáy', 't-scoop', 'Múc', "R' D' R D", 'Múc góc từ đáy lên rồi trả về. Cứ lặp lại thì góc xoay tại chỗ'),
+  ];
   R.FLOWS = [
     {
-      id: 'basics', name: 'Làm quen', moves: 0, time: 'khoảng 15 phút học', level: 'Bắt đầu',
+      id: 'basics', name: 'Làm quen', moves: 0, time: 'khoảng 10 phút học', level: 'Bắt đầu',
       intro: 'Biết khối hoạt động ra sao và đọc được công thức. Mọi flow sau đều dùng các ký hiệu này.',
       steps: [
         {
@@ -54,29 +74,6 @@
             demo('n-D', 'D', 'Tầng dưới sang phải'), demo('n-B', 'B', 'Mặt sau, nhìn từ phía sau'), demo('n-R2', 'R2', 'Mặt phải nửa vòng'), demo('n-U2', 'U2', 'Tầng trên nửa vòng'), demo('w-y', 'y', 'Xoay cả khối như U'),
           ],
         },
-        {
-          id: 'triggers', title: 'Cụm tay', diagram: 'iso',
-          text: ['Công thức dài gần như luôn ghép từ vài cụm ngắn. Tập các cụm này tới khi tay tự chạy, rồi học công thức bằng cách nhớ tên cụm thay vì nhớ từng nước.', 'Học theo từng nhà: cụm con trước, thêm một hai nước là thành cụm cha.', "Ví dụ F R U R' U' F' có 6 nước, nhưng chỉ cần nhớ: F, Vẫy, F'. Từ đây về sau, cụm nào có trong công thức đều được khoanh lại và ghi tên.", "Khi hai cụm dính nhau, hai nước giống nhau ở chỗ nối được viết gộp: R' rồi R' thành R2."],
-          cases: [
-            // Mỗi nhà đi từ cụm con tới cụm cha: cha = con + một hai nước
-            k('Nhà Nhấc, tay phải', 't-lift', 'Nhấc', "R U R'", 'Nhấc ô lên, xoay tầng trên, trả ô về. U có thể là U\' hoặc U2'),
-            k('Nhà Nhấc, tay phải', 't-sexy', 'Vẫy', "R U R' U'", 'Nhấc, rồi phẩy ngón trỏ trái (U\'). Dùng nhiều nhất. Quốc tế: Sexy move'),
-            k('Nhà Nhấc, tay phải', 't-sexy-r', 'Rút', "U R U' R'", 'Vẫy làm ngược: phẩy U trước, rồi Nhấc với U\''),
-            k('Nhà Nhấc, tay phải', 't-sune', 'Cá', "R U R' U R U2 R'", 'Nhấc, U, rồi Nhấc với U2. Mặt vàng có hình con cá. Quốc tế: Sune'),
-            k('Nhà Nhấc, tay phải', 't-sune-r', 'Tôm', "R U2 R' U' R U' R'", 'Cá làm ngược, như tôm bơi lùi: Nhấc với U2, U\', rồi Nhấc với U\'. Quốc tế: Antisune'),
-            k('Nhà Giơ, tay trái', 't-lift-l', 'Giơ', "L' U' L", 'Nhấc bằng tay trái'),
-            k('Nhà Giơ, tay trái', 't-left', 'Chào', "L' U' L U", 'Giơ, rồi phẩy ngón trỏ phải (U). Là Vẫy bằng tay trái'),
-            k('Nhà Giơ, tay trái', 't-left-r', 'Lui', "U' L' U L", 'Chào làm ngược: phẩy U\' trước, rồi Giơ với U'),
-            k('Nhà Gõ, mặt trước', 't-sledge-h', 'Gõ', "R' F R", 'Hạ mặt phải, xoay mặt trước, đưa mặt phải lên. F có thể là F\''),
-            k('Nhà Gõ, mặt trước', 't-sledge', 'Búa', "R' F R F'", 'Gõ, rồi trả mặt trước về (F\'). Hay đi ngay sau Vẫy. Quốc tế: Sledgehammer'),
-            k('Nhà Gõ, mặt trước', 't-sledge-r', 'Kìm', "F R' F' R", 'Búa làm ngược: F trước, rồi Gõ với F\''),
-            k('Nhấc ở ô khác', 't-lift-b', 'Nhún', "R' U' R", 'Tay phải nhún xuống rồi lên, cho ô phía sau bên phải'),
-            k('Nhấc ở ô khác', 't-lift-f', 'Hé', "F' U' F", 'Hé mặt trước ra rồi khép lại, cùng ô với Nhấc'),
-            k('Ghép cụm thành công thức', 't-mix-f', 'Kẹp giữa F và F\'', "F R U R' U' F'", 'Công thức tạo chữ thập vàng'), k('Ghép cụm thành công thức', 't-mix-s', 'Vẫy + Búa', "R U R' U' R' F R F'", 'Chính là OLL 33'),
-            k('Ghép cụm thành công thức', 't-mix-2', 'Nhấc + Búa', "R U2 R2 F R F'", "R' cuối và R' đầu gộp lại thành R2"),
-            k('Ghép cụm thành công thức', 't-six', 'Vẫy × 6', rep("R U R' U'", 6), 'Khối trở về đúng như lúc đầu'),
-          ],
-        },
       ],
     },
     {
@@ -89,22 +86,22 @@
           cases: [c('c-one', 'Đã khớp tâm', 'F2', 'Hạ thẳng xuống'), c('c-turn', 'Lệch một mặt', 'U F2', 'Xoay U cho khớp rồi hạ'), c('c-mid', 'Ở tầng giữa', "R'", 'Một nước là xuống đáy'), c('c-flip', 'Trắng quay ngang', "U' R' F R", 'Đi vòng qua tầng giữa để lật lại'), c('c-all', 'Cả bốn cạnh', 'F2 R2 B2 L2', 'Lần lượt từng mặt')],
         },
         {
-          id: 'corners', title: '4 góc trắng', diagram: 'iso', mask: mask.layer1, goal: 'layer1',
-          text: ['Tìm góc có màu trắng ở tầng trên, xoay U để nó nằm ngay trên ô cần vào (hai màu còn lại trùng hai tâm bên cạnh). Cầm sao cho ô đó ở trước bên phải.', "Lặp R U R' U' đến khi góc vào đúng. Nếu góc trắng kẹt sai chỗ ở đáy, làm cụm này một lần để lấy nó ra."],
+          id: 'corners', teach: ['Nhấc', 'Vẫy'], title: '4 góc trắng', diagram: 'iso', mask: mask.layer1, goal: 'layer1',
+          text: ['Tìm góc có màu trắng ở tầng trên, xoay U để nó nằm ngay trên ô cần vào (hai màu còn lại trùng hai tâm bên cạnh). Cầm sao cho ô đó ở trước bên phải.', "Lặp R U R' U' đến khi góc vào đúng. Nếu góc trắng kẹt sai chỗ ở đáy, làm cụm này một lần để lấy nó ra.", 'Từ đây có các cụm tay: đoạn ngắn gặp lại trong nhiều công thức. Tập cụm tới khi tay tự chạy, rồi nhớ công thức bằng tên cụm. Cụm đã học nằm trong công thức nào cũng được khoanh lại và ghi tên.'],
           cases: [c('k-right', 'Trắng quay sang phải', "R U R' U'", 'Lặp 1 lần'), c('k-up', 'Trắng ngửa lên', rep("R U R' U'", 3), 'Lặp 3 lần'), c('k-front', 'Trắng quay ra trước', rep("R U R' U'", 5), 'Lặp 5 lần')],
         },
         {
-          id: 'middle', title: 'Tầng giữa', diagram: 'iso', mask: mask.f2l, goal: 'f2l',
+          id: 'middle', teach: ['Rút', 'Giơ', 'Lui', 'Hé'], title: 'Tầng giữa', diagram: 'iso', mask: mask.f2l, goal: 'f2l',
           text: ['Tìm cạnh ở tầng trên không có màu vàng. Xoay U cho màu mặt bên của nó khớp với tâm phía trước.', 'Nhìn màu ở mặt trên của cạnh: trùng tâm bên phải thì đẩy sang phải, trùng tâm bên trái thì đẩy sang trái. Cạnh nằm sai trong tầng giữa thì dùng một trong hai công thức để lấy ra.'],
           cases: [c('m-right', 'Đẩy sang phải', R.EDGE_RIGHT), c('m-left', 'Đẩy sang trái', R.EDGE_LEFT)],
         },
         {
-          id: 'ycross', title: 'Chữ thập vàng', diagram: 'top', mask: mask.ycross, goal: 'ycross',
+          id: 'ycross', avoid: 'Hé', title: 'Chữ thập vàng', diagram: 'top', mask: mask.ycross, goal: 'ycross',
           text: ['Chỉ nhìn 4 cạnh vàng ở mặt trên, kệ các góc. Một công thức dùng cho cả ba hình: chấm thành chữ L, chữ L thành đường ngang, đường ngang thành chữ thập.', 'Cầm chữ L ở góc sau bên trái, đường thẳng nằm ngang.'],
           cases: [c('y-line', 'Đường ngang', A.line, 'Làm 1 lần'), c('y-L', 'Chữ L', rep(A.line, 2), 'Làm 2 lần'), c('y-dot', 'Chỉ có tâm', `${A.line} U2 ${A.line} ${A.line}`, 'Làm 3 lần, sau lần đầu xoay U2 để đặt lại chữ L')],
         },
         {
-          id: 'yedges', title: 'Khớp cạnh vàng', diagram: 'pll', mask: mask.yedges, goal: 'yedges',
+          id: 'yedges', teach: ['Cá'], title: 'Khớp cạnh vàng', diagram: 'pll', mask: mask.yedges, goal: 'yedges',
           text: ['Xoay U để tìm vị trí có nhiều cạnh khớp tâm nhất. Luôn có ít nhất 2 cạnh khớp.', 'Hai cạnh khớp nằm kề nhau: cầm chúng ở phía sau và bên phải, làm công thức rồi xoay U. Nằm đối nhau: làm công thức một lần để đưa về trường hợp kề.'],
           cases: [c('e-adj', 'Hai cạnh kề đã khớp', A.sune + ' U'), c('e-opp', 'Hai cạnh đối đã khớp', `${A.sune} U y2 ${A.sune}`, 'Làm 2 lần')],
         },
@@ -114,7 +111,7 @@
           cases: [c('g-one', 'Đi một vòng', A.corners), c('g-two', 'Đi hai vòng', rep(A.corners, 2), 'Làm 2 lần')],
         },
         {
-          id: 'twist', title: 'Xoay góc vàng', diagram: 'top', goal: 'solved',
+          id: 'twist', teach: ['Múc'], title: 'Xoay góc vàng', diagram: 'top', goal: 'solved',
           text: ["Đặt góc chưa đúng ở trước bên phải, lặp R' D' R D (Múc) cho tới khi mặt vàng ngửa lên (2 hoặc 4 lần).", 'Chỉ xoay U để đưa góc sai kế tiếp vào chỗ đó, không xoay cả khối. Hai tầng dưới sẽ rối giữa chừng, đừng dừng lại: xong góc cuối cùng chúng tự về.'],
           cases: [c('x-two', 'Hai góc kề', `${rep(A.twist, 2)} U ${rep(A.twist, 4)} U'`), c('x-three', 'Ba góc', `${rep(A.twist, 2)} U ${rep(A.twist, 2)} U ${rep(A.twist, 2)} U2`)],
         },
@@ -125,9 +122,9 @@
       intro: 'Ghép góc với cạnh để giải hai tầng cùng lúc, rồi xử lý tầng cuối bằng 16 công thức. Số nước giảm hơn một nửa.',
       steps: [
         {
-          id: 'wide', title: 'Lớp giữa, xoay đôi, xoay khối', diagram: 'iso',
+          id: 'wide', teach: ['Quạt'], title: 'Lớp giữa, xoay đôi, xoay khối', diagram: 'iso',
           text: ['M là lớp giữa đi cùng chiều L. Chữ thường (r, f) là xoay hai lớp cùng lúc. x, y, z là xoay cả khối theo chiều R, U, F.', 'Từ đây các công thức bắt đầu dùng những ký hiệu này, nhiều nhất ở tầng vàng. Nước y đã học ở phần Làm quen.'],
-          cases: [demo('w-M', 'M', 'Lớp giữa đi xuống'), demo('w-Mp', "M'", 'Lớp giữa đi lên'), demo('w-r', 'r', 'Hai lớp bên phải'), demo('w-f', 'f', 'Hai lớp phía trước'), demo('w-x', 'x', 'Xoay cả khối như R'), c('w-sexy', 'Quạt', "r U R' U'", 'Vẫy to hơn: mở đầu bằng hai lớp', { from: 'solved' }), c('w-sledge', 'Cuốc', "r' F R F'", 'Bổ xuống như Búa nhưng to hơn: mở đầu bằng hai lớp', { from: 'solved' })],
+          cases: [demo('w-M', 'M', 'Lớp giữa đi xuống'), demo('w-Mp', "M'", 'Lớp giữa đi lên'), demo('w-r', 'r', 'Hai lớp bên phải'), demo('w-f', 'f', 'Hai lớp phía trước'), demo('w-x', 'x', 'Xoay cả khối như R')],
         },
         {
           id: 'cross2', title: 'Chữ thập ở đáy', diagram: 'iso', mask: mask.cross, goal: 'cross', drill: 'cross',
@@ -149,13 +146,13 @@
           cases: [c('2e-line', 'Đường ngang', A.line), c('2e-L', 'Chữ L', A.hook), c('2e-dot', 'Chỉ có tâm', `${A.line} ${A.hook}`, 'Hai công thức nối nhau')],
         },
         {
-          id: 'coll', title: 'OLL góc', diagram: 'top', mask: mask.oll, goal: 'oll',
+          id: 'coll', teach: ['Tôm', 'Gõ', 'Búa', 'Cuốc'], title: 'OLL góc', diagram: 'top', mask: mask.oll, goal: 'oll',
           text: ['Đã có chữ thập vàng, còn 7 hình. Nhận ra bằng số góc vàng ở mặt trên: 1 góc là Sune hoặc Antisune, 0 góc là H hoặc Pi, 2 góc là ba hình còn lại.'],
           cases: [oll(27, 'Sune'), oll(26, 'Antisune'), oll(21, 'Chữ H'), oll(22, 'Pi'), oll(23, 'Đèn pha'), oll(24, 'Chữ T'), oll(25, 'Nơ')],
         },
         {
           id: 'cpll', title: 'PLL góc', diagram: 'pll', goal: 'solved',
-          text: ['Nhìn hai góc trên cùng một mặt bên. Nếu có mặt mà hai góc cùng màu, cầm mặt đó bên trái và làm T perm. Không có mặt nào như thế thì làm Y perm.'],
+          text: ['Nhìn hai góc trên cùng một mặt bên. Nếu có mặt mà hai góc cùng màu, cầm mặt đó bên trái và làm T perm. Không có mặt nào như thế thì làm Y perm.', "Khi hai cụm dính nhau, hai nước giống nhau ở chỗ nối được viết gộp: R' rồi R' thành R2."],
           cases: [pll('T', '', 'Có một cặp góc cùng màu'), pll('Y', '', 'Không có cặp nào')],
         },
         {
@@ -175,12 +172,12 @@
           cases: [c('r-1', 'Cả bốn cạnh lệch', "R' F' D2 L", 'Xoay D giữa chừng thay cho U'), c('r-2', 'Hai cạnh lật', "F' D R' D' B D' R D", 'Dùng lại cạnh vừa đưa ra')],
         },
         {
-          id: 'f2l41', title: 'F2L đủ 41 trường hợp', diagram: 'iso', mask: mask.f2l, goal: 'f2l',
+          id: 'f2l41', teach: ['Kìm'], title: 'F2L đủ 41 trường hợp', diagram: 'iso', mask: mask.f2l, goal: 'f2l',
           text: ['Học công thức cho những cặp mình còn làm vòng vèo. Mẫu dưới đây viết cho ô trước bên phải, ô khác thì đối xứng qua.', 'Để nhanh hơn: chèn thẳng vào ô sau thay vì xoay khối, và xoay chậm vừa đủ để mắt luôn tìm được cặp kế tiếp.'],
           cases: R.F2L,
         },
         {
-          id: 'oll', title: 'OLL đủ 57 trường hợp', diagram: 'top', mask: mask.oll, goal: 'oll',
+          id: 'oll', teach: ['Nhún', 'Chào'], title: 'OLL đủ 57 trường hợp', diagram: 'top', mask: mask.oll, goal: 'oll',
           text: ['Một công thức là vàng hết mặt trên. Nên học theo nhóm hình: 7 hình có chữ thập đã biết từ flow trước, tiếp theo là chữ T, chữ P, chữ W, rồi tới các hình chỉ có tâm.', 'Vạch bên ngoài hình vuông cho biết ô vàng đang quay ra mặt nào.'],
           cases: ollAll,
         },
@@ -200,6 +197,28 @@
     cross: (s) => R.placed(s, ids.cross), layer1: (s) => R.placed(s, [...ids.cross, ...ids.corners1]), f2l,
     ycross: (s) => f2l(s) && yellow(s, [1, 3, 5, 7]), oll: (s) => f2l(s) && yellow(s, ids.topFace),
     yedges: auf((s) => R.placed(s, [...ids.f2l, ...ids.topEdges])), solved: auf(R.isSolved),
+  };
+  /** Cụm đã học tính tới bước này (theo thứ tự lộ trình). Bộ giải có chặng không trùng tên bước: lấy hết flow. */
+  R.learned = function (flowId, stepId) {
+    const out = new Set();
+    for (const f of R.FLOWS) {
+      const at = f.id === flowId ? f.steps.findIndex((s) => s.id === stepId) : -1;
+      for (const s of at < 0 ? f.steps : f.steps.slice(0, at + 1)) (s.teach || []).forEach((n) => out.add(n));
+      if (f.id === flowId) { if (at >= 0 && f.steps[at].avoid) out.delete(f.steps[at].avoid); break; }
+    }
+    return out;
+  };
+  const trigger = (n) => R.TRIGGERS.find((c) => c.name === n);
+  /** Các nhà có cụm mới ở bước này: old là cụm đã học cùng nhà, fresh là cụm mới. reuse: cụm đã học ở nhà khác mà các ca có dùng. */
+  R.kin = function (flowId, st) {
+    const fresh = st.teach || [], all = R.learned(flowId, st.id), houses = [];
+    for (const group of new Set(R.TRIGGERS.map((c) => c.group))) {
+      const own = R.TRIGGERS.filter((c) => c.group === group && all.has(c.name));
+      if (own.some((c) => fresh.includes(c.name))) houses.push({ group, old: own.filter((c) => !fresh.includes(c.name)), fresh: own.filter((c) => fresh.includes(c.name)) });
+    }
+    const used = new Set(st.cases.flatMap((c) => R.chunks(R.parse(c.alg), 0, undefined, all).flatMap((h) => (h.name ? h.name.split(' + ') : []))));
+    const shown = new Set(houses.flatMap((h) => h.old.concat(h.fresh)));
+    return { houses, reuse: [...used].map(trigger).filter((c) => !shown.has(c)).sort((a, b) => R.TRIGGERS.indexOf(a) - R.TRIGGERS.indexOf(b)) };
   };
   R.caseState = (k) => (k.from === 'solved' ? R.solved() : R.apply(R.apply(R.solved(), k.after || []), R.invert(k.alg)));
 })((globalThis.Rubik = globalThis.Rubik || {}));
