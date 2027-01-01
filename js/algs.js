@@ -31,4 +31,15 @@
     Ub: "M2 U' M U2 M' U' M2", V: "R U' R U R' D R D' R U' D R2 U R2 D' R2",
     Y: "F R U' R' U' R U R' F' R U R' U' R' F R F'", Z: "M' U M2 U M2 U M' U2 M2",
   }).map(([n, alg]) => ({ id: 'pll' + n, name: n + ' perm', alg }));
+  /* COLL: chữ thập vàng đã có, một công thức vừa lật vừa đưa 4 góc về đúng chỗ. Đủ 40 ca. */
+  const SETS = { H: 'Chữ H', Pi: 'Pi', U: 'Đèn pha', T: 'Chữ T', L: 'Nơ', S: 'Sune', AS: 'Antisune' };
+  R.COLL = Object.entries({
+    H: ["R U R' U R U' R' U R U2 R'", "R U R' U R U L' U R' U' L", "F R U R' U' R U R' U' R U R' U' F'", "F R U' R' U R U2 R' U' R U R' U' F'"],
+    Pi: ["R U2 R2 U' R2 U' R2 U2 R", "R U' L' U R' U L U L' U L", "R' F2 R U2 R U2 R' F2 U' R U' R'", "F U R U' R' U R U2 R' U' R U R' F'", "R U D' R U R' D R2 U' R' U' R2 U2 R", "R U R' U' R' F R2 U R' U' R U R' U' F'"],
+    U: ["R2 D R' U2 R D' R' U2 R'", "R2 D' R U2 R' D R U2 R", "F R U' R' U R U R' U R U' R' F'", "R' U' R U' R' U2 R2 U R' U R U2 R'", "R2 D' R U R' D R U R U' R' U' R", "R' F R U' R' U' R U R' F' R U R' U' R' F R F' R"],
+    T: ["r U R' U' r' F R F'", "R' F' r U R U' r' F", "R' U R U2 R' L' U R U' L", "R' U R2 D r' U2 r D' R2 U' R", "F R U R' U' R U' R' U' R U R' F'", "R U2 R' U' R U' R2 U2 R U R' U R"],
+    L: ["F' r U R' U' r' F R", "F R' F' r U R U' r'", "R' U2 R' D' R U2 R' D R2", "R U2 R D R' U2 R D' R2", "R' U' R U R' F' R U R' U' R' F R2", "R U R' U R U' R' U R U' R' U R U2 R'"],
+    S: ["R U R' U R U2 R'", "R U' L' U R' U' L U", "L' R U R' U' L U2 R U2 R'", "R U R' U R2 D R' U2 R D' R2", "R U R' U R U' R D R' U' R D' R2", "R U R' F' R U R' U R U2 R' F R U' R'"],
+    AS: ["R U2 R' U' R U' R'", "L' U R U' L U R'", "F U R' U' R F' U' R' U2 R", "R U2 R' U2 L' U R U' L R'", "R' U' R U' L U' R' U L' U2 R", "R2 D R' U R D' R' U R' U' R U' R'"],
+  }).flatMap(([k, algs]) => algs.map((alg, i) => ({ id: 'coll' + k + (i + 1), name: `COLL ${k}${i + 1}`, alg, group: SETS[k] })));
 })((globalThis.Rubik = globalThis.Rubik || {}));

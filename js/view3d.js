@@ -297,6 +297,13 @@
   /* Hình nhỏ cho thẻ trường hợp */
   const pal = (id, mask) => (!mask || mask.has(id) ? COLORS[R.colorOf(id)] : '#b9bec9');
   R.diagram = function (state, kind, mask) {
+    if (kind === 'left') return R.diagram(R.apply(state, "y'"), 'iso', mask); // mặt trái quay ra phía nhìn thấy
+    if (kind === 'six') {
+      // Mặt trên và hai cạnh đáy trước, sau: cạnh sai chiều tô đậm
+      const cell = (x, y, bad, soft) => `<rect x="${x - 0.45}" y="${y - 0.45}" width=".9" height=".9" rx=".12" fill="${bad ? '#e5484d' : soft ? '#4a4f5c' : COLORS.U}"/>`, bad = (n) => !'UD'.includes(R.colorOf(state[R.spot(n)[0]]));
+      const top = [[0, 0, 0, 1], [0, 1, 'UF'], [1, 0, 'UR'], [0, -1, 'UB'], [-1, 0, 'UL'], [1, 1, 0, 1], [1, -1, 0, 1], [-1, 1, 0, 1], [-1, -1, 0, 1]].map(([x, y, n, soft]) => cell(x, y, n && bad(n), soft)).join('');
+      return `<svg viewBox="-2.75 -2.75 5.5 5.5" aria-hidden="true"><rect x="-1.56" y="-1.56" width="3.12" height="3.12" rx=".2" fill="#15171c"/>${top}${[['DF', 2.2], ['DB', -2.2]].map(([n, y]) => `<rect x="-.56" y="${y - 0.5}" width="1.12" height="1" rx=".2" fill="#15171c"/>${cell(0, y, bad(n))}`).join('')}</svg>`;
+    }
     if (kind === 'iso') {
       let out = '';
       R.facelets.forEach((f, i) => {

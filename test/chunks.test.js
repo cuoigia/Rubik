@@ -21,8 +21,8 @@ test('mỗi cụm cha mở ra thành cụm con đứng trước nó trong cùng 
   cs.filter((c) => c.group.startsWith('Nhà') && !/^r/.test(c.alg)).forEach((c, i, a) => { const first = a.find((x) => x.group === c.group); assert.ok(c === first || by[c.name].includes(first.name)); });
 });
 test('cụm nối liền nhau, đủ mọi nước, và cụm nào cũng được dạy', () => {
-  const taught = R.FLOWS.flatMap((f) => f.steps).flatMap((s) => s.teach || []);
-  assert.deepEqual([...taught].sort(), [...R.CHUNK_NAMES].sort(), 'mỗi cụm dạy đúng một lần'); assert.deepEqual(TR.map((c) => c.name).sort(), [...R.CHUNK_NAMES].sort());
+  for (const f of R.FLOWS) { const line = []; for (let x = f; x; x = R.FLOWS.find((y) => y.id === x.after)) line.push(...x.steps.flatMap((s) => s.teach || [])); assert.equal(new Set(line).size, line.length, f.id + ': mỗi nhánh dạy một cụm đúng một lần'); }
+  assert.deepEqual([...new Set(R.FLOWS.flatMap((f) => f.steps).flatMap((s) => s.teach || []))].sort(), [...R.CHUNK_NAMES].sort()); assert.deepEqual(TR.map((c) => c.name).sort(), [...R.CHUNK_NAMES].sort());
   // Cụm dính nhau phải cho đúng kết quả của hai cụm làm liền
   const seqOf = Object.fromEntries(TR.map((c) => [c.name, c.alg]));
   let fused = 0;

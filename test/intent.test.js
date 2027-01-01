@@ -1,7 +1,7 @@
 const test = require('node:test'), assert = require('node:assert');
 for (const f of ['i18n', 'cube', 'algs', 'solver', 'lessons', 'hands', 'intent']) require(`../js/${f}.js`);
 const R = globalThis.Rubik;
-const of = (id) => { for (const f of R.FLOWS) for (const s of f.steps) { const c = s.cases.find((x) => x.id === id); if (c) return R.intent(R.caseState(c), c.alg, s.id); } };
+const of = (id) => { for (const f of R.FLOWS) for (const s of f.steps) { const c = s.cases.find((x) => x.id === id); if (c) return R.intent(R.caseState(c), c.alg, c.aim || s.id); } };
 function check(it, tokens, name) {
   assert.ok(it, name + ' thiếu mục tiêu');
   assert.equal(it.segments[0].from, 0); assert.equal(it.segments[it.segments.length - 1].to, tokens.length, name);
@@ -11,15 +11,15 @@ function check(it, tokens, name) {
     // Hết chặng thì viên mục tiêu phải thật sự nằm ở ô đích
     const s = it.states[g.to], t = R.intentTargets(it, g, g.to);
     if (g.target) g.units.forEach((u, i) => u.forEach((id, j) => assert.equal(s[t[i][j]], id, name)));
-    else if (!/^Xoay tầng trên/.test(g.text)) g.ids.forEach((id) => assert.equal(R.facelets[s.indexOf(id)].face, 'U', name));
+    else if (!/^Xoay tầng trên/.test(g.text)) g.ids.forEach((id) => assert.ok((/vàng, trắng/.test(g.text) ? 'UD' : 'U').includes(R.facelets[s.indexOf(id)].face), name));
   }
 }
 test('mọi ca sau phần Làm quen đều có mục tiêu đúng', () => {
-  for (const f of R.FLOWS.slice(1)) for (const s of f.steps) if (s.id !== 'wide') for (const c of s.cases) check(R.intent(R.caseState(c), c.alg, s.id), R.parse(c.alg), c.id);
+  for (const f of R.FLOWS.slice(1)) for (const s of f.steps) if (s.id !== 'wide') for (const c of s.cases) check(R.intent(R.caseState(c), c.alg, c.aim || s.id), R.parse(c.alg), c.id);
 });
 test('mọi chặng giải khối đều có mục tiêu đúng', () => {
   let seed = 11; const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
-  for (let i = 0; i < 25; i++) for (const flow of ['lbl', 'cfop2', 'cfop']) {
+  for (let i = 0; i < 25; i++) for (const flow of ['lbl', 'cfop2', 'cfop', 'cfopx', 'roux']) {
     let s = R.apply(R.solved(), R.scramble(25, rnd));
     for (const g of R.solve(s, flow)) { if (g.key !== 'orient') check(R.intent(s, g.moves, g.key), g.moves, flow + ' ' + g.title); s = R.apply(s, g.moves); }
   }

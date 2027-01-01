@@ -10,14 +10,23 @@
     centres, edges: kind(2), corners: kind(3),
     cross: [...centres, ...ids.cross], layer1: [...centres, ...ids.cross, ...ids.corners1],
     f2l: [...centres, ...ids.f2l], oll: [...centres, ...ids.f2l, ...ids.topFace],
+    blockL: [...centres, ...ids.blockL], blocks: [...centres, ...ids.blocks], cmll: [...centres, ...ids.blocks, ...ids.topCorners], coll: [...centres, ...ids.f2l, ...ids.topFace, ...ids.topCorners],
     ycross: [...centres, ...ids.f2l, 1, 3, 5, 7], yedges: [...centres, ...ids.f2l, ...ids.topEdges, ...ids.topFace.filter((i) => i % 2)],
   };
   const c = (id, name, alg, note, extra) => ({ id, name, alg, note, ...extra });
   const demo = (id, alg, note) => c(id, alg, alg, note, { from: 'solved' });
   const k = (group, id, name, alg, note) => c(id, name, alg, note, { from: 'solved', group });
+  const g = (group, id, name, alg, note) => c(id, name, alg, note, { group });
+  const lr = (id, name, alg) => c(id, name, alg, undefined, { group: 'Hai cạnh trái phải', aim: 'rx-lr' }); // aim: mục tiêu riêng của ca
   const rep = (alg, n) => Array(n).fill(alg).join(' ');
   const oll = (n, name) => ({ ...R.OLL[n - 1], id: '2l-oll' + n, name });
   const pll = (k, name, note) => ({ ...R.PLL.find((p) => p.id === 'pll' + k), id: '2l-pll' + k, ...(name && { name }), note });
+
+  // 9 hình định hướng cạnh của Roux: số cạnh sai ở trên, ở đáy
+  const EO = [
+    [1, 1, "M U' M U' M' U' M'"], [3, 1, "M U' M'", 'Hình mũi tên'], [2, 0, "M' U' M' U2 M' U' M'", 'Hai cạnh sai kề nhau'], [2, 0, "M U M' U' M U' M'", 'Hai cạnh sai đối nhau'],
+    [0, 2, "M U M U' M' U' M'"], [4, 0, "M' U2 M' U2 M' U' M'"], [2, 2, "M2 U' M' U' M'", 'Hai cạnh sai kề nhau'], [2, 2, "M U2 M U2 M' U' M'", 'Hai cạnh sai đối nhau'], [4, 2, "M' U' M' U2 M' U' M U' M' U' M'", 'Cả 6 cạnh đều sai'],
+  ];
 
   // Nhóm 57 OLL theo hình của các cạnh vàng.
   const SHAPES = { X: 'Đã có chữ thập', line: 'Đường thẳng', L: 'Chữ L', dot: 'Chỉ có tâm' };
@@ -51,6 +60,12 @@
     k('Nhấc ở ô khác', 't-lift-f', 'Hé', "F' U' F", 'Hé mặt trước ra rồi khép lại, cùng ô với Nhấc'),
     k('Nhà Múc, tầng đáy', 't-scoop', 'Múc', "R' D' R D", 'Múc góc từ đáy lên rồi trả về. Cứ lặp lại thì góc xoay tại chỗ'),
   ];
+  /** Bài ký hiệu dùng chung cho hai nhánh CFOP và Roux. */
+  const WIDE = {
+    id: 'wide', teach: ['Quạt'], title: 'Lớp giữa, xoay đôi, xoay khối', diagram: 'iso',
+    text: ['M là lớp giữa đi cùng chiều L. Chữ thường (r, f) là xoay hai lớp cùng lúc. x, y, z là xoay cả khối theo chiều R, U, F.', 'Từ đây các công thức bắt đầu dùng những ký hiệu này, nhiều nhất ở tầng vàng. Nước y đã học ở phần Làm quen.'],
+    cases: [demo('w-M', 'M', 'Lớp giữa đi xuống'), demo('w-Mp', "M'", 'Lớp giữa đi lên'), demo('w-r', 'r', 'Hai lớp bên phải'), demo('w-f', 'f', 'Hai lớp phía trước'), demo('w-x', 'x', 'Xoay cả khối như R')],
+  };
   R.FLOWS = [
     {
       id: 'basics', name: 'Làm quen', moves: 0, time: 'khoảng 10 phút học', level: 'Bắt đầu',
@@ -118,14 +133,10 @@
       ],
     },
     {
-      id: 'cfop2', name: 'CFOP rút gọn', moves: 69, time: '35 đến 60 giây', level: 'Trung cấp',
+      id: 'cfop2', after: 'lbl', name: 'CFOP rút gọn', moves: 69, time: '35 đến 60 giây', level: 'Trung cấp',
       intro: 'Ghép góc với cạnh để giải hai tầng cùng lúc, rồi xử lý tầng cuối bằng 16 công thức. Số nước giảm hơn một nửa.',
       steps: [
-        {
-          id: 'wide', teach: ['Quạt'], title: 'Lớp giữa, xoay đôi, xoay khối', diagram: 'iso',
-          text: ['M là lớp giữa đi cùng chiều L. Chữ thường (r, f) là xoay hai lớp cùng lúc. x, y, z là xoay cả khối theo chiều R, U, F.', 'Từ đây các công thức bắt đầu dùng những ký hiệu này, nhiều nhất ở tầng vàng. Nước y đã học ở phần Làm quen.'],
-          cases: [demo('w-M', 'M', 'Lớp giữa đi xuống'), demo('w-Mp', "M'", 'Lớp giữa đi lên'), demo('w-r', 'r', 'Hai lớp bên phải'), demo('w-f', 'f', 'Hai lớp phía trước'), demo('w-x', 'x', 'Xoay cả khối như R')],
-        },
+        WIDE,
         {
           id: 'cross2', title: 'Chữ thập ở đáy', diagram: 'iso', mask: mask.cross, goal: 'cross', drill: 'cross',
           text: ['Thay vì đưa từng cạnh, nhìn trước cả bốn cạnh rồi đưa vào liền một mạch. Mọi khối đều làm được trong tối đa 8 nước, thường chỉ 5 đến 6.', 'Không cần khớp tâm ngay: đặt 4 cạnh đúng thứ tự với nhau (xanh lá, cam, xanh dương, đỏ) rồi xoay D một lần cuối.'],
@@ -163,7 +174,7 @@
       ],
     },
     {
-      id: 'cfop', name: 'CFOP đầy đủ', moves: 56, time: '10 đến 25 giây', level: 'Nâng cao',
+      id: 'cfop', after: 'cfop2', name: 'CFOP đầy đủ', moves: 56, time: '10 đến 25 giây', level: 'Nâng cao',
       intro: 'Tầng cuối chỉ còn hai lần nhìn: 57 OLL và 21 PLL. Phải nhớ nhiều nhất và cũng nhanh nhất.',
       steps: [
         {
@@ -188,7 +199,77 @@
         },
       ],
     },
+    {
+      id: 'cfopx', after: 'cfop', name: 'CFOP nâng cao', moves: 51, time: '8 đến 15 giây', level: 'Chuyên sâu',
+      intro: 'Vẫn là CFOP, thêm ba kỹ thuật để bớt xoay khối và bớt nước ở tầng vàng. Chỉ nên học khi đã thuộc OLL và PLL.',
+      steps: [
+        {
+          id: 'bs', title: 'Chèn thẳng vào ô sau', diagram: 'iso', mask: mask.f2l, goal: 'f2l',
+          text: ['Mỗi lần xoay cả khối là một lần mất dấu cặp kế tiếp. Ô nào cũng chèn được mà không xoay khối: cùng hai ý "ba nước" và "cặp đã ghép", chỉ đổi mặt.', 'Ô sau bên phải dùng R\', ô trước bên trái dùng L\', ô sau bên trái dùng L. Tập từng ô tới khi không phải nghĩ nên mở mặt nào.'],
+          cases: [
+            g('Ô sau bên phải', 'bs-r3', 'Ba nước', "R' U' R"), g('Ô sau bên phải', 'bs-rp', 'Cặp đã ghép sẵn', "U' R' U R"), g('Ô sau bên phải', 'bs-rt', 'Tách ra rồi ghép', "R' U R U' R' U' R"),
+            g('Ô trước bên trái', 'bs-l3', 'Ba nước', "L' U' L"), g('Ô trước bên trái', 'bs-lp', 'Cặp đã ghép sẵn', "U' L' U L"), g('Ô trước bên trái', 'bs-lt', 'Tách ra rồi ghép', "L' U L U' L' U' L"),
+            g('Ô sau bên trái', 'bs-b3', 'Ba nước', "L U L'"), g('Ô sau bên trái', 'bs-bp', 'Cặp đã ghép sẵn', "U L U' L'"), g('Ô sau bên trái', 'bs-bt', 'Tách ra rồi ghép', "L U' L' U L U L'"),
+          ],
+        },
+        {
+          id: 'keep', title: 'Cặp cuối giữ chữ thập', diagram: 'iso', mask: mask.ycross, goal: 'ycross',
+          text: ['Trước khi chèn cặp cuối, liếc 3 cạnh vàng ở tầng trên. Cùng một cặp nhưng có hai cách chèn, và mỗi cách lật các cạnh vàng khác nhau. Chọn đúng thì chèn xong là có luôn chữ thập vàng.', 'Cả 3 cạnh đã ngửa: chèn bình thường. Còn một cạnh nằm nghiêng đúng chỗ như trong hình: chèn bằng Búa hoặc Kìm. Các thế khác thì cứ chèn rồi làm OLL như cũ.'],
+          cases: [
+            g('Cặp nằm bên phải', 'kp-r', 'Ba cạnh đã ngửa', "U R U' R'"), g('Cặp nằm bên phải', 'kp-rs', 'Một cạnh nằm nghiêng', "R' F R F'"),
+            g('Cặp nằm bên trước', 'kp-f', 'Ba cạnh đã ngửa', "U' F' U F"), g('Cặp nằm bên trước', 'kp-fs', 'Một cạnh nằm nghiêng', "F R' F' R"),
+          ],
+        },
+        {
+          id: 'coll42', title: 'COLL, 40 trường hợp', diagram: 'pll', mask: mask.coll, goal: 'coll',
+          text: ['Khi đã có chữ thập vàng, COLL vừa lật vừa đưa 4 góc về đúng chỗ. Sau đó chỉ còn 4 cạnh, tức là Ua, Ub, H, Z hoặc xong luôn, đều là những ca PLL dễ nhìn nhất.', 'Nhận hình như OLL góc trước, rồi so màu mặt bên của các góc để biết là ca nào. Học theo thứ tự chữ H, Pi, đèn pha, chữ T, nơ. Nhóm Sune và Antisune để sau cùng, nhiều người bỏ qua vì OLL của chúng vốn đã rất nhanh.'],
+          cases: R.COLL,
+        },
+      ],
+    },
+    {
+      id: 'roux', after: 'lbl', name: 'Roux rút gọn', moves: 56, time: '30 đến 60 giây', level: 'Trung cấp',
+      intro: 'Một hướng khác với CFOP: xếp hai khối ở hai bên, giải 4 góc, phần còn lại chỉ dùng M và U. Ít công thức hơn nhưng phải tự nghĩ nhiều hơn. Học được ngay sau Từng tầng, không cần qua CFOP.',
+      steps: [
+        WIDE,
+        {
+          id: 'rx-fb', title: 'Khối trái', diagram: 'left', mask: mask.blockL, goal: 'rxfb', drill: 'rx-fb',
+          text: ['Khối trái gồm 5 viên nằm quanh tâm bên trái: một cạnh đáy, hai góc đáy và hai cạnh tầng giữa. Các viên khác chưa cần quan tâm.', 'Ghép cạnh đáy với một cặp góc và cạnh thành ô vuông trước, rồi thêm cặp còn lại. Bước này không có công thức: ngắm trước, càng nghĩ kỹ càng ít nước. Bấm Luyện ngẫu nhiên để tự tìm cách rồi so với lời giải của app.'],
+          cases: [c('xl-3', 'Ba nước vào ô trước', "L' U' L"), c('xl-pair', 'Cặp đã ghép sẵn', "U' L' U L"), c('xl-back', 'Ba nước vào ô sau', "L U L'"), c('xl-all', 'Làm từ đầu', "F2 L F' B R B' U' B", 'Ô vuông trước, cặp còn lại sau')],
+        },
+        {
+          id: 'rx-sb', teach: ['Nhún'], title: 'Khối phải', diagram: 'iso', mask: mask.blocks, goal: 'rxsb', drill: 'rx-sb',
+          text: ['Làm khối tương tự ở bên phải, nhưng chỉ dùng R, r, U và M. Bốn loại nước này không đụng tới khối trái.', 'Lớp giữa đang trống nên được xoay thoải mái. Dùng r thay cho R khi muốn kéo theo cạnh ở lớp giữa. Xong khối thì trả tâm vàng về phía trên.'],
+          cases: [c('xr-3', 'Ba nước vào ô trước', "R U R'"), c('xr-pair', 'Cặp đã ghép sẵn', "U R U' R'"), c('xr-back', 'Ba nước vào ô sau', "R' U' R"), c('xr-dr', 'Chỉ còn cạnh đáy', "R2 U' M2 U r2", 'Cạnh đang nằm ở đáy phía trước')],
+        },
+        {
+          id: 'rx-co', teach: ['Tôm', 'Gõ', 'Búa', 'Cuốc'], title: 'Lật 4 góc', diagram: 'top', mask: mask.cmll, goal: 'rxco',
+          text: ['Chỉ nhìn 4 góc ở mặt trên, kệ các cạnh. Có 7 hình, dùng chung công thức với OLL góc của CFOP rút gọn.', 'Cạnh vàng có thể đang nằm lung tung, đó là chuyện bình thường ở Roux.'],
+          cases: [27, 26, 21, 22, 23, 24, 25].map((n, i) => ({ ...oll(n, ['Sune', 'Antisune', 'Chữ H', 'Pi', 'Đèn pha', 'Chữ T', 'Nơ'][i]), id: 'rx-oll' + n })),
+        },
+        {
+          id: 'rx-cp', title: 'Đổi chỗ 4 góc', diagram: 'pll', mask: mask.cmll, goal: 'rxcp',
+          text: ['Nhìn hai góc trên cùng một mặt bên. Nếu có mặt mà hai góc cùng màu, cầm mặt đó bên trái và làm T perm. Không có mặt nào như thế thì làm Y perm.', "Khi hai cụm dính nhau, hai nước giống nhau ở chỗ nối được viết gộp: R' rồi R' thành R2."],
+          cases: [{ ...pll('T', '', 'Có một cặp góc cùng màu'), id: 'rx-pllT' }, { ...pll('Y', '', 'Không có cặp nào'), id: 'rx-pllY' }],
+        },
+        {
+          id: 'rx-eo', title: 'Định hướng cạnh', diagram: 'six', goal: 'rxeo',
+          text: ['Còn 6 cạnh: 4 cạnh trên và 2 cạnh đáy trước, sau. Cạnh nào có ô vàng hoặc trắng quay lên hoặc xuống là đã đúng chiều. Mục tiêu là cả 6 cạnh đều đúng chiều, chưa cần đúng chỗ.', "Chuỗi M U' M' lật đúng 4 cạnh, các công thức khác đều ghép từ ý đó. Tên hình ghi số cạnh sai ở trên rồi ở đáy: EO 3/1 là 3 cạnh trên và 1 cạnh đáy. Trong hình nhỏ, ô đỏ là cạnh sai.", 'Người chơi Roux lâu năm còn cho phép tâm trắng nằm trên, ngắn hơn một chút. Bài này luôn trả tâm vàng về trên cho dễ nhìn.'],
+          cases: EO.map(([top, bottom, alg, note], i) => c('rx-eo' + (i + 1), `EO ${top}/${bottom}`, alg, note)),
+        },
+        {
+          id: 'rx-last', title: '6 cạnh cuối', diagram: 'iso', goal: 'solved',
+          text: ['Hai cạnh trái và phải trước: gom chúng xuống đáy, hoặc một trên một dưới đối diện nhau, rồi đưa lên đúng chỗ. Làm xong thì cả hai mặt bên đã hoàn chỉnh.', 'Cuối cùng là 4 cạnh ở lớp giữa, chỉ dùng M và U2. Nhìn 4 cạnh này chạy vòng theo chiều nào để chọn công thức.'],
+          cases: [
+            lr('xe-dd', 'Cả hai ở đáy', "U M2 U' M2"), lr('xe-df', 'Một trên, một dưới', "M' U2 M' U M2 U"), lr('xe-tt', 'Cả hai ở trên', "M2 U M2 U'"),
+            g('Bốn cạnh giữa', 'xe-a', 'Ba cạnh chạy vòng', "U2 M' U2 M"), g('Bốn cạnh giữa', 'xe-b', 'Ba cạnh chạy vòng ngược lại', "M' U2 M U2"), g('Bốn cạnh giữa', 'xe-c', 'Trước và sau đổi chỗ', "M2 U2 M2 U2"), g('Bốn cạnh giữa', 'xe-d', 'Trên và dưới đổi chỗ', "M' U2 M2 U2 M'"),
+          ],
+        },
+      ],
+    },
   ];
+  /** Các mục ở menu: hai nhánh CFOP và Roux đều đi tiếp từ Từng tầng. */
+  R.TABS = [{ flows: ['basics'] }, { flows: ['lbl'] }, { name: 'CFOP', flows: ['cfop2', 'cfop', 'cfopx'], levels: ['Rút gọn', 'Đầy đủ', 'Nâng cao'] }, { flows: ['roux'] }];
   const yellow = (s, spots) => spots.every((p) => R.colorOf(s[p]) === 'U');
   const f2l = (s) => R.placed(s, ids.f2l);
   const auf = (test) => (s) => ['', 'U', 'U2', "U'"].some((u) => test(R.apply(s, u)));
@@ -197,15 +278,14 @@
     cross: (s) => R.placed(s, ids.cross), layer1: (s) => R.placed(s, [...ids.cross, ...ids.corners1]), f2l,
     ycross: (s) => f2l(s) && yellow(s, [1, 3, 5, 7]), oll: (s) => f2l(s) && yellow(s, ids.topFace),
     yedges: auf((s) => R.placed(s, [...ids.f2l, ...ids.topEdges])), solved: auf(R.isSolved),
+    coll: auf((s) => f2l(s) && yellow(s, ids.topFace) && R.placed(s, ids.topCorners)),
+    rxfb: (s) => R.homeCentres(s) && R.filled(s, ids.blockL), rxsb: R.blocksDone, rxco: (s) => R.blocksDone(s) && yellow(s, [0, 2, 6, 8]), rxcp: R.cmllDone, rxeo: (s) => R.cmllDone(s) && R.edgesOriented(s),
   };
-  /** Cụm đã học tính tới bước này (theo thứ tự lộ trình). Bộ giải có chặng không trùng tên bước: lấy hết flow. */
+  /** Cụm đã học tính tới bước này, gồm cả các flow đứng trước trên cùng nhánh. Bộ giải có chặng không trùng tên bước: lấy hết flow. */
   R.learned = function (flowId, stepId) {
-    const out = new Set();
-    for (const f of R.FLOWS) {
-      const at = f.id === flowId ? f.steps.findIndex((s) => s.id === stepId) : -1;
-      for (const s of at < 0 ? f.steps : f.steps.slice(0, at + 1)) (s.teach || []).forEach((n) => out.add(n));
-      if (f.id === flowId) { if (at >= 0 && f.steps[at].avoid) out.delete(f.steps[at].avoid); break; }
-    }
+    const f = R.FLOWS.find((x) => x.id === flowId), out = f.after ? R.learned(f.after) : new Set(), at = f.steps.findIndex((s) => s.id === stepId);
+    for (const s of at < 0 ? f.steps : f.steps.slice(0, at + 1)) (s.teach || []).forEach((n) => out.add(n));
+    if (at >= 0 && f.steps[at].avoid) out.delete(f.steps[at].avoid);
     return out;
   };
   const trigger = (n) => R.TRIGGERS.find((c) => c.name === n);

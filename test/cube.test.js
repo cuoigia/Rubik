@@ -63,7 +63,7 @@ test('bộ giải giải được mọi khối xáo và flow khó thì ít nư�
   for (let i = 0; i < N; i++) {
     let s = R.apply(base, R.scramble(25, rnd));
     if (i % 3 === 0) s = R.apply(s, ['x', "z'", 'M', 'y'].slice(0, 1 + (i % 4)));
-    for (const flow of ['lbl', 'cfop2', 'cfop']) {
+    for (const flow of ['lbl', 'cfop2', 'cfop', 'cfopx', 'roux']) {
       let t = s, n = 0;
       for (const g of R.solve(s, flow)) { t = R.apply(t, g.moves); n += R.countMoves(g.moves); }
       assert.ok(R.isSolved(t), flow);
@@ -71,7 +71,8 @@ test('bộ giải giải được mọi khối xáo và flow khó thì ít nư�
     }
   }
   console.log('số nước trung bình', avg);
-  assert.ok(avg.lbl > avg.cfop2 && avg.cfop2 > avg.cfop);
+  assert.ok(avg.lbl > avg.cfop2 && avg.cfop2 > avg.cfop && avg.cfop > avg.cfopx && avg.roux < avg.cfop2);
+  for (const f of R.FLOWS.slice(1)) assert.ok(Math.abs(f.moves - avg[f.id]) < 2.5, `${f.id}: menu ghi ${f.moves}, đo được ${avg[f.id]}`);
   assert.deepEqual(R.solve(base, 'cfop'), []);
 });
 test('chữ thập trắng cơ bản: từng cạnh một, không đụng cạnh đã xong, không xoay D', () => {
@@ -86,10 +87,33 @@ test('chữ thập trắng cơ bản: từng cạnh một, không đụng cạnh
 });
 test('mọi ca trong bài học bắt đầu chưa xong và công thức đưa tới đích', () => {
   const seen = new Set();
-  for (const f of R.FLOWS) for (const st of f.steps) for (const c of st.cases) {
+  for (const st of new Set(R.FLOWS.flatMap((f) => f.steps))) for (const c of st.cases) {
     assert.ok(!seen.has(c.id), 'trùng id ' + c.id); seen.add(c.id);
     if (!st.goal) continue;
     const s = R.caseState(c), goal = R.GOALS[st.goal];
     assert.ok(!goal(s), c.id + ' đã xong sẵn'); assert.ok(goal(R.apply(s, c.alg)), c.id);
   }
+});
+test('40 COLL phủ kín mọi thế góc khi đã có chữ thập vàng', () => {
+  // Ghi chỗ và chiều 4 góc, bỏ qua việc xoay tầng trên trước hay sau công thức
+  const C = ['UFR', 'UFL', 'UBL', 'UBR'].map(R.spot).flat(), key = (s) => AUF.flatMap((u) => AUF.map((v) => { const m = R.apply(base, v), t = R.apply(s, u); return C.map((p) => m[t[p]]).join(); })).sort()[0];
+  const seen = new Map();
+  for (const c of R.COLL) {
+    const s = R.apply(base, R.invert(c.alg)), k = key(s);
+    assert.ok(keepsF2L(s) && [1, 3, 5, 7].every((p) => R.colorOf(s[p]) === 'U'), c.name); assert.ok(!seen.has(k), c.name + ' trùng ' + seen.get(k)); seen.set(k, c.name);
+  }
+  const all = new Set([key(base)]), queue = [base];
+  while (queue.length) { const s = queue.pop(); for (const c of [...R.COLL, ...R.PLL]) for (const u of AUF) { const t = R.apply(R.apply(s, u), c.alg), k = key(t); if (!all.has(k)) { all.add(k); queue.push(t); } } }
+  assert.equal(R.COLL.length, 40); assert.equal(all.size, 43); // 40 và 3 thế góc đã ngửa: xong, đổi hai góc kề, đổi hai góc chéo
+});
+test('Roux: 9 hình định hướng cạnh là đủ, khối phải không đụng khối trái', () => {
+  const E = ['UF', 'UR', 'UB', 'UL', 'DF', 'DB'].map((n) => R.spot(n)[0]), look = (s) => E.map((p) => +!'UD'.includes(R.colorOf(s[p]))).join(''), have = new Set();
+  for (const c of R.FLOWS.find((f) => f.id === 'roux').steps.find((s) => s.id === 'rx-eo').cases) {
+    const s = R.caseState(c), k = look(s), n = (t) => [...t].filter((x) => x === '1').length;
+    assert.equal(c.name, `EO ${n(k.slice(0, 4))}/${n(k.slice(4))}`);
+    for (const u of AUF) for (const y of [[], ['y'], ['y2'], ["y'"]]) have.add(look(R.apply(R.apply(s, u), y)).slice(0, 6));
+  }
+  // y và y' đưa cạnh đáy trước, sau ra hai bên nên chỉ nhận các thế có số cạnh sai chẵn
+  for (let i = 1; i < 64; i++) { const k = i.toString(2).padStart(6, '0'); if ([...k].filter((x) => x === '1').length % 2 === 0) assert.ok(have.has(k), k); }
+  for (let i = 0; i < 40; i++) { const s = R.DRILLS['rx-sb'].start(); assert.ok(R.filled(s, R.ids.blockL) && R.homeCentres(s)); const m = R.DRILLS['rx-sb'].solve(s); assert.ok(R.blocksDone(R.apply(s, m))); assert.ok(m.every((x) => 'RrUM'.includes(x[0]))); }
 });

@@ -255,6 +255,8 @@
 
   // ---------- Lộ trình ----------
   let current = null, hideAlg = false, closed = false, quizAgain = null;
+  /** Mục ở menu đang mở, và flow sẽ mở khi bấm vào một mục: CFOP nhớ mức đang học. */
+  const tabOf = (f) => R.TABS.find((t) => t.flows.includes(f.id)), lastOf = (t) => R.FLOWS.find((f) => f.id === (t.flows.includes(store.flow) ? store.flow : t.flows.includes(store.cfop) ? store.cfop : t.flows[0]));
   const flow = () => R.FLOWS.find((f) => f.id === store.flow) || R.FLOWS[0];
   /** Điện thoại: tiêu đề là hàng tab nên luôn có một mục mở, bấm lại không đóng. */
   const phone = matchMedia('(max-width:680px)'), tabs = () => phone.matches;
@@ -269,7 +271,7 @@
     current = c;
     caption(trName(c.name), tr(c.note || (st.title !== c.name ? st.title : '')));
     load(R.parse(c.alg), R.caseState(c), maskOf(st, c), {
-      covered: hideAlg, key: isTrigger(c) ? '' : st.id, track: c.track, only: onlyFor(st, c),
+      covered: hideAlg, key: isTrigger(c) ? '' : c.aim || st.id, track: c.track, only: onlyFor(st, c),
       onDone(byHand) {
         if (byHand) { store.known[c.id] = 1; save(); render(); }
         const list = items(st), next = list[list.indexOf(c) + 1];
@@ -286,7 +288,7 @@
   function startQuiz(st) {
     const goal = R.GOALS[st.goal];
     let s, c = null, hint;
-    if (st.drill === 'cross') { do s = R.apply(R.solved(), R.scramble()); while (goal(s)); hint = R.crossOptimal(s); }
+    if (st.drill) { const D = R.DRILLS[st.drill]; do s = D.start(); while (goal(s)); hint = D.solve(s); }
     else {
       c = pick(st.cases.length > 1 ? st.cases.filter((k) => k !== current) : st.cases);
       do s = R.apply(R.caseState(c), pick([[], ['U'], ['U2'], ["U'"]])); while (goal(s));
@@ -306,8 +308,8 @@
       const alg = R.parse(q.case.alg), u = [[], ['U'], ['U2'], ["U'"]].find((k) => want(k, alg)) || [];
       tokens = [...u, ...alg];
     } else tokens = q.hint;
-    caption(q.case ? trName(q.case.name) : tr('Lời giải ngắn nhất'), moves(R.countMoves(tokens)));
-    load(tokens, q.start, mask, { key: st.id, only: R.learned(flow().id, st.id) });
+    caption(q.case ? trName(q.case.name) : st.drill === 'cross' ? tr('Lời giải ngắn nhất') : tr('Một lời giải ngắn'), moves(R.countMoves(tokens)));
+    load(tokens, q.start, mask, { key: (q.case && q.case.aim) || st.id, only: R.learned(flow().id, st.id) });
     quizAgain = st; render();
   }
   /** Tên trên hàng tab dài tối đa hai dòng: tên nào dài hơn thì giảm cỡ chữ của riêng tab đó. */
@@ -323,17 +325,18 @@
     const known = (s) => items(s).filter((c) => store.known[c.id]).length;
     const n = f.steps.length, at = f.steps.indexOf(st);
     let html = '';
-    for (const x of R.FLOWS) {
-      const on = x === f && !closed;
-      html += `<button type="button" class="fhead" data-flow="${x.id}" aria-expanded="${on}"><b>${esc(tr(x.name))}</b><span>${x.moves ? `${moves(x.moves)}, ${tr(x.time)}` : tr(x.time)}</span>${x.moves ? `<i style="width:${(x.moves / max) * 100}%"></i>` : ''}</button>`;
-      if (on) html += `<div class="fbody"><p class="intro">${esc(tr(f.level))}. ${esc(tr(f.intro))}</p><div class="steps" style="--n:${n};--rows:${at < 0 ? 'none' : `repeat(${at + 1},auto) minmax(0,1fr)`}">%STEPS%</div></div>`;
+    const level = tabOf(f).levels ? `<div class="levels" role="group" aria-label="${esc(tr(tabOf(f).name))}">${tabOf(f).flows.map((id, i) => `<button type="button" data-flow="${id}" data-level aria-pressed="${id === f.id}">${esc(tr(tabOf(f).levels[i]))}</button>`).join('')}</div>` : '';
+    for (const t of R.TABS) {
+      const x = lastOf(t), on = t === tabOf(f) && !closed;
+      html += `<button type="button" class="fhead" data-tab="${t.flows[0]}" aria-expanded="${on}"><b>${esc(tr(t.name || x.name))}</b><span>${x.moves ? `${moves(x.moves)}, ${tr(x.time)}` : tr(x.time)}</span>${x.moves ? `<i style="width:${(x.moves / max) * 100}%"></i>` : ''}</button>`;
+      if (on) html += `<div class="fbody"><p class="intro">${esc(tr(f.level))}. ${esc(tr(f.intro))}</p>${tabs() ? '' : level}<div class="steps" style="--n:${n};--rows:${at < 0 ? 'none' : `repeat(${at + 1},auto) minmax(0,1fr)`}">%STEPS%</div></div>`;
     }
     let steps = '';
     for (const s of closed ? [] : f.steps) {
       const k = known(s), size = items(s).length, open = s === st, full = k === size, status = full ? tr('Đã thuộc') : tr('{k}/{n} đã thuộc', { k, n: size }), title = esc(tr(s.title));
       steps += `<button type="button" class="shead ${full ? 'full' : ''}" data-step="${s.id}" aria-expanded="${open}" aria-label="${title}, ${status}" title="${title}"><b>${f.steps.indexOf(s) + 1}</b><span class="t">${title}</span><span class="k">${status}</span></button>`;
       if (open) {
-        steps += `<div class="body" data-body="${s.id}"><h3>${title}</h3><p class="meta">${esc(tr(f.name))}: ${f.moves ? `${moves(f.moves)}, ${tr(f.time)}` : tr(f.time)}</p>${s.text.map((t) => `<p>${esc(tr(t))}</p>`).join('')}<div class="bar">`;
+        steps += `<div class="body" data-body="${f.id + s.id}">${tabs() ? level : ''}<h3>${title}</h3><p class="meta">${esc(tr(f.name))}: ${f.moves ? `${moves(f.moves)}, ${tr(f.time)}` : tr(f.time)}</p>${s.text.map((t) => `<p>${esc(tr(t))}</p>`).join('')}<div class="bar">`;
         if (quiz) steps += `<button type="button" data-act="reveal" class="main">${tr('Xem lời giải')}</button><button type="button" data-act="quit">${tr('Thôi luyện')}</button>`;
         else {
           if (s.goal && (s.cases.length > 2 || s.drill)) steps += `<button type="button" data-act="quiz" class="main">${quizAgain ? tr('Luyện thế khác') : tr('Luyện ngẫu nhiên')}</button>`;
@@ -359,7 +362,7 @@
       }
     }
     // Vẽ lại cùng một bước thì giữ nguyên chỗ đang cuộn.
-    const old = panel.querySelector('.body'), keep = old && st && old.dataset.body === st.id ? old.scrollTop : 0;
+    const old = panel.querySelector('.body'), keep = old && st && old.dataset.body === f.id + st.id ? old.scrollTop : 0;
     panel.innerHTML = html.replace('%STEPS%', () => steps);
     fitTabs();
     if (keep) panel.querySelector('.body').scrollTop = keep;
@@ -372,6 +375,7 @@
   }
 
   // ---------- Giải khối ----------
+  const SOLVERS = ['lbl', 'cfop2', 'cfop', 'cfopx', 'roux'];
   let solve = null; // {scramble, start, plans, at, states}
   function newSolve(tokens) {
     const start = R.apply(R.solved(), tokens);
@@ -380,7 +384,7 @@
   }
   function plan() {
     solve.plans = {};
-    for (const f of ['lbl', 'cfop2', 'cfop']) solve.plans[f] = R.solve(solve.start, f);
+    for (const f of SOLVERS) solve.plans[f] = R.solve(solve.start, f);
     useFlow(store.solveFlow);
   }
   function useFlow(f) {
@@ -405,9 +409,9 @@
   }
   const total = (p) => p.reduce((a, g) => a + R.countMoves(g.moves), 0);
   function renderSolve() {
-    const plan = solve.plans[store.solveFlow], totals = ['lbl', 'cfop2', 'cfop'].map((f) => total(solve.plans[f])), max = Math.max(1, ...totals);
-    panel.innerHTML = `<h2>${tr('Cùng một khối, ba cách giải')}</h2><p>${tr('Chọn cách giải rồi xoay theo từng chặng. Xoay sai thì lớp tự bật lại.')}</p>
-      <div class="flows">${['lbl', 'cfop2', 'cfop'].map((f, i) => `<button type="button" data-plan="${f}" aria-pressed="${f === store.solveFlow}"><b>${tr(R.FLOWS.find((x) => x.id === f).name)}</b><span>${moves(totals[i])}</span><span></span><i style="width:${(totals[i] / max) * 100}%"></i></button>`).join('')}</div>
+    const plan = solve.plans[store.solveFlow], totals = SOLVERS.map((f) => total(solve.plans[f])), max = Math.max(1, ...totals);
+    panel.innerHTML = `<h2>${tr('Cùng một khối, năm cách giải')}</h2><p>${tr('Chọn cách giải rồi xoay theo từng chặng. Xoay sai thì lớp tự bật lại.')}</p>
+      <div class="flows">${SOLVERS.map((f, i) => `<button type="button" data-plan="${f}" aria-pressed="${f === store.solveFlow}"><b>${tr(R.FLOWS.find((x) => x.id === f).name)}</b><span>${moves(totals[i])}</span><span></span><i style="width:${(totals[i] / max) * 100}%"></i></button>`).join('')}</div>
       <div class="bar"><button type="button" data-act="scramble" class="main">${tr('Xáo khối mới')}</button>${player ? `<button type="button" data-act="free">${tr('Tự giải tiếp')}</button>` : `<button type="button" data-act="guide">${tr('Dẫn từ thế này')}</button>`}</div>
       <form class="field" id="own"><input type="text" id="scr-in" aria-label="${tr('Chuỗi xáo')}" placeholder="${esc(tr('Dán chuỗi xáo, ví dụ {x}', { x: "R U2 F' D" }))}" autocomplete="off" spellcheck="false" value="${esc(solve.scramble.join(' '))}"><button>${tr('Dùng')}</button></form>
       <p class="soft small">${tr('Xáo khối thật theo chuỗi này khi cầm vàng ở trên, xanh lá ở trước, để giải song song với khối 3D.')}</p>
@@ -495,7 +499,7 @@
   function animateMenu(change) {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || !panel.animate) return change();
     panel.querySelectorAll('[inert]').forEach((x) => x.remove());
-    const heads = () => [...panel.querySelectorAll('.fhead,.shead')], key = (h) => h.dataset.flow || 's' + h.dataset.step;
+    const heads = () => [...panel.querySelectorAll('.fhead,.shead')], key = (h) => h.dataset.tab || 's' + h.dataset.step;
     const was = new Map(heads().map((h) => [key(h), h.getBoundingClientRect().top]));
     const oldF = panel.querySelector('.fbody'), oldB = panel.querySelector('.body'), flowWas = oldF && store.flow, r = panel.getBoundingClientRect();
     const boxes = new Map([oldF, oldB].filter(Boolean).map((x) => [x, x.getBoundingClientRect()])), scroll = oldB ? oldB.scrollTop : 0;
@@ -520,11 +524,11 @@
   });
   function onPanel(b) {
     const d = b.dataset, st = mode === 'learn' && openStep();
-    if (d.flow) {
-      const same = !closed && d.flow === store.flow;
+    if (d.tab || d.flow) {
+      const same = !!d.tab && !closed && d.tab === tabOf(flow()).flows[0];
       closed = same; quiz = null;
-      if (same) render(); else { store.flow = d.flow; save(); enterLearn(); }
-      panel.querySelector(`[data-flow="${d.flow}"]`).focus({ preventScroll: true });
+      if (same) render(); else { store.flow = d.flow || lastOf(R.TABS.find((t) => t.flows[0] === d.tab)).id; if (tabOf(flow()).levels) store.cfop = store.flow; save(); enterLearn(); }
+      panel.querySelector(d.tab ? `[data-tab="${d.tab}"]` : `[data-flow="${d.flow}"]`).focus({ preventScroll: true });
     }
     else if (d.step !== undefined) {
       const same = st && st.id === d.step;

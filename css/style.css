@@ -116,6 +116,9 @@ p{margin:0 0 12px;max-width:66ch}
 @container (max-height:360px){.fhead{min-height:34px;padding-block:2px 5px}.fbody{padding:0}.body{padding-top:6px}}
 .bar{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
 .group{margin:18px 0 8px;font-size:15px;font-weight:600}
+.levels{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;margin:0 0 8px;border-radius:12px;background:var(--fill)}
+.levels button{min-height:36px;padding:4px 6px;border-radius:9px;background:none;font-size:14px;line-height:1.2;font-weight:600}
+.levels [aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .kin{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px}
 .kin i{font-style:normal;color:var(--soft)}
 .pill{min-height:36px;padding:4px 12px;border-radius:18px;background:var(--fill);font-size:14px;font-weight:600}
@@ -187,3 +190,10 @@ select,input[type=text]{min-height:44px;border:1px solid var(--line);border-radi
   .body .meta{display:block;margin:0 0 8px;font-size:13px;color:var(--soft)}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Điện thoại thấp: nút góc nhìn và ô Tay và ngón nằm đè lên vùng khối để khối không bị ép nhỏ */
+@media(max-width:680px) and (max-height:700px){
+  .tools{position:absolute;right:12px;top:72px;z-index:1;flex-direction:column}
+  .top{padding-top:8px}#goal{margin-top:2px;font-size:14px}
+  #player,#pad{gap:6px;padding-bottom:10px}
+  .handbar label{position:absolute;left:12px;top:80px;z-index:1;max-width:92px;font-size:13px;line-height:1.25}
+}

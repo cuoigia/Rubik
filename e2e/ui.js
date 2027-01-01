@@ -17,6 +17,12 @@ async function open(b) {
   await p.goto(url); await p.waitForTimeout(500);
   return { p, errors, idle, same, drag, press };
 }
+const tabId = (f) => (f.startsWith('cfop') ? 'cfop2' : f);
+/** Mở một flow: bấm mục trên menu nếu đang đóng, rồi chọn mức nếu là CFOP. */
+async function openFlow(p, f, keep) {
+  if (await p.getAttribute(`[data-tab=${tabId(f)}]`, 'aria-expanded') === 'false') { await p.click(`[data-tab=${tabId(f)}]`); await p.waitForTimeout(450); }
+  if (f.startsWith('cfop') && !keep && await p.getAttribute(`[data-flow=${f}]`, 'aria-pressed') === 'false') { await p.click(`[data-flow=${f}]`); await p.waitForTimeout(100); }
+}
 const parts = {
   async co_ban({ p, idle, same, drag, press }) {
 
@@ -41,12 +47,12 @@ const parts = {
   await p.click('[data-step=faces]'); await p.click('[data-case=n-R2]');
   await p.keyboard.press('KeyR'); await p.waitForTimeout(60); await idle(); await p.keyboard.press('KeyR'); await p.waitForTimeout(60); await idle(); assert.ok(await same('R2'));
   await p.click('[data-case=w-y]'); await drag([1, -1, 1.5], [-1, -1, 1.5]); assert.ok(await same('y'), 'kéo y');
-  await p.click('[data-flow=cfop2]'); await p.waitForTimeout(450); // ký hiệu nâng cao là bước đầu của CFOP rút gọn
+  await openFlow(p, 'cfop2'); // ký hiệu nâng cao là bước đầu của CFOP rút gọn
   assert.equal(await p.getAttribute('.shead', 'data-step'), 'wide'); assert.equal(await p.getAttribute('[data-step=wide]', 'aria-expanded'), 'true');
   await p.click('[data-case=w-r]'); await drag([1, -1, 1.5], [1, 1, 1.5]); assert.ok(await same('r'), 'kéo r');
 
   // Xem mẫu rồi đổi ca giữa chừng
-  await p.click('[data-flow=cfop]'); await p.click('[data-step=pll]');
+  await openFlow(p, 'cfop'); await p.click('[data-step=pll]');
   await p.fill('#speed', '10'); await p.click('#play'); await p.waitForTimeout(150);
   await p.click('[data-case=pllT]'); await p.waitForTimeout(300);
   assert.ok(await same(["F", "R", "U'", "R'", "U", "R", "U", "R2", "F'", "R", "U", "R", "U'", "R'"]), 'thế T perm nguyên vẹn');
@@ -75,7 +81,7 @@ const parts = {
   // Giải khối: chạy hết mọi chặng, cả ba flow
   await p.click('[data-view=solve]'); await p.waitForTimeout(200);
   await p.fill('#scr-in', "R U2 F' D L2 B U' R2 F D2"); await p.click('#own button'); await p.waitForTimeout(100);
-  for (const f of ['cfop', 'cfop2']) {
+  for (const f of ['cfop', 'cfop2', 'cfopx', 'roux']) {
     await p.click(`[data-plan=${f}]`);
     for (let i = 0; i < 20 && (await p.evaluate(() => !!Rubik.app.player)); i++) { const n = await p.textContent('#caption'); await p.click('#play'); await p.waitForFunction((x) => document.getElementById('caption').textContent !== x, n, { timeout: 30000 }); await idle(); }
     assert.ok(await p.evaluate(() => Rubik.isSolved(Rubik.app.state)), f);
@@ -101,9 +107,8 @@ const parts = {
   // Accordion: mở đúng một mục mỗi cấp, chi tiết ngay dưới tiêu đề, mọi tiêu đề nằm trong khung nhìn
   for (const [w, h] of [[1280, 800], [1600, 1000], [390, 844], [360, 640], [720, 780]]) {
     await p.setViewportSize({ width: w, height: h }); await p.goto(url + '#learn');
-    for (const f of ['basics', 'lbl', 'cfop2', 'cfop']) {
-      if (await p.getAttribute(`[data-flow=${f}]`, 'aria-expanded') === 'false') await p.click(`[data-flow=${f}]`);
-      await p.waitForTimeout(230); await p.locator('.shead').last().click(); // có thể đang mở sẵn: bấm lại để mở
+    for (const f of ['basics', 'lbl', 'cfop2', 'cfop', 'cfopx', 'roux']) {
+      await openFlow(p, f); await p.locator('.shead').last().click(); // có thể đang mở sẵn: bấm lại để mở
       await p.waitForTimeout(450);
       if (!(await p.locator('.body').count())) await p.locator('.shead').last().click(), await p.waitForTimeout(450);
       const r = await p.evaluate(() => {
@@ -113,23 +118,23 @@ const parts = {
           out: q('.fhead,.shead').filter((e) => box(e).bottom > innerHeight || box(e).top < box(P).top).length };
       });
       assert.deepEqual([r.open, r.under, r.out, r.scroll <= 0], [[1, 1, 1], 'fbody', 0, true], `${w}x${h} ${f} ${JSON.stringify(r)}`);
-      if (w <= 680) { assert.equal(r.tabs, 1, 'điện thoại: một hàng tab'); assert.ok(r.room >= 170, `${w}x${h} chi tiết chỉ cao ${r.room}`); await p.click(`[data-flow=${f}]`); await p.locator('.shead').last().click(); await p.waitForTimeout(420); assert.equal(await p.locator('.body').count(), 1, 'bấm lại tab không đóng'); }
+      if (w <= 680) { assert.equal(r.tabs, 1, 'điện thoại: một hàng tab'); assert.ok(r.room >= 170, `${w}x${h} chi tiết chỉ cao ${r.room}`); await p.click(`[data-tab=${tabId(f)}]`); await p.locator('.shead').last().click(); await p.waitForTimeout(420); assert.equal(await p.locator('.body').count(), 1, 'bấm lại tab không đóng'); }
       console.log(`${w}x${h} ${f}: chi tiết cao ${Math.round(r.room)}px`);
     }
   }
   // Đóng ở màn hình rộng rồi thu nhỏ: tab không được trống
-  await p.setViewportSize({ width: 1280, height: 800 }); await p.waitForTimeout(100); await p.click('[data-flow=cfop]'); await p.waitForTimeout(450); assert.equal(await p.locator('.body').count(), 0);
+  await p.setViewportSize({ width: 1280, height: 800 }); await p.waitForTimeout(100); await p.click('[data-tab=roux]'); await p.waitForTimeout(450); assert.equal(await p.locator('.body').count(), 0);
   await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(150); assert.equal(await p.locator('.body').count(), 1);
   await p.setViewportSize({ width: 1280, height: 800 }); await p.waitForTimeout(100);
-  await p.click('[data-flow=cfop]');
+  await p.click('[data-tab=roux]');
   assert.ok(await p.evaluate(() => document.getAnimations().length > 0), 'menu có hiệu ứng');
   await p.waitForTimeout(450); assert.equal(await p.locator('.fbody').count(), 0);
-  await p.click('[data-flow=lbl]'); await p.click('[data-flow=cfop2]'); await p.click('[data-flow=basics]'); await p.waitForTimeout(450); // bấm dồn dập
+  await p.click('[data-tab=lbl]'); await p.click('[data-tab=cfop2]'); await p.click('[data-tab=basics]'); await p.waitForTimeout(450); // bấm dồn dập
   assert.equal(await p.locator('.fbody').count(), 1); assert.equal(await p.locator('[inert]').count(), 0);
   },
   async tay({ p, idle, same, drag, press }) {
   // Tay và ngón: bật lên, xem mẫu, nước 180° hai nhịp, lùi, luyện tự do
-  await p.setViewportSize({ width: 1280, height: 800 }); await p.click('[data-flow=lbl]'); await p.waitForTimeout(450); await p.click('[data-step=corners]'); await p.waitForTimeout(450); await p.click('#hands');
+  await p.setViewportSize({ width: 1280, height: 800 }); await openFlow(p, 'lbl'); await p.click('[data-step=corners]'); await p.waitForTimeout(450); await p.click('#hands');
   await p.click('[data-case=t-sexy]'); assert.equal((await p.$$eval('#tokens em', (e) => e.map((x) => x.textContent))).join(), 'Nhấc', 'Vẫy mở ra thấy Nhấc'); assert.match(await p.textContent('#finger'), /^R: Cầm ngón cái phải ở đáy/);
   const tall = await p.evaluate(() => document.getElementById('cube').clientHeight);
   await p.click('#next'); await p.waitForTimeout(60); await idle(); assert.match(await p.textContent('#finger'), /^U: Ngón trỏ phải chạm mặt sau góc sau-trên-phải/);
@@ -148,14 +153,29 @@ const parts = {
   await p.click('[data-view=learn]'); await p.waitForTimeout(700); assert.ok(await p.evaluate(() => Rubik.app.view.handsShown()));
   await p.reload(); assert.ok(await p.isChecked('#hands'), 'nhớ lựa chọn'); await p.uncheck('#hands'); assert.equal(await p.textContent('#finger'), '');
   },
+  async roux({ p, idle, same, press }) {
+  // CFOP nhớ mức đang học; Roux chạy hết mẫu, luyện khối trái và khối phải bằng lời giải của app
+  await p.goto(url + '#learn'); await p.setViewportSize({ width: 1280, height: 800 }); await p.fill('#speed', '10');
+  await openFlow(p, 'cfopx'); assert.equal(await p.getAttribute('[data-flow=cfopx]', 'aria-pressed'), 'true'); await openFlow(p, 'lbl'); await openFlow(p, 'cfopx', true); assert.equal(await p.getAttribute('[data-flow=cfopx]', 'aria-pressed'), 'true', 'nhớ mức');
+  await p.click('[data-step=coll42]'); await p.waitForTimeout(450); assert.equal(await p.locator('.case[data-id^=coll]').count(), 40);
+  await openFlow(p, 'roux'); assert.equal(await p.locator('.levels').count(), 0);
+  for (const [s, c] of [['rx-fb', 'xl-all'], ['rx-sb', 'xr-dr'], ['rx-eo', 'rx-eo2'], ['rx-last', 'xe-d']]) {
+    await p.click(`[data-step=${s}]`); await p.waitForTimeout(450); await p.click(`.case [data-case=${c}]`); await p.waitForTimeout(700); assert.ok(await p.isVisible('#goal'), c);
+    await p.click('#play'); await p.waitForFunction(() => Rubik.app.player.i === Rubik.app.player.tokens.length, null, { timeout: 20000 }); await idle(); assert.ok(await same(''), c);
+  }
+  for (const [s, g] of [['rx-fb', 'rxfb'], ['rx-sb', 'rxsb']]) {
+    await p.click(`[data-step=${s}]`); await p.waitForTimeout(450); await p.click('[data-act=quiz]'); await p.waitForTimeout(700);
+    await press((await p.evaluate((k) => Rubik.DRILLS[k].solve(Rubik.app.state), s)).flatMap((x) => (x[0] === 'r' ? [x.toUpperCase(), 'M' + { '': "'", "'": '', 2: '2' }[x.slice(1)]] : [x]))); // r là R cùng M ngược await idle(); assert.ok(await p.evaluate((k) => Rubik.GOALS[k](Rubik.app.state), g), s); assert.match(await p.textContent('#toast'), /Xong trong/);
+  }
+  },
   async muc_dich({ p, idle, same, press }) {
   // Mỗi công thức cho biết viên nào đi tới đâu; tới nơi thì báo xong
   const goal = () => p.textContent('#goal'), look = () => p.evaluate(() => { const o = Rubik.app.view.intent(); return o && { ids: o.ids.length, slots: o.slots.length, paths: o.paths.length, done: o.done }; });
   await p.click('[data-case=p-edge]'); await p.waitForTimeout(60); await idle();
   assert.match(await goal(), /^Theo dõi viên cạnh/); assert.deepEqual(await look(), { ids: 2, slots: 0, paths: 0, done: false });
   await press(['R', 'U', 'F']); assert.match(await goal(), /^Viên cạnh vẫn/);
-  await p.click('[data-flow=lbl]'); await p.waitForTimeout(450); await p.click('[data-step=corners]'); await p.waitForTimeout(450); assert.ok(await p.isHidden('#goal'), 'cụm tay không có viên mục tiêu');
-  await p.click('[data-flow=cfop2]'); await p.waitForTimeout(450); await p.click('[data-step=f2l-i]'); await p.waitForTimeout(450); await p.click('[data-case=i-5]'); await p.waitForTimeout(60); await idle();
+  await openFlow(p, 'lbl'); await p.click('[data-step=corners]'); await p.waitForTimeout(450); assert.ok(await p.isHidden('#goal'), 'cụm tay không có viên mục tiêu');
+  await openFlow(p, 'cfop2'); await p.click('[data-step=f2l-i]'); await p.waitForTimeout(450); await p.click('[data-case=i-5]'); await p.waitForTimeout(60); await idle();
   assert.equal(await goal(), 'Đưa cặp trắng-xanh lá-cam vào ô trước-phải');
   assert.deepEqual(await look(), { ids: 5, slots: 5, paths: 2, done: false });
   assert.deepEqual(await p.locator('#tokens small').allTextContents(), ['Ghép góc với cạnh', 'Chèn cặp vào ô']);
