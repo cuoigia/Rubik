@@ -7,7 +7,7 @@ const lits = (src) => [...src.matchAll(LIT)].map((m) => (m[1] ?? m[2]).replace(/
 module.exports = function strings(R) {
   const out = new Set(), add = (s) => s && vi(s) && out.add(s), name = (s) => s && s.split(' + ').forEach(add);
   for (const f of R.FLOWS) {
-    [f.name, f.time, f.level, f.intro].forEach(add);
+    [f.name, f.time, f.intro].forEach(add);
     for (const s of f.steps) { add(s.title); s.text.forEach(add); for (const c of s.cases) { add(c.group); name(c.name); add(c.note); if (c.track) c.track.slice(1).forEach(add); } }
   }
   for (const t of R.TABS) (t.levels || []).forEach(add);

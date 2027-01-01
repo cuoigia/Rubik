@@ -8,11 +8,11 @@ Web app tập giải khối Rubik 3x3 với khối 3D xoay được bằng tay. 
 | --- | --- | --- |
 | Làm quen | – | Cấu tạo khối và ký hiệu |
 | Từng tầng | khoảng 151 | 7 bước, vài công thức ngắn |
-| CFOP rút gọn | khoảng 69 | F2L trực giác và 16 công thức |
-| CFOP đầy đủ | khoảng 56 | 41 F2L, 57 OLL, 21 PLL |
+| CFOP cơ bản | khoảng 69 | F2L trực giác và 16 công thức |
+| CFOP trung cấp | khoảng 56 | 41 F2L, 57 OLL, 21 PLL |
 | CFOP nâng cao | khoảng 51 | chèn vào ô sau, giữ chữ thập khi chèn cặp cuối, 40 COLL |
-| Roux rút gọn | khoảng 57 | hai khối tự nghĩ, 7 + 2 công thức góc, 9 hình định hướng cạnh |
-| Roux đầy đủ | khoảng 46 | 42 CMLL |
+| Roux cơ bản | khoảng 57 | hai khối tự nghĩ, 7 + 2 công thức góc, 9 hình định hướng cạnh |
+| Roux trung cấp | khoảng 46 | 42 CMLL |
 | Roux nâng cao | khoảng 43 | EOLR, đáy trắng hoặc vàng, khối lệch màu |
 
 CFOP và Roux mỗi bên một mục trên menu, bên trong có ba mức. Roux là nhánh riêng, học tiếp được ngay từ Từng tầng.

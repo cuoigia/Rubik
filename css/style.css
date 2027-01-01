@@ -118,6 +118,7 @@ p{margin:0 0 12px;max-width:66ch}
 .group{margin:18px 0 8px;font-size:15px;font-weight:600}
 .levels{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;margin:0 0 8px;border-radius:12px;background:var(--fill)}
 .levels button{min-height:36px;padding:4px 6px;border-radius:9px;background:none;font-size:14px;line-height:1.2;font-weight:600}
+.levels small{display:block;font-size:12.5px;font-weight:400}
 .levels [aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .kin{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px}
 .kin i{font-style:normal;color:var(--soft)}

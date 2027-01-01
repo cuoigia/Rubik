@@ -22,9 +22,9 @@
   const oll = (n, name) => ({ ...R.OLL[n - 1], id: '2l-oll' + n, name });
   const pll = (k, name, note) => ({ ...R.PLL.find((p) => p.id === 'pll' + k), id: '2l-pll' + k, ...(name && { name }), note });
 
-  // CMLL: ghi rõ ca nào đã học ở bản rút gọn
+  // CMLL: ghi rõ ca nào đã học ở bản cơ bản
   const known = [21, 22, 23, 24, 25, 26, 27].map((n) => R.OLL[n - 1].alg).concat(['T', 'Y'].map((n) => R.PLL.find((p) => p.id === 'pll' + n).alg));
-  const CMLL = R.CMLL.map((x) => (known.includes(x.alg) ? { ...x, note: 'Đã học ở bản rút gọn' } : x));
+  const CMLL = R.CMLL.map((x) => (known.includes(x.alg) ? { ...x, note: 'Đã học ở bản cơ bản' } : x));
   // 9 hình định hướng cạnh của Roux: số cạnh sai ở trên, ở đáy
   const EO = [
     [1, 1, "M U' M U' M' U' M'"], [3, 1, "M U' M'", 'Hình mũi tên'], [2, 0, "M' U' M' U2 M' U' M'", 'Hai cạnh sai kề nhau'], [2, 0, "M U M' U' M U' M'", 'Hai cạnh sai đối nhau'],
@@ -71,7 +71,7 @@
   };
   R.FLOWS = [
     {
-      id: 'basics', name: 'Làm quen', moves: 0, time: 'khoảng 10 phút học', level: 'Bắt đầu',
+      id: 'basics', name: 'Làm quen', moves: 0, time: 'khoảng 10 phút học',
       intro: 'Biết khối hoạt động ra sao và đọc được công thức. Mọi flow sau đều dùng các ký hiệu này.',
       steps: [
         {
@@ -95,7 +95,7 @@
       ],
     },
     {
-      id: 'lbl', name: 'Từng tầng', moves: 151, time: '1,5 đến 3 phút', level: 'Cơ bản',
+      id: 'lbl', name: 'Từng tầng', moves: 151, time: '1,5 đến 3 phút',
       intro: 'Giải từ tầng trắng lên tầng vàng. Ít thứ phải nhớ, đổi lại phải xoay nhiều.',
       steps: [
         {
@@ -136,7 +136,7 @@
       ],
     },
     {
-      id: 'cfop2', after: 'lbl', name: 'CFOP rút gọn', moves: 69, time: '35 đến 60 giây', level: 'Trung cấp',
+      id: 'cfop2', after: 'lbl', name: 'CFOP cơ bản', moves: 69, time: '35 đến 60 giây',
       intro: 'Ghép góc với cạnh để giải hai tầng cùng lúc, rồi xử lý tầng cuối bằng 16 công thức. Số nước giảm hơn một nửa.',
       steps: [
         WIDE,
@@ -177,7 +177,7 @@
       ],
     },
     {
-      id: 'cfop', after: 'cfop2', name: 'CFOP đầy đủ', moves: 56, time: '10 đến 25 giây', level: 'Nâng cao',
+      id: 'cfop', after: 'cfop2', name: 'CFOP trung cấp', moves: 56, time: '10 đến 25 giây',
       intro: 'Tầng cuối chỉ còn hai lần nhìn: 57 OLL và 21 PLL. Phải nhớ nhiều nhất và cũng nhanh nhất.',
       steps: [
         {
@@ -203,7 +203,7 @@
       ],
     },
     {
-      id: 'cfopx', after: 'cfop', name: 'CFOP nâng cao', moves: 51, time: '8 đến 15 giây', level: 'Chuyên sâu',
+      id: 'cfopx', after: 'cfop', name: 'CFOP nâng cao', moves: 51, time: '8 đến 15 giây',
       intro: 'Vẫn là CFOP, thêm ba kỹ thuật để bớt xoay khối và bớt nước ở tầng vàng. Chỉ nên học khi đã thuộc OLL và PLL.',
       steps: [
         {
@@ -231,7 +231,7 @@
       ],
     },
     {
-      id: 'roux', after: 'lbl', name: 'Roux rút gọn', moves: 56, time: '30 đến 60 giây', level: 'Trung cấp',
+      id: 'roux', after: 'lbl', name: 'Roux cơ bản', moves: 56, time: '30 đến 60 giây',
       intro: 'Một hướng khác với CFOP: xếp hai khối ở hai bên, giải 4 góc, phần còn lại chỉ dùng M và U. Ít công thức hơn nhưng phải tự nghĩ nhiều hơn. Học được ngay sau Từng tầng, không cần qua CFOP.',
       steps: [
         WIDE,
@@ -247,7 +247,7 @@
         },
         {
           id: 'rx-co', teach: ['Tôm', 'Gõ', 'Búa', 'Cuốc'], title: 'Lật 4 góc', diagram: 'top', mask: mask.cmll, goal: 'rxco',
-          text: ['Chỉ nhìn 4 góc ở mặt trên, kệ các cạnh. Có 7 hình, dùng chung công thức với OLL góc của CFOP rút gọn.', 'Cạnh vàng có thể đang nằm lung tung, đó là chuyện bình thường ở Roux.'],
+          text: ['Chỉ nhìn 4 góc ở mặt trên, kệ các cạnh. Có 7 hình, dùng chung công thức với OLL góc của CFOP cơ bản.', 'Cạnh vàng có thể đang nằm lung tung, đó là chuyện bình thường ở Roux.'],
           cases: [27, 26, 21, 22, 23, 24, 25].map((n, i) => ({ ...oll(n, ['Sune', 'Antisune', 'Chữ H', 'Pi', 'Đèn pha', 'Chữ T', 'Nơ'][i]), id: 'rx-oll' + n })),
         },
         {
@@ -271,8 +271,8 @@
       ],
     },
     {
-      id: 'rouxf', after: 'roux', name: 'Roux đầy đủ', moves: 46, time: '15 đến 30 giây', level: 'Nâng cao',
-      intro: 'Hai khối và các cạnh cuối vẫn làm như bản rút gọn. Cái mới là CMLL: cả 4 góc xong chỉ bằng một công thức thay vì hai, bớt khoảng 10 nước.',
+      id: 'rouxf', after: 'roux', name: 'Roux trung cấp', moves: 46, time: '15 đến 30 giây',
+      intro: 'Hai khối và các cạnh cuối vẫn làm như bản cơ bản. Cái mới là CMLL: cả 4 góc xong chỉ bằng một công thức thay vì hai, bớt khoảng 10 nước.',
       steps: [
         {
           id: 'cmll1', title: 'CMLL phần 1', diagram: 'pll', mask: mask.cmll, goal: 'rxcp',
@@ -287,7 +287,7 @@
       ],
     },
     {
-      id: 'rouxx', after: 'rouxf', name: 'Roux nâng cao', moves: 43, time: '8 đến 15 giây', level: 'Chuyên sâu',
+      id: 'rouxx', after: 'rouxf', name: 'Roux nâng cao', moves: 43, time: '8 đến 15 giây',
       intro: 'Hầu như không thêm công thức, chỉ thêm cách nhìn: gộp hai bước cạnh làm một, và có nhiều khối hơn để chọn. Nên học khi đã thuộc CMLL.',
       steps: [
         {
@@ -317,7 +317,7 @@
     },
   ];
   /** Các mục ở menu: hai nhánh CFOP và Roux đều đi tiếp từ Từng tầng. */
-  R.TABS = [{ flows: ['basics'] }, { flows: ['lbl'] }, { name: 'CFOP', flows: ['cfop2', 'cfop', 'cfopx'], levels: ['Rút gọn', 'Đầy đủ', 'Nâng cao'] }, { name: 'Roux', flows: ['roux', 'rouxf', 'rouxx'], levels: ['Rút gọn', 'Đầy đủ', 'Nâng cao'] }];
+  R.TABS = [{ flows: ['basics'] }, { flows: ['lbl'] }, { name: 'CFOP', flows: ['cfop2', 'cfop', 'cfopx'], levels: ['Cơ bản', 'Trung cấp', 'Nâng cao'] }, { name: 'Roux', flows: ['roux', 'rouxf', 'rouxx'], levels: ['Cơ bản', 'Trung cấp', 'Nâng cao'] }];
   const yellow = (s, spots) => spots.every((p) => R.colorOf(s[p]) === 'U');
   const f2l = (s) => R.placed(s, ids.f2l);
   const auf = (test) => (s) => ['', 'U', 'U2', "U'"].some((u) => test(R.apply(s, u)));

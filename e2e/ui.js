@@ -67,7 +67,7 @@ const parts = {
   await p.click('[data-step=faces]'); await p.click('[data-case=n-R2]');
   await p.keyboard.press('KeyR'); await p.waitForTimeout(60); await idle(); await p.keyboard.press('KeyR'); await p.waitForTimeout(60); await idle(); assert.ok(await same('R2'));
   await p.click('[data-case=w-y]'); await drag([1, -1, 1.5], [-1, -1, 1.5]); assert.ok(await same('y'), 'kéo y');
-  await openFlow(p, 'cfop2'); // ký hiệu nâng cao là bước đầu của CFOP rút gọn
+  await openFlow(p, 'cfop2'); // ký hiệu nâng cao là bước đầu của CFOP cơ bản
   assert.equal(await p.getAttribute('.shead', 'data-step'), 'wide'); assert.equal(await p.getAttribute('[data-step=wide]', 'aria-expanded'), 'true');
   await p.click('[data-case=w-r]'); await drag([1, -1, 1.5], [1, 1, 1.5]); assert.ok(await same('r'), 'kéo r');
 

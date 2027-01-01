@@ -326,11 +326,11 @@
     const known = (s) => items(s).filter((c) => store.known[c.id]).length;
     const n = f.steps.length, at = f.steps.indexOf(st);
     let html = '';
-    const level = tabOf(f).levels ? `<div class="levels" role="group" aria-label="${esc(tr(tabOf(f).name))}">${tabOf(f).flows.map((id, i) => `<button type="button" data-flow="${id}" data-level aria-pressed="${id === f.id}">${esc(tr(tabOf(f).levels[i]))}</button>`).join('')}</div>` : '';
+    const level = tabOf(f).levels ? `<div class="levels" role="group" aria-label="${esc(tr(tabOf(f).name))}">${tabOf(f).flows.map((id, i) => `<button type="button" data-flow="${id}" data-level aria-pressed="${id === f.id}">${esc(tr(tabOf(f).levels[i]))}<small>${moves(R.FLOWS.find((x) => x.id === id).moves)}</small></button>`).join('')}</div>` : '';
     for (const t of R.TABS) {
       const x = lastOf(t), on = t === tabOf(f) && !closed;
       html += `<button type="button" class="fhead" data-tab="${t.flows[0]}" aria-expanded="${on}"><b>${esc(tr(t.name || x.name))}</b><span>${x.moves ? `${moves(x.moves)}, ${tr(x.time)}` : tr(x.time)}</span>${x.moves ? `<i style="width:${(x.moves / max) * 100}%"></i>` : ''}</button>`;
-      if (on) html += `<div class="fbody"><p class="intro">${esc(tr(f.level))}. ${esc(tr(f.intro))}</p>${tabs() ? '' : level}<div class="steps" style="--n:${n};--rows:${at < 0 ? 'none' : `repeat(${at + 1},auto) minmax(0,1fr)`}">%STEPS%</div></div>`;
+      if (on) html += `<div class="fbody"><p class="intro">${esc(tr(f.intro))}</p>${tabs() ? '' : level}<div class="steps" style="--n:${n};--rows:${at < 0 ? 'none' : `repeat(${at + 1},auto) minmax(0,1fr)`}">%STEPS%</div></div>`;
     }
     let steps = '';
     for (const s of closed ? [] : f.steps) {
