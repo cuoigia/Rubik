@@ -228,9 +228,9 @@
     player.i = 0; player.pending = 0; player.byHand = 0;
     renderPlayer(); refreshIntent();
   }
-  const chunksOf = (tokens, g) => R.chunks(tokens, g.from, g.to);
+  const chunksOf = (tokens, g) => R.chunks(tokens, g.from, g.to, (player || {}).skip);
   /** Công thức dạng chữ, mỗi cụm đã học được khoanh lại. */
-  const algHtml = (tokens) => R.chunks(tokens).map((h) => { const s = esc(tokens.slice(h.from, h.to).join(' ')); return h.name ? `<span class="ch" title="${esc(trName(h.name))}">${s}</span>` : s; }).join(' ');
+  const algHtml = (tokens, skip) => R.chunks(tokens, 0, tokens.length, skip).map((h) => { const s = esc(tokens.slice(h.from, h.to).join(' ')); return h.name ? `<span class="ch" title="${esc(trName(h.name))}">${s}</span>` : s; }).join(' ');
   /** Nước thứ i có kết thúc một cụm không: xem mẫu sẽ ngắt nhịp ở đó. */
   const endsChunk = (p, i) => (p.intent ? p.intent.phases : [{ from: 0, to: p.tokens.length }]).some((g) => i > g.from && i <= g.to && chunksOf(p.tokens, g).some((h) => h.name ? i === h.to || i === h.from : false));
   function renderPlayer() {
@@ -265,7 +265,7 @@
     current = c;
     caption(trName(c.name), tr(c.note || (st.title !== c.name ? st.title : '')));
     load(R.parse(c.alg), R.caseState(c), maskOf(st, c), {
-      covered: hideAlg, key: st.id, track: c.track,
+      covered: hideAlg, key: st.id, track: c.track, skip: st.id === 'triggers' ? c.name : '', // bài cụm tay: cho thấy cụm con bên trong
       onDone(byHand) {
         if (byHand) { store.known[c.id] = 1; save(); render(); }
         const i = st.cases.indexOf(c), next = st.cases[i + 1];
@@ -339,7 +339,7 @@
           else if (!cards) cards = '<div class="cases">';
           const m = maskOf(s, c);
           const pic = R.diagram(c.track ? R.solved() : c.from ? R.apply(R.solved(), c.alg) : R.caseState(c), s.diagram, m);
-          cards += `<div class="case" data-id="${c.id}"><button type="button" data-case="${c.id}">${pic}<b>${esc(trName(c.name))}</b><small>${esc(tr(c.note || ''))}</small>${c.alg !== c.name ? `<code>${algHtml(R.parse(c.alg))}</code>` : ''}</button><button type="button" class="tick" data-tick="${c.id}" aria-pressed="${!!store.known[c.id]}" aria-label="${esc(tr('Đánh dấu đã thuộc {x}', { x: trName(c.name) }))}"></button></div>`;
+          cards += `<div class="case" data-id="${c.id}"><button type="button" data-case="${c.id}">${pic}<b>${esc(trName(c.name))}</b><small>${esc(tr(c.note || ''))}</small>${c.alg !== c.name ? `<code>${algHtml(R.parse(c.alg), s.id === 'triggers' ? c.name : '')}</code>` : ''}</button><button type="button" class="tick" data-tick="${c.id}" aria-pressed="${!!store.known[c.id]}" aria-label="${esc(tr('Đánh dấu đã thuộc {x}', { x: trName(c.name) }))}"></button></div>`;
         }
         steps += `<div class="${hideAlg || quiz ? 'hidealg' : ''}">${cards}</div></div></div>`;
       }

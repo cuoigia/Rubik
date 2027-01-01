@@ -130,7 +130,7 @@ const parts = {
   async tay({ p, idle, same, drag, press }) {
   // Tay và ngón: bật lên, xem mẫu, nước 180° hai nhịp, lùi, luyện tự do
   await p.setViewportSize({ width: 1280, height: 800 }); await p.click('[data-step=triggers]'); await p.waitForTimeout(450); await p.click('#hands');
-  await p.click('[data-case=t-sexy]'); assert.match(await p.textContent('#finger'), /^R: Cầm ngón cái phải ở đáy/);
+  await p.click('[data-case=t-sexy]'); assert.equal((await p.$$eval('#tokens em', (e) => e.map((x) => x.textContent))).join(), 'Nhấc', 'Vẫy mở ra thấy Nhấc'); assert.match(await p.textContent('#finger'), /^R: Cầm ngón cái phải ở đáy/);
   const tall = await p.evaluate(() => document.getElementById('cube').clientHeight);
   await p.click('#next'); await p.waitForTimeout(60); await idle(); assert.match(await p.textContent('#finger'), /^U: Ngón trỏ phải chạm mặt sau góc sau-trên-phải/);
   assert.equal(await p.evaluate(() => document.getElementById('cube').clientHeight), tall, 'khối không nhảy cỡ');

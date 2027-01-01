@@ -12,6 +12,13 @@ test('nhận ra cụm trong các công thức quen thuộc', () => {
   assert.deepEqual(show("R U R' U' R' F R2 U' R' U' R U R' F'"), ['Vẫy', 'Gõ + Nhấc', "U'", 'Nhấc', "F'"]);
   assert.deepEqual(show("U R U' R' U' F' U F"), ['Rụt', "U'", 'Hé']);
 });
+test('mỗi cụm cha mở ra thành cụm con đứng trước nó trong cùng nhà', () => {
+  const open = (c) => { const t = R.parse(c.alg); return R.chunks(t, 0, t.length, c.name).map((h) => h.name || t.slice(h.from, h.to).join(' ')); };
+  const cs = R.FLOWS[0].steps.find((s) => s.id === 'triggers').cases, by = Object.fromEntries(cs.map((c) => [c.name, open(c)]));
+  assert.deepEqual([by['Vẫy'], by['Rụt'], by['Cá'], by['Tôm']], [['Nhấc', "U'"], ['U', 'Nhấc'], ['Nhấc', 'U', 'Nhấc'], ['Nhấc', "U'", 'Nhấc']]);
+  assert.deepEqual([by['Chào'], by['Lui'], by['Búa'], by['Kìm']], [['Nâng', 'U'], ["U'", 'Nâng'], ['Gõ', "F'"], ['F', 'Gõ']]);
+  cs.filter((c) => c.group.startsWith('Nhà')).forEach((c, i, a) => { const first = a.find((x) => x.group === c.group); assert.ok(c === first || by[c.name].includes(first.name)); });
+});
 test('cụm nối liền nhau, đủ mọi nước, và cụm nào cũng được dạy', () => {
   const taught = JSON.stringify(R.FLOWS);
   for (const n of R.CHUNK_NAMES) assert.ok(taught.includes(n), 'chưa dạy ' + n);
@@ -19,7 +26,7 @@ test('cụm nối liền nhau, đủ mọi nước, và cụm nào cũng đượ
   const seqOf = Object.fromEntries(R.FLOWS.flatMap((f) => f.steps).filter((s) => ['triggers', 'wide'].includes(s.id)).flatMap((s) => s.cases).map((c) => [c.name, c.alg]));
   let fused = 0;
   for (const { c } of all) for (const h of R.chunks(R.parse(c.alg))) if (h.name.includes(' + ')) {
-    const [a, b] = h.name.split(' + '), part = R.parse(c.alg).slice(h.from, h.to), alts = (n) => (['Nhấc', 'Nhún', 'Nâng', 'Hé'].includes(n) ? ['U', "U'", 'U2'].map((u) => { const t = seqOf[n].split(' '); return [t[0], u, t[2]].join(' '); }) : [n === 'Múc' ? "R' D' R D" : seqOf[n]]);
+    const [a, b] = h.name.split(' + '), part = R.parse(c.alg).slice(h.from, h.to), alts = (n) => (['Nhấc', 'Nhún', 'Nâng', 'Hé'].includes(n) ? ['U', "U'", 'U2'].map((u) => { const t = seqOf[n].split(' '); return [t[0], u, t[2]].join(' '); }) : n === 'Gõ' ? ["R' F R", "R' F' R"] : [n === 'Múc' ? "R' D' R D" : seqOf[n]]);
     fused++; assert.ok(alts(a).some((x) => alts(b).some((y) => R.apply(R.solved(), `${x} ${y}`).join() === R.apply(R.solved(), part).join())), h.name + ' ' + part);
   }
   assert.ok(fused > 5);
