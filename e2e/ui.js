@@ -34,10 +34,10 @@ async function fit(p, sizes) {
       const r = await p.evaluate(() => {
         const q = (s) => [...document.querySelectorAll(s)], box = (e) => e.getBoundingClientRect(), P = document.getElementById('panel');
         return { open: [q('.fhead[aria-expanded=true]').length, q('.shead[aria-expanded=true]').length, q('.body').length],
-          under: q('.fhead[aria-expanded=true]')[0].nextElementSibling.className, tabs: new Set(q('.fhead').map((e) => Math.round(box(e).top))).size, scroll: P.scrollHeight - P.clientHeight, room: box(q('.body')[0]).height,
+          under: q('.fhead[aria-expanded=true]')[0].nextElementSibling.className, tabs: new Set(q('.fhead').map((e) => Math.round(box(e).top))).size, scroll: P.scrollHeight - P.clientHeight, room: innerWidth > 680 ? box(q('.body')[0]).height : box(P).bottom - box(q('.shead')[0]).bottom,
           order: !q('.levels')[0] || box(q('.levels')[0]).bottom <= box(q('.shead')[0]).top, out: q('.fhead,.shead,.levels').filter((e) => box(e).bottom > innerHeight || box(e).top < box(P).top).length };
       });
-      assert.deepEqual([r.open, r.under, r.out, r.scroll <= 0], [[1, 1, 1], 'fbody', 0, true], `${w}x${h} ${f} ${JSON.stringify(r)}`);
+      assert.deepEqual([r.open, r.under, r.out, w <= 680 || r.scroll <= 0], [[1, 1, 1], 'fbody', 0, true], `${w}x${h} ${f} ${JSON.stringify(r)}`);
       assert.ok(r.order, `${w}x${h} ${f}: mức phải nằm trên bước`);
       if (w <= 680) { assert.equal(r.tabs, 1, 'điện thoại: một hàng tab'); assert.ok(r.room >= (/^(cfop|roux)/.test(f) ? 135 : 170), `${w}x${h} chi tiết chỉ cao ${r.room}`); await p.click(`[data-tab=${tabId(f)}]`); await p.locator('.shead').last().click(); await p.waitForTimeout(420); assert.equal(await p.locator('.body').count(), 1, 'bấm lại tab không đóng'); }
       console.log(`${w}x${h} ${f}: chi tiết cao ${Math.round(r.room)}px`);
@@ -137,6 +137,26 @@ const parts = {
   },
   async menu_dt({ p }) { await fit(p, [[390, 844], [360, 640]]); },
   async menu_vua({ p }) { await fit(p, [[720, 780]]); },
+  async cuon({ p }) {
+  // Điện thoại: cuộn xuống chỉ còn hàng bước, cuộn lên thì hàng mục và hàng mức hiện lại
+  const look = () => p.evaluate(() => { const P = document.getElementById('panel').getBoundingClientRect(), see = (s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return b.bottom > P.top + 4 && b.top >= P.top - 1 && b.bottom <= P.bottom; }, top = (s) => Math.round(document.querySelector(s).getBoundingClientRect().top - P.top); return { tab: see('.fhead'), level: see('.levels'), step: see('.shead'), at: top('.shead'), title: top('.body h3') - Math.round(document.querySelector('.shead').getBoundingClientRect().bottom - P.top) }; });
+  const wheel = async (dy) => { await p.mouse.wheel(0, dy); await p.waitForTimeout(450); };
+  for (const [w, h] of [[390, 844], [360, 640]]) {
+    await p.setViewportSize({ width: w, height: h }); await p.goto(url + '#learn');
+    for (const [f, step] of [['lbl', 'middle'], ['rouxf', 'cmll2'], ['cfop2', 'coll']]) {
+      await openFlow(p, f); await p.locator('.shead').first().click(); await p.waitForTimeout(450); await p.mouse.move(w / 2, h - 40);
+      const level = f === 'lbl' ? null : true, off = level && false;
+      let r = await look(); assert.deepEqual([r.tab, r.level, r.step], [true, level, true], f + ' lúc đầu');
+      await wheel(300); r = await look(); assert.deepEqual([r.tab, r.level, r.step, r.at], [false, off, true, 6], f + ' cuộn xuống ' + JSON.stringify(r));
+      await p.click(`[data-step=${step}]`); await p.waitForTimeout(450); r = await look(); assert.deepEqual([r.tab, r.step, r.at], [false, true, 6], f + ' đổi bước'); assert.ok(r.title >= 0 && r.title < 20, 'bài mới nằm ngay dưới hàng bước ' + r.title);
+      await wheel(400); await wheel(-60); r = await look(); assert.deepEqual([r.tab, r.level, r.step], [true, level, true], f + ' cuộn lên'); assert.ok(r.at > 40);
+      await wheel(80); r = await look(); assert.deepEqual([r.tab, r.level, r.step], [false, off, true], f + ' cuộn xuống lại');
+      await wheel(-60);
+    }
+    // Chọn mức khác khi đang cuộn dở thì về đầu bài
+    await openFlow(p, 'cfop'); await p.waitForTimeout(450); assert.equal(await p.evaluate(() => document.getElementById('panel').scrollTop), 0);
+  }
+  },
   async menu({ p, idle, same, drag, press }) {
   // Accordion: mở đúng một mục mỗi cấp, chi tiết ngay dưới tiêu đề, mọi tiêu đề nằm trong khung nhìn
   await fit(p, [[1280, 800], [1600, 1000]]);

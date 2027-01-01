@@ -261,7 +261,7 @@
   const flow = () => R.FLOWS.find((f) => f.id === store.flow) || R.FLOWS[0];
   /** Điện thoại: tiêu đề là hàng tab nên luôn có một mục mở, bấm lại không đóng. */
   const phone = matchMedia('(max-width:680px)'), tabs = () => phone.matches;
-  phone.addEventListener('change', () => { if (mode === 'learn') { if (tabs()) closed = false; render(); } });
+  phone.addEventListener('change', () => { if (mode === 'learn') { if (tabs()) closed = false; panel.classList.remove('up'); panel.scrollTop = 0; render(); } });
   const openStep = () => { const f = flow(), id = store.step[f.id]; return id === '' && !tabs() ? null : f.steps.find((s) => s.id === id) || f.steps[0]; };
   const items = (st) => [...R.kin(flow().id, st).houses.flatMap((h) => h.fresh), ...st.cases]; // cụm mới rồi tới các ca
   const isTrigger = (c) => R.TRIGGERS.includes(c);
@@ -319,8 +319,26 @@
     for (const b of names) b.style.fontSize = '';
     if (tabs()) for (const b of names) for (let s = 12.5; s > 8 && b.offsetHeight > s * 1.2 * 2 + 1;) b.style.fontSize = (s -= 0.5) + 'px';
   }
-  addEventListener('resize', fitTabs);
-  document.fonts.ready.then(fitTabs); document.fonts.addEventListener('loadingdone', fitTabs);
+  /* Điện thoại: cả bảng là một vùng cuộn. Cuộn xuống thì hàng mục và hàng mức trôi đi, hàng bước dính lại trên cùng;
+     cuộn lên một chút thì hai hàng kia trượt ra (lớp .up). CSS lo phần dính, ở đây chỉ đo chiều cao và chiều cuộn. */
+  let lastY = 0, headH = 0;
+  function measureHead() {
+    if (mode !== 'learn' || !tabs()) return;
+    const h = (s) => { const e = panel.querySelector(s); return e ? e.offsetHeight + 6 : 0; }, lev = 8 + h('.fhead'), step = lev + h('.levels');
+    headH = step - 6;
+    for (const [k, v] of Object.entries({ lev, step, hide: headH, head: step + h('.shead') })) panel.style.setProperty('--' + k, v + 'px');
+  }
+  const layoutHead = () => { fitTabs(); measureHead(); };
+  function scrollTo(y) { panel.scrollTop = y; lastY = panel.scrollTop; }
+  panel.addEventListener('scroll', () => {
+    if (mode !== 'learn' || !tabs()) return;
+    const y = Math.max(0, Math.min(panel.scrollTop, panel.scrollHeight - panel.clientHeight)); // bỏ phần nảy ở hai đầu của iOS
+    if (Math.abs(y - lastY) < 5) return;
+    panel.classList.toggle('up', y < lastY); lastY = y;
+  }, { passive: true });
+  panel.addEventListener('focusin', (e) => { if (e.target.closest('.fhead,.levels')) panel.classList.add('up'); });
+  addEventListener('resize', layoutHead);
+  document.fonts.ready.then(layoutHead); document.fonts.addEventListener('loadingdone', layoutHead);
   function renderLearn() {
     const f = flow(), st = openStep(), max = Math.max(...R.FLOWS.map((x) => x.moves));
     const known = (s) => items(s).filter((c) => store.known[c.id]).length;
@@ -363,10 +381,12 @@
       }
     }
     // Vẽ lại cùng một bước thì giữ nguyên chỗ đang cuộn.
-    const old = panel.querySelector('.body'), keep = old && st && old.dataset.body === f.id + st.id ? old.scrollTop : 0;
+    const old = panel.querySelector('.body'), keep = old && st && old.dataset.body === f.id + st.id, y = tabs() ? panel.scrollTop : old ? old.scrollTop : 0;
     panel.innerHTML = html.replace('%STEPS%', () => steps);
-    fitTabs();
-    if (keep) panel.querySelector('.body').scrollTop = keep;
+    layoutHead();
+    // Sang bước khác khi hàng mục đang ẩn: bài mới bắt đầu ngay dưới hàng bước
+    if (tabs()) scrollTo(keep ? y : y >= headH && !panel.classList.contains('up') ? headH : 0);
+    else if (keep && !closed) panel.querySelector('.body').scrollTop = y;
     markCase();
   }
   function enterLearn() {
@@ -490,7 +510,7 @@
     document.querySelectorAll('nav a').forEach((a) => (a.dataset.view === mode ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
     $('clock').hidden = mode !== 'timer';
     $('handbar').hidden = mode !== 'learn';
-    panel.scrollTop = 0; panel.classList.toggle('learn', mode === 'learn');
+    panel.scrollTop = 0; lastY = 0; panel.classList.remove('up'); panel.classList.toggle('learn', mode === 'learn');
     ({ learn: enterLearn, solve: enterSolve, timer: newRound })[mode]();
     applyHands();
   }
@@ -499,6 +519,7 @@
   /** Đóng/mở menu: tiêu đề trượt tới chỗ mới, phần cũ khép lại, phần mới mở ra. */
   function animateMenu(change) {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || !panel.animate) return change();
+    if (tabs()) { change(); const b = panel.querySelector('.body'); if (b) b.animate([{ opacity: 0 }, { opacity: 1 }], 190); return; }
     panel.querySelectorAll('[inert]').forEach((x) => x.remove());
     const heads = () => [...panel.querySelectorAll('.fhead,.shead')], key = (h) => h.dataset.tab || 's' + h.dataset.step;
     const was = new Map(heads().map((h) => [key(h), h.getBoundingClientRect().top]));
