@@ -127,7 +127,7 @@
         {
           id: 'wide', title: 'Lớp giữa, xoay đôi, xoay khối', diagram: 'iso',
           text: ['M là lớp giữa đi cùng chiều L. Chữ thường (r, f) là xoay hai lớp cùng lúc. x, y, z là xoay cả khối theo chiều R, U, F.', 'Từ đây các công thức bắt đầu dùng những ký hiệu này, nhiều nhất ở tầng vàng. Nước y đã học ở phần Làm quen.'],
-          cases: [demo('w-M', 'M', 'Lớp giữa đi xuống'), demo('w-Mp', "M'", 'Lớp giữa đi lên'), demo('w-r', 'r', 'Hai lớp bên phải'), demo('w-f', 'f', 'Hai lớp phía trước'), demo('w-x', 'x', 'Xoay cả khối như R'), c('w-sexy', 'Quạt', "r U R' U'", 'Vẫy to hơn: mở đầu bằng hai lớp', { from: 'solved' }), c('w-sledge', 'Tạ', "r' F R F'", 'Búa tạ là búa to: mở đầu bằng hai lớp', { from: 'solved' })],
+          cases: [demo('w-M', 'M', 'Lớp giữa đi xuống'), demo('w-Mp', "M'", 'Lớp giữa đi lên'), demo('w-r', 'r', 'Hai lớp bên phải'), demo('w-f', 'f', 'Hai lớp phía trước'), demo('w-x', 'x', 'Xoay cả khối như R'), c('w-sexy', 'Quạt', "r U R' U'", 'Vẫy to hơn: mở đầu bằng hai lớp', { from: 'solved' }), c('w-sledge', 'Cuốc', "r' F R F'", 'Bổ xuống như Búa nhưng to hơn: mở đầu bằng hai lớp', { from: 'solved' })],
         },
         {
           id: 'cross2', title: 'Chữ thập ở đáy', diagram: 'iso', mask: mask.cross, goal: 'cross', drill: 'cross',

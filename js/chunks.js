@@ -1,11 +1,11 @@
 /* Cụm tay: nhận ra trong công thức dài những cụm người học đã tập, để nhớ vài cụm thay vì cả dãy nước. */
 (function (R) {
   'use strict';
-  // Tên một âm tiết, gợi đúng động tác. Cặp xuôi/ngược: Vẫy/Rút, Chào/Lui, Búa/Kìm, Cá/Tôm. Bản hai lớp: Quạt, Tạ.
+  // Tên một âm tiết, gợi đúng động tác. Cặp xuôi/ngược: Vẫy/Rút, Chào/Lui, Búa/Kìm, Cá/Tôm. Bản hai lớp: Quạt, Cuốc.
   const NAMED = {
     'Vẫy': "R U R' U'", 'Chào': "L' U' L U", 'Búa': "R' F R F'", 'Gõ': "R' F R", 'Cá': "R U R' U R U2 R'",
     'Rút': "U R U' R'", 'Lui': "U' L' U L", 'Kìm': "F R' F' R", 'Tôm': "R U2 R' U' R U' R'",
-    'Quạt': "r U R' U'", 'Tạ': "r' F R F'", 'Múc': "R' D' R D",
+    'Quạt': "r U R' U'", 'Cuốc': "r' F R F'", 'Múc': "R' D' R D",
   };
   const list = Object.entries(NAMED).map(([name, alg]) => ({ name, seq: alg.split(' ') }));
   // Nhấc: đưa một ô lên, xoay tầng trên một góc bất kỳ, trả ô về
