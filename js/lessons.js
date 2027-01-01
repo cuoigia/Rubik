@@ -61,12 +61,12 @@
             // Mỗi nhà đi từ cụm con tới cụm cha: cha = con + một hai nước
             k('Nhà Nhấc, tay phải', 't-lift', 'Nhấc', "R U R'", 'Nhấc ô lên, xoay tầng trên, trả ô về. U có thể là U\' hoặc U2'),
             k('Nhà Nhấc, tay phải', 't-sexy', 'Vẫy', "R U R' U'", 'Nhấc, rồi phẩy ngón trỏ trái (U\'). Dùng nhiều nhất. Quốc tế: Sexy move'),
-            k('Nhà Nhấc, tay phải', 't-sexy-r', 'Rụt', "U R U' R'", 'Vẫy làm ngược: phẩy U trước, rồi Nhấc với U\''),
+            k('Nhà Nhấc, tay phải', 't-sexy-r', 'Rút', "U R U' R'", 'Vẫy làm ngược: phẩy U trước, rồi Nhấc với U\''),
             k('Nhà Nhấc, tay phải', 't-sune', 'Cá', "R U R' U R U2 R'", 'Nhấc, U, rồi Nhấc với U2. Mặt vàng có hình con cá. Quốc tế: Sune'),
             k('Nhà Nhấc, tay phải', 't-sune-r', 'Tôm', "R U2 R' U' R U' R'", 'Cá làm ngược, như tôm bơi lùi: Nhấc với U2, U\', rồi Nhấc với U\'. Quốc tế: Antisune'),
-            k('Nhà Nâng, tay trái', 't-lift-l', 'Nâng', "L' U' L", 'Nhấc bằng tay trái'),
-            k('Nhà Nâng, tay trái', 't-left', 'Chào', "L' U' L U", 'Nâng, rồi phẩy ngón trỏ phải (U). Là Vẫy bằng tay trái'),
-            k('Nhà Nâng, tay trái', 't-left-r', 'Lui', "U' L' U L", 'Chào làm ngược: phẩy U\' trước, rồi Nâng với U'),
+            k('Nhà Giơ, tay trái', 't-lift-l', 'Giơ', "L' U' L", 'Nhấc bằng tay trái'),
+            k('Nhà Giơ, tay trái', 't-left', 'Chào', "L' U' L U", 'Giơ, rồi phẩy ngón trỏ phải (U). Là Vẫy bằng tay trái'),
+            k('Nhà Giơ, tay trái', 't-left-r', 'Lui', "U' L' U L", 'Chào làm ngược: phẩy U\' trước, rồi Giơ với U'),
             k('Nhà Gõ, mặt trước', 't-sledge-h', 'Gõ', "R' F R", 'Hạ mặt phải, xoay mặt trước, đưa mặt phải lên. F có thể là F\''),
             k('Nhà Gõ, mặt trước', 't-sledge', 'Búa', "R' F R F'", 'Gõ, rồi trả mặt trước về (F\'). Hay đi ngay sau Vẫy. Quốc tế: Sledgehammer'),
             k('Nhà Gõ, mặt trước', 't-sledge-r', 'Kìm', "F R' F' R", 'Búa làm ngược: F trước, rồi Gõ với F\''),
@@ -127,7 +127,7 @@
         {
           id: 'wide', title: 'Lớp giữa, xoay đôi, xoay khối', diagram: 'iso',
           text: ['M là lớp giữa đi cùng chiều L. Chữ thường (r, f) là xoay hai lớp cùng lúc. x, y, z là xoay cả khối theo chiều R, U, F.', 'Từ đây các công thức bắt đầu dùng những ký hiệu này, nhiều nhất ở tầng vàng. Nước y đã học ở phần Làm quen.'],
-          cases: [demo('w-M', 'M', 'Lớp giữa đi xuống'), demo('w-Mp', "M'", 'Lớp giữa đi lên'), demo('w-r', 'r', 'Hai lớp bên phải'), demo('w-f', 'f', 'Hai lớp phía trước'), demo('w-x', 'x', 'Xoay cả khối như R'), c('w-sexy', 'Quạt', "r U R' U'", 'Vẫy to hơn: mở đầu bằng hai lớp', { from: 'solved' }), c('w-sledge', 'Vồ', "r' F R F'", 'Vồ là búa to: mở đầu bằng hai lớp', { from: 'solved' })],
+          cases: [demo('w-M', 'M', 'Lớp giữa đi xuống'), demo('w-Mp', "M'", 'Lớp giữa đi lên'), demo('w-r', 'r', 'Hai lớp bên phải'), demo('w-f', 'f', 'Hai lớp phía trước'), demo('w-x', 'x', 'Xoay cả khối như R'), c('w-sexy', 'Quạt', "r U R' U'", 'Vẫy to hơn: mở đầu bằng hai lớp', { from: 'solved' }), c('w-sledge', 'Tạ', "r' F R F'", 'Búa tạ là búa to: mở đầu bằng hai lớp', { from: 'solved' })],
         },
         {
           id: 'cross2', title: 'Chữ thập ở đáy', diagram: 'iso', mask: mask.cross, goal: 'cross', drill: 'cross',
