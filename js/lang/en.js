@@ -607,5 +607,7 @@
     "Xem bài dạy bước này": "Open the lesson for this step",
     "Sửa màu": "Edit colors",
     "Sau": "Back",
+    "Rút, xoay cả khối qua trái, rồi Lui": "Reverse sexy, turn the whole cube left, then Reverse left sexy",
+    "Lui, xoay cả khối qua phải, rồi Rút": "Reverse left sexy, turn the whole cube right, then Reverse sexy",
   };
 })((globalThis.Rubik = globalThis.Rubik || {}));

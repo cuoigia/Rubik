@@ -607,5 +607,7 @@
     "Xem bài dạy bước này": "打开这一步的课程",
     "Sửa màu": "修改颜色",
     "Sau": "后",
+    "Rút, xoay cả khối qua trái, rồi Lui": "反右手法，整个魔方向左转，再做反左手法",
+    "Lui, xoay cả khối qua phải, rồi Rút": "反左手法，整个魔方向右转，再做反右手法",
   };
 })((globalThis.Rubik = globalThis.Rubik || {}));

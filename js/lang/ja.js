@@ -607,5 +607,7 @@
     "Xem bài dạy bước này": "このステップのレッスンを開く",
     "Sửa màu": "色を直す",
     "Sau": "後",
+    "Rút, xoay cả khối qua trái, rồi Lui": "逆セクシー、キューブ全体を左へ回し、逆左セクシー",
+    "Lui, xoay cả khối qua phải, rồi Rút": "逆左セクシー、キューブ全体を右へ回し、逆セクシー",
   };
 })((globalThis.Rubik = globalThis.Rubik || {}));

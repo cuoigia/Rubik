@@ -607,5 +607,7 @@
     "Xem bài dạy bước này": "Otwórz lekcję tego kroku",
     "Sửa màu": "Popraw kolory",
     "Sau": "Tył",
+    "Rút, xoay cả khối qua trái, rồi Lui": "Odwrotny sexy, obróć całą kostkę w lewo, potem Odwrotny lewy sexy",
+    "Lui, xoay cả khối qua phải, rồi Rút": "Odwrotny lewy sexy, obróć całą kostkę w prawo, potem Odwrotny sexy",
   };
 })((globalThis.Rubik = globalThis.Rubik || {}));

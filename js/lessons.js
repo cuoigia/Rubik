@@ -97,7 +97,7 @@
       ],
     },
     {
-      id: 'lbl', teach: ['Nhấc', 'Vẫy', 'Rút', 'Cá', 'Giơ', 'Lui', 'Hé', 'Múc', 'Đan', 'Gỡ'], name: 'Từng tầng', moves: 146, time: '1,5 đến 3 phút',
+      id: 'lbl', teach: ['Nhấc', 'Vẫy', 'Rút', 'Cá', 'Giơ', 'Lui', 'Múc', 'Đan', 'Gỡ'], name: 'Từng tầng', moves: 147, time: '1,5 đến 3 phút',
       intro: 'Giải từ tầng trắng lên tầng vàng. Ít thứ phải nhớ, đổi lại phải xoay nhiều.',
       steps: [
         {
@@ -113,10 +113,10 @@
         {
           id: 'middle', title: 'Tầng giữa', diagram: 'iso', mask: mask.f2l, goal: 'f2l',
           text: ['Tìm cạnh ở tầng trên không có màu vàng. Xoay U cho màu mặt bên của nó khớp với tâm phía trước.', 'Nhìn màu ở mặt trên của cạnh: trùng tâm bên phải thì đẩy sang phải, trùng tâm bên trái thì đẩy sang trái. Cạnh nằm sai trong tầng giữa thì dùng một trong hai công thức để lấy ra.'],
-          cases: [c('m-right', 'Đẩy sang phải', R.EDGE_RIGHT), c('m-left', 'Đẩy sang trái', R.EDGE_LEFT)],
+          cases: [{ ...c('m-right', 'Đẩy sang phải', R.EDGE_RIGHT, 'Rút, xoay cả khối qua trái, rồi Lui'), after: ['y'] }, { ...c('m-left', 'Đẩy sang trái', R.EDGE_LEFT, 'Lui, xoay cả khối qua phải, rồi Rút'), after: ["y'"] }],
         },
         {
-          id: 'ycross', avoid: 'Hé', title: 'Chữ thập vàng', diagram: 'top', mask: mask.ycross, goal: 'ycross',
+          id: 'ycross', title: 'Chữ thập vàng', diagram: 'top', mask: mask.ycross, goal: 'ycross',
           text: ['Chỉ nhìn 4 cạnh vàng ở mặt trên, kệ các góc. Một công thức dùng cho cả ba hình: chấm thành chữ L, chữ L thành đường ngang, đường ngang thành chữ thập.', 'Cầm chữ L ở góc sau bên trái, đường thẳng nằm ngang.'],
           cases: [c('y-line', 'Đường ngang', A.line, 'Làm 1 lần'), c('y-L', 'Chữ L', rep(A.line, 2), 'Làm 2 lần'), c('y-dot', 'Chỉ có tâm', `${A.line} U2 ${A.line} ${A.line}`, 'Làm 3 lần, sau lần đầu xoay U2 để đặt lại chữ L')],
         },
@@ -138,7 +138,7 @@
       ],
     },
     {
-      id: 'cfop2', teach: ['Quạt', 'Tôm', 'Gõ', 'Búa', 'Rìu'], after: 'lbl', name: 'CFOP cơ bản', moves: 69, time: '35 đến 60 giây',
+      id: 'cfop2', teach: ['Quạt', 'Tôm', 'Gõ', 'Búa', 'Rìu', 'Hé'], after: 'lbl', name: 'CFOP cơ bản', moves: 69, time: '35 đến 60 giây',
       intro: 'Ghép góc với cạnh để giải hai tầng cùng lúc, rồi xử lý tầng cuối bằng 16 công thức. Số nước giảm hơn một nửa.',
       steps: [
         WIDE,
@@ -289,7 +289,7 @@
       ],
     },
     {
-      id: 'rouxx', teach: [], after: 'rouxf', name: 'Roux nâng cao', moves: 43, time: '8 đến 15 giây',
+      id: 'rouxx', teach: ['Hé'], after: 'rouxf', name: 'Roux nâng cao', moves: 43, time: '8 đến 15 giây',
       intro: 'Hầu như không thêm công thức, chỉ thêm cách nhìn: gộp hai bước cạnh làm một, và có nhiều khối hơn để chọn. Nên học khi đã thuộc CMLL.',
       steps: [
         {
@@ -336,7 +336,6 @@
   R.learned = function (flowId, stepId) {
     const f = R.FLOWS.find((x) => x.id === flowId), out = f.after ? R.learned(f.after) : new Set(), st = f.steps.find((s) => s.id === stepId);
     (f.teach || []).forEach((n) => out.add(n));
-    if (st && st.avoid) out.delete(st.avoid);
     return out;
   };
   /** Tên các cụm có trong một công thức. */

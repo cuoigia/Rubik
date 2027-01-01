@@ -234,8 +234,8 @@ const parts = {
   assert.equal(await p.evaluate(() => document.getElementById('cube').clientHeight), tall, 'khối không nhảy cỡ');
   await drag([1, 1, 1.5], [-1, 1, 1.5]); assert.ok(await same('R U'));
   await p.click('#prev'); await p.waitForTimeout(60); await idle(); assert.ok(await same('R')); assert.match(await p.textContent('#finger'), /^U:/);
-  // Các bước khác không còn cụm, bước 0 có đủ 10 cụm
-  assert.equal(await p.locator('.case[data-id^=t-]').count(), 10); assert.equal(await p.locator('.new').count(), 0);
+  // Các bước khác không còn cụm, bước 0 có đủ 9 cụm
+  assert.equal(await p.locator('.case[data-id^=t-]').count(), 9); assert.equal(await p.locator('.new').count(), 0);
   await p.click('[data-step=yedges]'); await p.waitForTimeout(450); assert.equal(await p.locator('.case[data-id^=t-]').count(), 0); await p.click('[data-step=tri]'); await p.waitForTimeout(450);
   await p.click('.case [data-case=t-sune]'); await p.click('#play'); await p.waitForFunction(() => Rubik.app.player.i === 7); await idle(); assert.ok(await same("R U R' U R U2 R'"));
   await p.click('#prev'); await p.waitForTimeout(60); await idle(); await p.click('#prev'); await p.waitForTimeout(60); await idle();

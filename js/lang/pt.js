@@ -607,5 +607,7 @@
     "Xem bài dạy bước này": "Abrir a aula desta etapa",
     "Sửa màu": "Editar cores",
     "Sau": "Trás",
+    "Rút, xoay cả khối qua trái, rồi Lui": "Sexy inverso, gire o cubo inteiro para a esquerda e depois Sexy esquerdo inverso",
+    "Lui, xoay cả khối qua phải, rồi Rút": "Sexy esquerdo inverso, gire o cubo inteiro para a direita e depois Sexy inverso",
   };
 })((globalThis.Rubik = globalThis.Rubik || {}));

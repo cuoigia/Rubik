@@ -62,8 +62,12 @@ test('bước 0 dạy đủ cụm của mức, không bước nào khác dạy c
     }
     for (const n of f.teach) assert.ok(got.includes(n));
   }
-  assert.equal(R.FLOWS.find((f) => f.id === 'lbl').steps[0].cases.length, 10);
-  assert.ok(!R.learned('lbl', 'ycross').has('Hé'));
+  assert.equal(R.FLOWS.find((f) => f.id === 'lbl').steps[0].cases.length, 9);
+  // Tầng giữa chỉ ghép hai cụm đã học, không có nước F
+  for (const [id, want] of [['m-right', ['Rút', 'y', 'Lui']], ['m-left', ['Lui', "y'", 'Rút']]]) {
+    const a = R.parse(R.FLOWS.find((f) => f.id === 'lbl').steps.find((s) => s.id === 'middle').cases.find((c) => c.id === id).alg);
+    assert.deepEqual(R.chunks(a, 0, a.length, R.learned('lbl', 'middle')).map((h) => h.name || a.slice(h.from, h.to).join(' ')), want);
+  }
 });
 test('đặt góc vàng: dấu hiệu chọn Đan hay Gỡ, và thế chưa góc nào đúng', () => {
   const of = (id) => R.FLOWS.find((f) => f.id === 'lbl').steps.find((s) => s.id === 'ycorners').cases.find((c) => c.id === id);

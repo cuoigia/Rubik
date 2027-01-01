@@ -607,5 +607,7 @@
     "Xem bài dạy bước này": "इस चरण का पाठ खोलें",
     "Sửa màu": "रंग बदलें",
     "Sau": "पीछे",
+    "Rút, xoay cả khối qua trái, rồi Lui": "उल्टा Sexy, पूरा क्यूब बाईं ओर घुमाएँ, फिर उल्टा बायाँ Sexy",
+    "Lui, xoay cả khối qua phải, rồi Rút": "उल्टा बायाँ Sexy, पूरा क्यूब दाईं ओर घुमाएँ, फिर उल्टा Sexy",
   };
 })((globalThis.Rubik = globalThis.Rubik || {}));

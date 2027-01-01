@@ -109,18 +109,20 @@
         if (t < n && ![...done].every((u) => ok(states[t], u))) continue;
         const fresh = units.filter((u) => !done.has(u) && ok(states[t], u));
         if (!fresh.length) continue;
-        const u = fresh[0], turned = tokens.slice(from, t).some(R.isRotation) ? tr(' (sau khi xoay khối)') : '';
+        const u = fresh[0], lead = tokens.slice(from, t).findIndex((x) => !R.isRotation(x)), grip = states[from + Math.max(0, lead)], midway = tokens.slice(from + Math.max(0, lead), t).some(R.isRotation);
+        // Xoay khối ngay từ đầu: gọi tên ô sau khi xoay. Xoay khối giữa chừng: gọi tên ô theo thế cầm lúc bắt đầu, vì đó là lúc người học nhìn
+        const turned = lead ? tr(' (sau khi xoay khối)') : '', slotOf = (x) => (midway ? tr('ô {p}', { p: R.placeName(x.map((id) => face(ref(grip).pos[rel(states[t], id)])).join('')) }) : slotName(states[t], x));
         let text, fin;
         const mixed = fresh.length > 1 && fresh.some((x) => x.length !== u.length);
         if (mixed) { text = tr(fresh.length > 2 ? 'Đưa cả khối 1×2×3 vào chỗ' : 'Ghép cạnh đáy với {c} thành ô vuông', { c: tr('cặp {c}', { c: colors(fresh.find((x) => x.length === 5).slice(0, 3)) }) }) + turned; fin = tr('Các viên đã về đúng chỗ'); }
         else if (fresh.length > 1 && u.length === 5) { text = tr('Đưa {n} cặp về đúng ô', { n: fresh.length }); fin = tr('Các viên đã về đúng chỗ'); }
         else if (u.length === 5) {
-          const c = u.slice(0, 3), g = u.slice(3), slot = slotName(states[t], g);
+          const c = u.slice(0, 3), g = u.slice(3), slot = slotOf(g);
           text = cap(tr('đưa {x} vào {y}', { x: tr('cặp {c}', { c: colors(c) }), y: slot })) + turned; fin = tr('Cặp đã vào đúng ô');
         } else if (fresh.length > 1) { text = tr(u.length === 3 ? 'Đưa {n} góc về đúng ô' : 'Đưa {n} cạnh về đúng ô', { n: fresh.length }); fin = tr('Các viên đã về đúng chỗ'); }
         else {
-          const same = spotKey(states[from], u) === spotKey(states[t], u) && !turned;
-          text = same ? cap(tr('lật {x} ngay tại ô của nó', { x: colorName(u) })) : cap(tr('đưa {x} vào {y}', { x: colorName(u), y: slotName(states[t], u) })) + turned; fin = cap(tr('{x} đã vào đúng ô', { x: colorName(u) }));
+          const same = spotKey(states[from], u) === spotKey(states[t], u) && !turned && !midway;
+          text = same ? cap(tr('lật {x} ngay tại ô của nó', { x: colorName(u) })) : cap(tr('đưa {x} vào {y}', { x: colorName(u), y: slotOf(u) })) + turned; fin = cap(tr('{x} đã vào đúng ô', { x: colorName(u) }));
         }
         seg(from, t, fresh, text, fin);
         fresh.forEach((x) => done.add(x)); from = t;

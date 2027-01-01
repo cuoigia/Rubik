@@ -607,5 +607,7 @@
     "Xem bài dạy bước này": "Buka pelajaran langkah ini",
     "Sửa màu": "Ubah warna",
     "Sau": "Belakang",
+    "Rút, xoay cả khối qua trái, rồi Lui": "Sexy terbalik, putar seluruh kubus ke kiri, lalu Sexy kiri terbalik",
+    "Lui, xoay cả khối qua phải, rồi Rút": "Sexy kiri terbalik, putar seluruh kubus ke kanan, lalu Sexy terbalik",
   };
 })((globalThis.Rubik = globalThis.Rubik || {}));

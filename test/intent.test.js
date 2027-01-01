@@ -35,6 +35,7 @@ test('lời mô tả đúng với các ca quen thuộc', () => {
   assert.match(of('pllH').segments[0].text, /^2 cặp cạnh đổi chỗ$/);
   assert.match(of('x-two').segments[0].text, /^2 góc xoay tại chỗ$/);
   assert.match(of('m-right').segments[0].text, /^Đưa cạnh xanh lá-cam vào ô trước-phải$/);
+  assert.match(of('m-left').segments[0].text, /^Đưa cạnh xanh lá-đỏ vào ô trước-trái$/);
   assert.deepEqual(of('i-1').phases.map((p) => p.label), ['Chèn cặp vào ô']);
   assert.deepEqual(of('i-5').phases.map((p) => p.label), ['Ghép góc với cạnh', 'Chèn cặp vào ô']);
   assert.equal(of('c-all').segments.length, 4);

@@ -134,7 +134,7 @@
     }
     return out;
   }
-  const EDGE_RIGHT = "U R U' R' U' F' U F", EDGE_LEFT = "U' L' U L U F U' F'";
+  const EDGE_RIGHT = "U R U' R' y U' L' U L", EDGE_LEFT = "U' L' U L y' U R U' R'"; // Rút và Lui, xoay khối ở giữa thay cho các nước F
   function middleEdges(s) {
     const out = [];
     while (!f2lDone(s)) {
