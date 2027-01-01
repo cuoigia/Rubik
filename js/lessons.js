@@ -57,7 +57,7 @@
     k('Nhà Giơ, tay trái', 't-left-r', 'Lui', "U' L' U L", 'Phẩy U\' trước, rồi Giơ với U. Là Rút bằng tay trái'),
     k('Nhà Gõ, mặt trước', 't-sledge-h', 'Gõ', "R' F R", 'Hạ mặt phải, xoay mặt trước, đưa mặt phải lên. F có thể là F\''),
     k('Nhà Gõ, mặt trước', 't-sledge', 'Búa', "R' F R F'", 'Gõ, rồi trả mặt trước về (F\'). Hay đi ngay sau Vẫy. Quốc tế: Sledgehammer'),
-    k('Nhà Gõ, mặt trước', 'w-sledge', 'Cuốc', "r' F R F'", 'Bổ xuống như Búa nhưng to hơn: mở đầu bằng hai lớp'),
+    k('Nhà Gõ, mặt trước', 'w-sledge', 'Rìu', "r' F R F'", 'Bổ xuống như Búa nhưng to hơn: mở đầu bằng hai lớp'),
     k('Nhà Gõ, mặt trước', 't-sledge-r', 'Kìm', "F R' F' R", 'Búa làm ngược: F trước, rồi Gõ với F\''),
     k('Nhấc ở ô khác', 't-lift-b', 'Nhún', "R' U' R", 'Tay phải nhún xuống rồi lên, cho ô phía sau bên phải'),
     k('Nhấc ở ô khác', 't-lift-f', 'Hé', "F' U' F", 'Hé mặt trước ra rồi khép lại, cùng ô với Nhấc'),
@@ -138,7 +138,7 @@
       ],
     },
     {
-      id: 'cfop2', teach: ['Quạt', 'Tôm', 'Gõ', 'Búa', 'Cuốc'], after: 'lbl', name: 'CFOP cơ bản', moves: 69, time: '35 đến 60 giây',
+      id: 'cfop2', teach: ['Quạt', 'Tôm', 'Gõ', 'Búa', 'Rìu'], after: 'lbl', name: 'CFOP cơ bản', moves: 69, time: '35 đến 60 giây',
       intro: 'Ghép góc với cạnh để giải hai tầng cùng lúc, rồi xử lý tầng cuối bằng 16 công thức. Số nước giảm hơn một nửa.',
       steps: [
         WIDE,
@@ -233,7 +233,7 @@
       ],
     },
     {
-      id: 'roux', teach: ['Quạt', 'Tôm', 'Gõ', 'Búa', 'Cuốc', 'Nhún'], after: 'lbl', name: 'Roux cơ bản', moves: 56, time: '30 đến 60 giây',
+      id: 'roux', teach: ['Quạt', 'Tôm', 'Gõ', 'Búa', 'Rìu', 'Nhún'], after: 'lbl', name: 'Roux cơ bản', moves: 56, time: '30 đến 60 giây',
       intro: 'Một hướng khác với CFOP: xếp hai khối ở hai bên, giải 4 góc, phần còn lại chỉ dùng M và U. Ít công thức hơn nhưng phải tự nghĩ nhiều hơn. Học được ngay sau Từng tầng, không cần qua CFOP.',
       steps: [
         WIDE,
@@ -350,7 +350,7 @@
       text: [
         ...(f.after ? [] : ['Cụm tay là đoạn ngắn gặp lại trong nhiều công thức. Tập ở đây tới khi tay tự chạy, rồi nhớ công thức dài bằng tên cụm. Ở các bước sau, cụm nằm trong công thức nào cũng được khoanh lại và ghi tên.', 'Mỗi nhà đi từ cụm con tới cụm cha: thuộc cụm đầu rồi thì các cụm sau chỉ thêm một hai nước.']), // các mức sau đã đọc ở Từng tầng
         ...(!f.after ? [] : [f.teach.length ? 'Đây là tất cả cụm mà mức này dùng. Cụm có nhãn Mới là chưa gặp ở mức trước, các cụm còn lại để ôn.' : 'Mức này không có cụm mới. Đây là các cụm sẽ gặp lại.']),
-        ...(f.teach.includes('Quạt') ? ['Quạt và Cuốc mở đầu bằng r, tức là xoay lớp phải cùng với lớp giữa. Bước 1 nói kỹ về ký hiệu này.'] : []),
+        ...(f.teach.includes('Quạt') ? ['Quạt và Rìu mở đầu bằng r, tức là xoay lớp phải cùng với lớp giữa. Bước 1 nói kỹ về ký hiệu này.'] : []),
       ],
     });
   }

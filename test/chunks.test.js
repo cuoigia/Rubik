@@ -8,7 +8,7 @@ test('nhận ra cụm trong các công thức quen thuộc', () => {
   assert.deepEqual(show("F R U R' U' F'"), ['F', 'Vẫy', "F'"]);
   assert.deepEqual(show("R U R' U' R' F R F'"), ['Vẫy', 'Búa']);
   assert.deepEqual(show("R U R' U R U2 R'"), ['Cá']);
-  assert.deepEqual(show("r U R' U' r' F R F'"), ['Quạt', 'Cuốc']);
+  assert.deepEqual(show("r U R' U' r' F R F'"), ['Quạt', 'Rìu']);
   assert.deepEqual(show("R U2 R2 F R F'"), ['Nhấc + Búa']);
   assert.deepEqual(show("R U R' U' R' F R2 U' R' U' R U R' F'"), ['Vẫy', 'Gõ + Nhấc', "U'", 'Nhấc', "F'"]);
   assert.deepEqual(show("U R U' R' U' F' U F"), ['Rút', "U'", 'Hé']);
