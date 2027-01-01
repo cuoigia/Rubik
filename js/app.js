@@ -510,7 +510,7 @@
     document.querySelectorAll('nav a').forEach((a) => (a.dataset.view === mode ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
     openMenu(false); nameMenu();
     $('clock').hidden = mode !== 'timer';
-    $('handbar').hidden = mode !== 'learn';
+    $('handbox').hidden = mode !== 'learn';
     panel.scrollTop = 0; lastY = 0; panel.classList.remove('up'); panel.classList.toggle('learn', mode === 'learn');
     ({ learn: enterLearn, solve: enterSolve, timer: newRound })[mode]();
     applyHands();
@@ -605,7 +605,7 @@
   $('undo').onclick = () => { if (busy) return; const t = undoStack.pop(); if (!t) return toast(tr('Chưa có nước nào để lùi')); const m = R.move(t); run(() => turn(m.axis, m.layers, -m.turns, 0, 150)); };
   $('home').onclick = () => { view.reset(); $('flip').setAttribute('aria-pressed', false); };
   $('flip').onclick = () => $('flip').setAttribute('aria-pressed', view.flip());
-  const applyHands = () => { view.showHands(!!handsOn()); $('finger').textContent = ''; syncHands(); refreshIntent(); };
+  const applyHands = () => { $('handbar').hidden = !handsOn(); view.showHands(!!handsOn()); $('finger').textContent = ''; syncHands(); refreshIntent(); };
   $('hands').checked = !!store.hands;
   $('hands').onchange = (e) => { store.hands = e.target.checked; save(); applyHands(); };
   $('speed').value = store.speed;

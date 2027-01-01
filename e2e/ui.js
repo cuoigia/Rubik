@@ -142,6 +142,11 @@ const parts = {
   const open = () => p.getAttribute('#menu', 'aria-expanded'), seen = () => p.locator('#nav a').first().isVisible(), rest = () => p.waitForTimeout(250), gone = () => p.locator('#nav a').first().waitFor({ state: 'hidden', timeout: 3000 });
   for (const [w, h] of [[390, 844], [360, 640]]) {
     await p.setViewportSize({ width: w, height: h }); await p.goto(url + '#learn'); await gone(); assert.equal(await p.innerText('#menu'), 'Lộ trình');
+    for (const l of ['en', 'es', 'pt', 'fr', 'pl', 'id', 'hi', 'ja', 'zh', 'vi']) { // ô Tay và ngón cạnh nút ngôn ngữ, vừa một hàng
+      await p.selectOption('#lang', l); await p.waitForFunction((x) => document.documentElement.lang === x, l);
+      const r = await p.evaluate(() => { const b = (s) => document.querySelector(s).getBoundingClientRect(), m = b('#menu'), h = b('#handbox'), g = b('#langbox'); return [m.right <= h.left, h.right <= g.left, g.right <= innerWidth, Math.abs(h.top + h.height / 2 - g.top - g.height / 2) < 2, b('header').height <= 54]; });
+      assert.ok(r.every(Boolean), `${w} ${l} ${r}`);
+    }
     await p.click('#menu'); await rest(); assert.equal(await seen(), true);
     assert.ok(await p.evaluate(() => [...document.querySelectorAll('#nav a')].every((a) => { const b = a.getBoundingClientRect(); return b.height >= 44 && a.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)); })), 'mục menu bấm được');
     await p.click('#nav [data-view=solve]'); await gone(); assert.equal(await p.innerText('#menu'), 'Giải khối'); assert.ok(p.url().endsWith('#solve'));
@@ -152,6 +157,11 @@ const parts = {
     await p.selectOption('#lang', 'vi'); await p.waitForFunction(() => document.documentElement.lang === 'vi');
   }
   await p.setViewportSize({ width: 1280, height: 800 }); await rest(); assert.equal(await p.locator('#menu').isVisible(), false); assert.equal(await seen(), true);
+  },
+  async nut_thap({ p }) {
+  // Điện thoại thấp: nút góc nhìn không đè lên đồng hồ
+  await p.setViewportSize({ width: 360, height: 640 }); await p.goto(url + '#timer'); await p.waitForTimeout(400);
+  assert.ok(await p.evaluate(() => { const g = document.createRange(); g.selectNodeContents(document.getElementById('clock')); const c = g.getBoundingClientRect(); return [...document.querySelectorAll('.tools button')].every((x) => { const b = x.getBoundingClientRect(); return !b.width || b.left >= c.right || b.right <= c.left || b.top >= c.bottom || b.bottom <= c.top; }); }), 'nút đè đồng hồ');
   },
   async cuon({ p }) {
   // Điện thoại: cuộn xuống chỉ còn hàng bước, cuộn lên thì hàng mục và hàng mức hiện lại
@@ -203,6 +213,9 @@ const parts = {
   await p.keyboard.press('KeyU'); await p.waitForTimeout(60); await idle(); assert.match(await p.textContent('#finger'), /^U2:/); await p.click('#prev'); await p.waitForTimeout(60); await idle(); assert.ok(await same("R U R' U R"));
   // Chỉ có trong Lộ trình
   await p.click('[data-act=hide]'); await p.waitForTimeout(100); assert.match(await p.textContent('#finger'), /Hiện công thức/); await p.click('[data-act=hide]');
+  await p.setViewportSize({ width: 360, height: 640 }); await p.waitForTimeout(300);
+  assert.ok(await p.evaluate(() => { const f = document.getElementById('handbar').getBoundingClientRect(); return ['home', 'flip'].every((i) => document.getElementById(i).getBoundingClientRect().bottom <= f.top); }), 'nút không đè câu chỉ ngón');
+  await p.setViewportSize({ width: 1280, height: 800 }); await p.waitForTimeout(200);
   for (const v of ['solve', 'timer']) { await p.click(`[data-view=${v}]`); await p.waitForTimeout(700); assert.ok(await p.isHidden('#handbar'), v); assert.equal(await p.evaluate(() => Rubik.app.view.handsShown()), false, v); }
   await p.click('[data-view=learn]'); await p.waitForTimeout(700); assert.ok(await p.evaluate(() => Rubik.app.view.handsShown()));
   await p.reload(); assert.ok(await p.isChecked('#hands'), 'nhớ lựa chọn'); await p.uncheck('#hands'); assert.equal(await p.textContent('#finger'), '');

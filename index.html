@@ -16,7 +16,8 @@
     <a href="#solve" data-view="solve" data-tr="Giải khối">Giải khối</a>
     <a href="#timer" data-view="timer" data-tr="Bấm giờ">Bấm giờ</a>
   </nav>
-  <div id="langbox"><select id="lang" data-tr-label="Ngôn ngữ"></select></div>
+  <div class="opts"><label id="handbox"><input id="hands" type="checkbox"> <span data-tr="Tay và ngón">Tay và ngón</span></label>
+  <div id="langbox"><select id="lang" data-tr-label="Ngôn ngữ"></select></div></div>
 </header>
 <main>
   <section class="stage" data-tr-label="Khối 3D">
@@ -32,7 +33,7 @@
     <output id="clock" hidden></output>
     <div id="cube"><p id="loading" data-tr="Đang dựng khối 3D…">Đang dựng khối 3D…</p></div>
     <p id="toast" role="status" aria-live="polite"></p>
-    <div class="handbar" id="handbar"><label><input id="hands" type="checkbox"> <span data-tr="Tay và ngón">Tay và ngón</span></label><span id="finger"></span></div>
+    <div class="handbar" id="handbar"><span id="finger"></span></div>
     <div id="player">
       <ol id="tokens"></ol>
       <div class="row">
