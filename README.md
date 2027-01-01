@@ -23,7 +23,7 @@ Số nước đo từ bộ giải trong app trên 300 khối xáo ngẫu nhiên 
 
 - **Lộ trình**: xem mẫu, tự xoay theo từng nước, che công thức, luyện thế ngẫu nhiên.
 - **Mục đích của công thức**: viên mục tiêu có khung, ô đích có khung nét đứt, đường cong nối hai nơi, kèm một câu nói rõ việc cần làm. Tính tự động từ thế đầu và thế cuối.
-- **Cụm tay**: cụm đã học (Vẫy, Búa, Cá...) được khoanh và ghi tên trong mọi công thức; mỗi cụm dạy ngay ở bước cần dùng, kèm dải cụm cùng nhà đã học, xem mẫu ngắt nhịp theo cụm.
+- **Cụm tay**: cụm đã học (Vẫy, Búa, Cá...) được khoanh và ghi tên trong mọi công thức; bước 0 của mỗi mức dạy hết cụm mà mức đó dùng, xem mẫu ngắt nhịp theo cụm.
 - **Giải khối**: dẫn giải một khối xáo theo từng chặng, so sánh bảy cách giải trên cùng một khối.
 - **Tay và ngón**: ô chọn dưới khối trong Lộ trình, hiện hai bàn tay 3D và ngón dùng cho từng nước. Thế cầm được tính sao cho ít phải đổi tay nhất, ô chạm theo [bảng chuẩn](docs/finger-tricks.md).
 - **Bấm giờ**: cho khối 3D hoặc khối thật, có trung bình 5 và 12 lượt. Dữ liệu lưu trong trình duyệt.

@@ -44,7 +44,7 @@
   const pllAll = R.PLL.map((p) => ({ ...p, group: PLL_GROUP[p.name.split(' ')[0]] || 'Đổi hai góc kề' })).sort((a, b) => pllOrder.indexOf(a.group) - pllOrder.indexOf(b.group));
 
   /* Cụm tay, xếp theo nhà, mỗi nhà đi từ cụm con tới cụm cha: cha = con + một hai nước.
-     Bước nào cần cụm mới thì khai trong teach; các bước sau tự hiện cụm đã học. */
+     Mỗi mức khai cụm mới trong teach; bước 0 của mức dạy mọi cụm mà mức đó dùng. */
   R.TRIGGERS = [
     k('Nhà Nhấc, tay phải', 't-lift', 'Nhấc', "R U R'", 'Nhấc ô lên, xoay tầng trên, trả ô về. U có thể là U\' hoặc U2'),
     k('Nhà Nhấc, tay phải', 't-sexy', 'Vẫy', "R U R' U'", 'Nhấc, rồi phẩy ngón trỏ trái (U\'). Dùng nhiều nhất. Quốc tế: Sexy move'),
@@ -65,7 +65,7 @@
   ];
   /** Bài ký hiệu dùng chung cho hai nhánh CFOP và Roux. */
   const WIDE = {
-    id: 'wide', teach: ['Quạt'], title: 'Lớp giữa, xoay đôi, xoay khối', diagram: 'iso',
+    id: 'wide', title: 'Lớp giữa, xoay đôi, xoay khối', diagram: 'iso',
     text: ['M là lớp giữa đi cùng chiều L. Chữ thường (r, f) là xoay hai lớp cùng lúc. x, y, z là xoay cả khối theo chiều R, U, F.', 'Từ đây các công thức bắt đầu dùng những ký hiệu này, nhiều nhất ở tầng vàng. Nước y đã học ở phần Làm quen.'],
     cases: [demo('w-M', 'M', 'Lớp giữa đi xuống'), demo('w-Mp', "M'", 'Lớp giữa đi lên'), demo('w-r', 'r', 'Hai lớp bên phải'), demo('w-f', 'f', 'Hai lớp phía trước'), demo('w-x', 'x', 'Xoay cả khối như R')],
   };
@@ -95,7 +95,7 @@
       ],
     },
     {
-      id: 'lbl', name: 'Từng tầng', moves: 151, time: '1,5 đến 3 phút',
+      id: 'lbl', teach: ['Nhấc', 'Vẫy', 'Rút', 'Cá', 'Giơ', 'Lui', 'Hé', 'Múc'], name: 'Từng tầng', moves: 151, time: '1,5 đến 3 phút',
       intro: 'Giải từ tầng trắng lên tầng vàng. Ít thứ phải nhớ, đổi lại phải xoay nhiều.',
       steps: [
         {
@@ -104,12 +104,12 @@
           cases: [c('c-one', 'Đã khớp tâm', 'F2', 'Hạ thẳng xuống'), c('c-turn', 'Lệch một mặt', 'U F2', 'Xoay U cho khớp rồi hạ'), c('c-mid', 'Ở tầng giữa', "R'", 'Một nước là xuống đáy'), c('c-flip', 'Trắng quay ngang', "U' R' F R", 'Đi vòng qua tầng giữa để lật lại'), c('c-all', 'Cả bốn cạnh', 'F2 R2 B2 L2', 'Lần lượt từng mặt')],
         },
         {
-          id: 'corners', teach: ['Nhấc', 'Vẫy'], title: '4 góc trắng', diagram: 'iso', mask: mask.layer1, goal: 'layer1',
-          text: ['Tìm góc có màu trắng ở tầng trên, xoay U để nó nằm ngay trên ô cần vào (hai màu còn lại trùng hai tâm bên cạnh). Cầm sao cho ô đó ở trước bên phải.', "Lặp R U R' U' đến khi góc vào đúng. Nếu góc trắng kẹt sai chỗ ở đáy, làm cụm này một lần để lấy nó ra.", 'Từ đây có các cụm tay: đoạn ngắn gặp lại trong nhiều công thức. Tập cụm tới khi tay tự chạy, rồi nhớ công thức bằng tên cụm. Cụm đã học nằm trong công thức nào cũng được khoanh lại và ghi tên.'],
+          id: 'corners', title: '4 góc trắng', diagram: 'iso', mask: mask.layer1, goal: 'layer1',
+          text: ['Tìm góc có màu trắng ở tầng trên, xoay U để nó nằm ngay trên ô cần vào (hai màu còn lại trùng hai tâm bên cạnh). Cầm sao cho ô đó ở trước bên phải.', "Lặp R U R' U' đến khi góc vào đúng. Nếu góc trắng kẹt sai chỗ ở đáy, làm cụm này một lần để lấy nó ra."],
           cases: [c('k-right', 'Trắng quay sang phải', "R U R' U'", 'Lặp 1 lần'), c('k-up', 'Trắng ngửa lên', rep("R U R' U'", 3), 'Lặp 3 lần'), c('k-front', 'Trắng quay ra trước', rep("R U R' U'", 5), 'Lặp 5 lần')],
         },
         {
-          id: 'middle', teach: ['Rút', 'Giơ', 'Lui', 'Hé'], title: 'Tầng giữa', diagram: 'iso', mask: mask.f2l, goal: 'f2l',
+          id: 'middle', title: 'Tầng giữa', diagram: 'iso', mask: mask.f2l, goal: 'f2l',
           text: ['Tìm cạnh ở tầng trên không có màu vàng. Xoay U cho màu mặt bên của nó khớp với tâm phía trước.', 'Nhìn màu ở mặt trên của cạnh: trùng tâm bên phải thì đẩy sang phải, trùng tâm bên trái thì đẩy sang trái. Cạnh nằm sai trong tầng giữa thì dùng một trong hai công thức để lấy ra.'],
           cases: [c('m-right', 'Đẩy sang phải', R.EDGE_RIGHT), c('m-left', 'Đẩy sang trái', R.EDGE_LEFT)],
         },
@@ -119,7 +119,7 @@
           cases: [c('y-line', 'Đường ngang', A.line, 'Làm 1 lần'), c('y-L', 'Chữ L', rep(A.line, 2), 'Làm 2 lần'), c('y-dot', 'Chỉ có tâm', `${A.line} U2 ${A.line} ${A.line}`, 'Làm 3 lần, sau lần đầu xoay U2 để đặt lại chữ L')],
         },
         {
-          id: 'yedges', teach: ['Cá'], title: 'Khớp cạnh vàng', diagram: 'pll', mask: mask.yedges, goal: 'yedges',
+          id: 'yedges', title: 'Khớp cạnh vàng', diagram: 'pll', mask: mask.yedges, goal: 'yedges',
           text: ['Xoay U để tìm vị trí có nhiều cạnh khớp tâm nhất. Luôn có ít nhất 2 cạnh khớp.', 'Hai cạnh khớp nằm kề nhau: cầm chúng ở phía sau và bên phải, làm công thức rồi xoay U. Nằm đối nhau: làm công thức một lần để đưa về trường hợp kề.'],
           cases: [c('e-adj', 'Hai cạnh kề đã khớp', A.sune + ' U'), c('e-opp', 'Hai cạnh đối đã khớp', `${A.sune} U y2 ${A.sune}`, 'Làm 2 lần')],
         },
@@ -129,14 +129,14 @@
           cases: [c('g-one', 'Đi một vòng', A.corners), c('g-two', 'Đi hai vòng', rep(A.corners, 2), 'Làm 2 lần')],
         },
         {
-          id: 'twist', teach: ['Múc'], title: 'Xoay góc vàng', diagram: 'top', goal: 'solved',
+          id: 'twist', title: 'Xoay góc vàng', diagram: 'top', goal: 'solved',
           text: ["Đặt góc chưa đúng ở trước bên phải, lặp R' D' R D (Múc) cho tới khi mặt vàng ngửa lên (2 hoặc 4 lần).", 'Chỉ xoay U để đưa góc sai kế tiếp vào chỗ đó, không xoay cả khối. Hai tầng dưới sẽ rối giữa chừng, đừng dừng lại: xong góc cuối cùng chúng tự về.'],
           cases: [c('x-two', 'Hai góc kề', `${rep(A.twist, 2)} U ${rep(A.twist, 4)} U'`), c('x-three', 'Ba góc', `${rep(A.twist, 2)} U ${rep(A.twist, 2)} U ${rep(A.twist, 2)} U2`)],
         },
       ],
     },
     {
-      id: 'cfop2', after: 'lbl', name: 'CFOP cơ bản', moves: 69, time: '35 đến 60 giây',
+      id: 'cfop2', teach: ['Quạt', 'Tôm', 'Gõ', 'Búa', 'Cuốc'], after: 'lbl', name: 'CFOP cơ bản', moves: 69, time: '35 đến 60 giây',
       intro: 'Ghép góc với cạnh để giải hai tầng cùng lúc, rồi xử lý tầng cuối bằng 16 công thức. Số nước giảm hơn một nửa.',
       steps: [
         WIDE,
@@ -160,7 +160,7 @@
           cases: [c('2e-line', 'Đường ngang', A.line), c('2e-L', 'Chữ L', A.hook), c('2e-dot', 'Chỉ có tâm', `${A.line} ${A.hook}`, 'Hai công thức nối nhau')],
         },
         {
-          id: 'coll', teach: ['Tôm', 'Gõ', 'Búa', 'Cuốc'], title: 'OLL góc', diagram: 'top', mask: mask.oll, goal: 'oll',
+          id: 'coll', title: 'OLL góc', diagram: 'top', mask: mask.oll, goal: 'oll',
           text: ['Đã có chữ thập vàng, còn 7 hình. Nhận ra bằng số góc vàng ở mặt trên: 1 góc là Sune hoặc Antisune, 0 góc là H hoặc Pi, 2 góc là ba hình còn lại.'],
           cases: [oll(27, 'Sune'), oll(26, 'Antisune'), oll(21, 'Chữ H'), oll(22, 'Pi'), oll(23, 'Đèn pha'), oll(24, 'Chữ T'), oll(25, 'Nơ')],
         },
@@ -177,7 +177,7 @@
       ],
     },
     {
-      id: 'cfop', after: 'cfop2', name: 'CFOP trung cấp', moves: 56, time: '10 đến 25 giây',
+      id: 'cfop', teach: ['Kìm', 'Chào', 'Nhún'], after: 'cfop2', name: 'CFOP trung cấp', moves: 56, time: '10 đến 25 giây',
       intro: 'Tầng cuối chỉ còn hai lần nhìn: 57 OLL và 21 PLL. Phải nhớ nhiều nhất và cũng nhanh nhất.',
       steps: [
         {
@@ -186,12 +186,12 @@
           cases: [c('r-1', 'Cả bốn cạnh lệch', "R' F' D2 L", 'Xoay D giữa chừng thay cho U'), c('r-2', 'Hai cạnh lật', "F' D R' D' B D' R D", 'Dùng lại cạnh vừa đưa ra')],
         },
         {
-          id: 'f2l41', teach: ['Kìm'], title: 'F2L đủ 41 trường hợp', diagram: 'iso', mask: mask.f2l, goal: 'f2l',
+          id: 'f2l41', title: 'F2L đủ 41 trường hợp', diagram: 'iso', mask: mask.f2l, goal: 'f2l',
           text: ['Học công thức cho những cặp mình còn làm vòng vèo. Mẫu dưới đây viết cho ô trước bên phải, ô khác thì đối xứng qua.', 'Để nhanh hơn: chèn thẳng vào ô sau thay vì xoay khối, và xoay chậm vừa đủ để mắt luôn tìm được cặp kế tiếp.'],
           cases: R.F2L,
         },
         {
-          id: 'oll', teach: ['Nhún', 'Chào'], title: 'OLL đủ 57 trường hợp', diagram: 'top', mask: mask.oll, goal: 'oll',
+          id: 'oll', title: 'OLL đủ 57 trường hợp', diagram: 'top', mask: mask.oll, goal: 'oll',
           text: ['Một công thức là vàng hết mặt trên. Nên học theo nhóm hình: 7 hình có chữ thập đã biết từ flow trước, tiếp theo là chữ T, chữ P, chữ W, rồi tới các hình chỉ có tâm.', 'Vạch bên ngoài hình vuông cho biết ô vàng đang quay ra mặt nào.'],
           cases: ollAll,
         },
@@ -203,7 +203,7 @@
       ],
     },
     {
-      id: 'cfopx', after: 'cfop', name: 'CFOP nâng cao', moves: 51, time: '8 đến 15 giây',
+      id: 'cfopx', teach: [], after: 'cfop', name: 'CFOP nâng cao', moves: 51, time: '8 đến 15 giây',
       intro: 'Vẫn là CFOP, thêm ba kỹ thuật để bớt xoay khối và bớt nước ở tầng vàng. Chỉ nên học khi đã thuộc OLL và PLL.',
       steps: [
         {
@@ -231,7 +231,7 @@
       ],
     },
     {
-      id: 'roux', after: 'lbl', name: 'Roux cơ bản', moves: 56, time: '30 đến 60 giây',
+      id: 'roux', teach: ['Quạt', 'Tôm', 'Gõ', 'Búa', 'Cuốc', 'Nhún'], after: 'lbl', name: 'Roux cơ bản', moves: 56, time: '30 đến 60 giây',
       intro: 'Một hướng khác với CFOP: xếp hai khối ở hai bên, giải 4 góc, phần còn lại chỉ dùng M và U. Ít công thức hơn nhưng phải tự nghĩ nhiều hơn. Học được ngay sau Từng tầng, không cần qua CFOP.',
       steps: [
         WIDE,
@@ -241,12 +241,12 @@
           cases: [c('xl-3', 'Ba nước vào ô trước', "L' U' L"), c('xl-pair', 'Cặp đã ghép sẵn', "U' L' U L"), c('xl-back', 'Ba nước vào ô sau', "L U L'"), c('xl-all', 'Làm từ đầu', "F2 L F' B R B' U' B", 'Ô vuông trước, cặp còn lại sau')],
         },
         {
-          id: 'rx-sb', teach: ['Nhún'], title: 'Khối phải', diagram: 'iso', mask: mask.blocks, goal: 'rxsb', drill: 'rx-sb',
+          id: 'rx-sb', title: 'Khối phải', diagram: 'iso', mask: mask.blocks, goal: 'rxsb', drill: 'rx-sb',
           text: ['Làm khối tương tự ở bên phải, nhưng chỉ dùng R, r, U và M. Bốn loại nước này không đụng tới khối trái.', 'Lớp giữa đang trống nên được xoay thoải mái. Dùng r thay cho R khi muốn kéo theo cạnh ở lớp giữa. Xong khối thì trả tâm vàng về phía trên.'],
           cases: [c('xr-3', 'Ba nước vào ô trước', "R U R'"), c('xr-pair', 'Cặp đã ghép sẵn', "U R U' R'"), c('xr-back', 'Ba nước vào ô sau', "R' U' R"), c('xr-dr', 'Chỉ còn cạnh đáy', "R2 U' M2 U r2", 'Cạnh đang nằm ở đáy phía trước')],
         },
         {
-          id: 'rx-co', teach: ['Tôm', 'Gõ', 'Búa', 'Cuốc'], title: 'Lật 4 góc', diagram: 'top', mask: mask.cmll, goal: 'rxco',
+          id: 'rx-co', title: 'Lật 4 góc', diagram: 'top', mask: mask.cmll, goal: 'rxco',
           text: ['Chỉ nhìn 4 góc ở mặt trên, kệ các cạnh. Có 7 hình, dùng chung công thức với OLL góc của CFOP cơ bản.', 'Cạnh vàng có thể đang nằm lung tung, đó là chuyện bình thường ở Roux.'],
           cases: [27, 26, 21, 22, 23, 24, 25].map((n, i) => ({ ...oll(n, ['Sune', 'Antisune', 'Chữ H', 'Pi', 'Đèn pha', 'Chữ T', 'Nơ'][i]), id: 'rx-oll' + n })),
         },
@@ -271,7 +271,7 @@
       ],
     },
     {
-      id: 'rouxf', after: 'roux', name: 'Roux trung cấp', moves: 46, time: '15 đến 30 giây',
+      id: 'rouxf', teach: ['Kìm'], after: 'roux', name: 'Roux trung cấp', moves: 46, time: '15 đến 30 giây',
       intro: 'Hai khối và các cạnh cuối vẫn làm như bản cơ bản. Cái mới là CMLL: cả 4 góc xong chỉ bằng một công thức thay vì hai, bớt khoảng 10 nước.',
       steps: [
         {
@@ -280,14 +280,14 @@
           cases: CMLL.slice(0, 18),
         },
         {
-          id: 'cmll2', teach: ['Kìm'], title: 'CMLL phần 2', diagram: 'pll', mask: mask.cmll, goal: 'rxcp',
+          id: 'cmll2', title: 'CMLL phần 2', diagram: 'pll', mask: mask.cmll, goal: 'rxcp',
           text: ['Bốn hình còn lại: chữ T, nơ, Sune và Antisune. Hai nhóm cuối khó phân biệt nhất, nên để sau khi mắt đã quen.'],
           cases: CMLL.slice(18),
         },
       ],
     },
     {
-      id: 'rouxx', after: 'rouxf', name: 'Roux nâng cao', moves: 43, time: '8 đến 15 giây',
+      id: 'rouxx', teach: [], after: 'rouxf', name: 'Roux nâng cao', moves: 43, time: '8 đến 15 giây',
       intro: 'Hầu như không thêm công thức, chỉ thêm cách nhìn: gộp hai bước cạnh làm một, và có nhiều khối hơn để chọn. Nên học khi đã thuộc CMLL.',
       steps: [
         {
@@ -330,24 +330,27 @@
     rxfb: (s) => R.homeCentres(s) && R.filled(s, ids.blockL), rxsb: R.blocksDone, rxco: (s) => R.blocksDone(s) && yellow(s, [0, 2, 6, 8]), rxcp: R.cmllDone, rxeo: (s) => R.cmllDone(s) && R.edgesOriented(s),
     rxfb8: (s) => R.filled(s, ids.blockL), rxeolr: R.sidesAny,
   };
-  /** Cụm đã học tính tới bước này, gồm cả các flow đứng trước trên cùng nhánh. Bộ giải có chặng không trùng tên bước: lấy hết flow. */
+  /** Cụm người học đã biết ở một bước: bước 0 dạy hết cụm của mức, cộng các mức đứng trước trên cùng nhánh. */
   R.learned = function (flowId, stepId) {
-    const f = R.FLOWS.find((x) => x.id === flowId), out = f.after ? R.learned(f.after) : new Set(), at = f.steps.findIndex((s) => s.id === stepId);
-    for (const s of at < 0 ? f.steps : f.steps.slice(0, at + 1)) (s.teach || []).forEach((n) => out.add(n));
-    if (at >= 0 && f.steps[at].avoid) out.delete(f.steps[at].avoid);
+    const f = R.FLOWS.find((x) => x.id === flowId), out = f.after ? R.learned(f.after) : new Set(), st = f.steps.find((s) => s.id === stepId);
+    (f.teach || []).forEach((n) => out.add(n));
+    if (st && st.avoid) out.delete(st.avoid);
     return out;
   };
-  const trigger = (n) => R.TRIGGERS.find((c) => c.name === n);
-  /** Các nhà có cụm mới ở bước này: old là cụm đã học cùng nhà, fresh là cụm mới. reuse: cụm đã học ở nhà khác mà các ca có dùng. */
-  R.kin = function (flowId, st) {
-    const fresh = st.teach || [], all = R.learned(flowId, st.id), houses = [];
-    for (const group of new Set(R.TRIGGERS.map((c) => c.group))) {
-      const own = R.TRIGGERS.filter((c) => c.group === group && all.has(c.name));
-      if (own.some((c) => fresh.includes(c.name))) houses.push({ group, old: own.filter((c) => !fresh.includes(c.name)), fresh: own.filter((c) => fresh.includes(c.name)) });
-    }
-    const used = new Set(st.cases.flatMap((c) => R.chunks(R.parse(c.alg), 0, undefined, all).flatMap((h) => (h.name ? h.name.split(' + ') : []))));
-    const shown = new Set(houses.flatMap((h) => h.old.concat(h.fresh)));
-    return { houses, reuse: [...used].map(trigger).filter((c) => !shown.has(c)).sort((a, b) => R.TRIGGERS.indexOf(a) - R.TRIGGERS.indexOf(b)) };
-  };
+  /** Tên các cụm có trong một công thức. */
+  const namesIn = (alg, only) => R.chunks(R.parse(alg), 0, undefined, only).flatMap((h) => (h.name ? h.name.split(' + ') : []));
+  // Bước 0 của mỗi mức: mọi cụm mà các ca của mức dùng tới, kèm cụm con của chúng, xếp theo nhà
+  for (const f of R.FLOWS) if (f.teach) {
+    const need = new Set(f.teach.concat(f.steps.flatMap((s) => s.cases.flatMap((c) => namesIn(c.alg, R.learned(f.id, s.id))))));
+    for (const n of need) { const all = R.learned(f.id); all.delete(n); namesIn(R.TRIGGERS.find((c) => c.name === n).alg, all).forEach((x) => need.add(x)); } // Set duyệt tiếp cả phần tử vừa thêm
+    f.steps.unshift({
+      id: 'tri', title: 'Cụm tay', diagram: 'iso', fresh: f.after ? f.teach : [], cases: R.TRIGGERS.filter((c) => need.has(c.name)),
+      text: [
+        ...(f.after ? [] : ['Cụm tay là đoạn ngắn gặp lại trong nhiều công thức. Tập ở đây tới khi tay tự chạy, rồi nhớ công thức dài bằng tên cụm. Ở các bước sau, cụm nằm trong công thức nào cũng được khoanh lại và ghi tên.', 'Mỗi nhà đi từ cụm con tới cụm cha: thuộc cụm đầu rồi thì các cụm sau chỉ thêm một hai nước.']), // các mức sau đã đọc ở Từng tầng
+        ...(!f.after ? [] : [f.teach.length ? 'Đây là tất cả cụm mà mức này dùng. Cụm có nhãn Mới là chưa gặp ở mức trước, các cụm còn lại để ôn.' : 'Mức này không có cụm mới. Đây là các cụm sẽ gặp lại.']),
+        ...(f.teach.includes('Quạt') ? ['Quạt và Cuốc mở đầu bằng r, tức là xoay lớp phải cùng với lớp giữa. Bước 1 nói kỹ về ký hiệu này.'] : []),
+      ],
+    });
+  }
   R.caseState = (k) => (k.from === 'solved' ? R.solved() : R.apply(R.apply(R.solved(), k.after || []), R.invert(k.alg)));
 })((globalThis.Rubik = globalThis.Rubik || {}));

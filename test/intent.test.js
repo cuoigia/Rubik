@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert');
-for (const f of ['i18n', 'cube', 'algs', 'solver', 'lessons', 'hands', 'intent']) require(`../js/${f}.js`);
+for (const f of ['i18n', 'cube', 'algs', 'solver', 'chunks', 'lessons', 'hands', 'intent']) require(`../js/${f}.js`);
 const R = globalThis.Rubik;
 const of = (id) => { for (const f of R.FLOWS) for (const s of f.steps) { const c = s.cases.find((x) => x.id === id); if (c) return R.intent(R.caseState(c), c.alg, c.aim || s.id); } };
 function check(it, tokens, name) {
@@ -16,7 +16,7 @@ function check(it, tokens, name) {
   }
 }
 test('mọi ca sau phần Làm quen đều có mục tiêu đúng', () => {
-  for (const f of R.FLOWS.slice(1)) for (const s of f.steps) if (s.id !== 'wide') for (const c of s.cases) check(R.intent(R.caseState(c), c.alg, c.aim || s.id), R.parse(c.alg), c.id);
+  for (const f of R.FLOWS.slice(1)) for (const s of f.steps) if (!['wide', 'tri'].includes(s.id)) for (const c of s.cases) check(R.intent(R.caseState(c), c.alg, c.aim || s.id), R.parse(c.alg), c.id);
 });
 test('mọi chặng giải khối đều có mục tiêu đúng', () => {
   let seed = 11; const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;

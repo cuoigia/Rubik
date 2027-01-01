@@ -69,7 +69,8 @@ const parts = {
   await p.keyboard.press('KeyR'); await p.waitForTimeout(60); await idle(); await p.keyboard.press('KeyR'); await p.waitForTimeout(60); await idle(); assert.ok(await same('R2'));
   await p.click('[data-case=w-y]'); await drag([1, -1, 1.5], [-1, -1, 1.5]); assert.ok(await same('y'), 'kéo y');
   await openFlow(p, 'cfop2'); // ký hiệu nâng cao là bước đầu của CFOP cơ bản
-  assert.equal(await p.getAttribute('.shead', 'data-step'), 'wide'); assert.equal(await p.getAttribute('[data-step=wide]', 'aria-expanded'), 'true');
+  assert.equal(await p.getAttribute('.shead', 'data-step'), 'tri'); assert.equal(await p.getAttribute('[data-step=tri]', 'aria-expanded'), 'true'); assert.equal(await p.textContent('.shead b'), '0');
+  await p.click('[data-step=wide]'); await p.waitForTimeout(450);
   await p.click('[data-case=w-r]'); await drag([1, -1, 1.5], [1, 1, 1.5]); assert.ok(await same('r'), 'kéo r');
 
   // Xem mẫu rồi đổi ca giữa chừng
@@ -198,16 +199,16 @@ const parts = {
   },
   async tay({ p, idle, same, drag, press }) {
   // Tay và ngón: bật lên, xem mẫu, nước 180° hai nhịp, lùi, luyện tự do
-  await p.setViewportSize({ width: 1280, height: 800 }); await openFlow(p, 'lbl'); await p.click('[data-step=corners]'); await p.waitForTimeout(450); await p.click('#hands');
+  await p.setViewportSize({ width: 1280, height: 800 }); await openFlow(p, 'lbl'); await p.waitForTimeout(450); await p.click('#hands');
   await p.click('[data-case=t-sexy]'); assert.equal((await p.$$eval('#tokens em', (e) => e.map((x) => x.textContent))).join(), 'Nhấc', 'Vẫy mở ra thấy Nhấc'); assert.match(await p.textContent('#finger'), /^R: Cầm ngón cái phải ở đáy/);
   const tall = await p.evaluate(() => document.getElementById('cube').clientHeight);
   await p.click('#next'); await p.waitForTimeout(60); await idle(); assert.match(await p.textContent('#finger'), /^U: Ngón trỏ phải chạm mặt sau góc sau-trên-phải/);
   assert.equal(await p.evaluate(() => document.getElementById('cube').clientHeight), tall, 'khối không nhảy cỡ');
   await drag([1, 1, 1.5], [-1, 1, 1.5]); assert.ok(await same('R U'));
   await p.click('#prev'); await p.waitForTimeout(60); await idle(); assert.ok(await same('R')); assert.match(await p.textContent('#finger'), /^U:/);
-  // Bước sau: dải nhà có cụm đã học, bấm là xem lại tại chỗ
-  await p.click('[data-step=yedges]'); await p.waitForTimeout(450); assert.deepEqual(await p.locator('.kin').first().locator('.pill').allTextContents(), ['Nhấc', 'Vẫy', 'Rút', 'Cá']);
-  await p.click('.pill[data-case=t-sexy]'); await p.waitForTimeout(700); assert.match(await p.textContent('#caption'), /^Vẫy/); assert.equal(await p.getAttribute('.pill[data-case=t-sexy]', 'aria-pressed'), 'true');
+  // Các bước khác không còn cụm, bước 0 có đủ 8 cụm
+  assert.equal(await p.locator('.case[data-id^=t-]').count(), 8); assert.equal(await p.locator('.new').count(), 0);
+  await p.click('[data-step=yedges]'); await p.waitForTimeout(450); assert.equal(await p.locator('.case[data-id^=t-]').count(), 0); await p.click('[data-step=tri]'); await p.waitForTimeout(450);
   await p.click('.case [data-case=t-sune]'); await p.click('#play'); await p.waitForFunction(() => Rubik.app.player.i === 7); await idle(); assert.ok(await same("R U R' U R U2 R'"));
   await p.click('#prev'); await p.waitForTimeout(60); await idle(); await p.click('#prev'); await p.waitForTimeout(60); await idle();
   await p.keyboard.press('KeyU'); await p.waitForTimeout(60); await idle(); assert.match(await p.textContent('#finger'), /^U2:/); await p.click('#prev'); await p.waitForTimeout(60); await idle(); assert.ok(await same("R U R' U R"));
@@ -230,7 +231,7 @@ const parts = {
     await p.click(`[data-step=${s}]`); await p.waitForTimeout(450); await p.click(`.case [data-case=${c}]`); await p.waitForTimeout(700); assert.ok(await p.isVisible('#goal'), c);
     await p.click('#play'); await p.waitForFunction(() => Rubik.app.player.i === Rubik.app.player.tokens.length, null, { timeout: 20000 }); await idle(); assert.ok(await same(''), c);
   }
-  await openFlow(p, 'rouxf'); assert.equal(await p.locator('.case[data-id^=cmll]').count(), 18); await p.click('[data-step=cmll2]'); await p.waitForTimeout(450); assert.equal(await p.locator('.case[data-id^=cmll]').count(), 24);
+  await openFlow(p, 'rouxf'); await p.waitForTimeout(450); assert.equal(await p.locator('.new').count(), 1); assert.ok(await p.evaluate(() => { const n = document.querySelector('.new'), a = n.getBoundingClientRect(), b = n.closest('.case').querySelector('.tick').getBoundingClientRect(); return a.right <= b.left || a.top >= b.bottom - 12; }), 'nhãn Mới không bị che'); await p.click('[data-step=cmll1]'); await p.waitForTimeout(450); assert.equal(await p.locator('.case[data-id^=cmll]').count(), 18); await p.click('[data-step=cmll2]'); await p.waitForTimeout(450); assert.equal(await p.locator('.case[data-id^=cmll]').count(), 24);
   await openFlow(p, 'rouxx');
   for (const [s, c, end] of [['rx-eolr', 'el-1', ''], ['rx-eolr', 'el-8', 'M2'], ['rx-fb8', 'xy-all', 'x2'], ['rx-nm', 'nm-T1', '']]) {
     if (await p.getAttribute(`[data-step=${s}]`, 'aria-expanded') === 'false') await p.click(`[data-step=${s}]`); await p.waitForTimeout(450); await p.click(`.case [data-case=${c}]`); await p.waitForTimeout(700); assert.ok(await p.isVisible('#goal'), c);
@@ -248,7 +249,7 @@ const parts = {
   await p.click('[data-case=p-edge]'); await p.waitForTimeout(60); await idle();
   assert.match(await goal(), /^Theo dõi viên cạnh/); assert.deepEqual(await look(), { ids: 2, slots: 0, paths: 0, done: false });
   await press(['R', 'U', 'F']); assert.match(await goal(), /^Viên cạnh vẫn/);
-  await openFlow(p, 'lbl'); await p.click('[data-step=corners]'); await p.waitForTimeout(450); assert.ok(await p.isHidden('#goal'), 'cụm tay không có viên mục tiêu');
+  await openFlow(p, 'lbl'); await p.waitForTimeout(450); assert.ok(await p.isHidden('#goal'), 'cụm tay không có viên mục tiêu');
   await openFlow(p, 'cfop2'); await p.click('[data-step=f2l-i]'); await p.waitForTimeout(450); await p.click('[data-case=i-5]'); await p.waitForTimeout(60); await idle();
   assert.equal(await goal(), 'Đưa cặp trắng-xanh lá-cam vào ô trước-phải');
   assert.deepEqual(await look(), { ids: 5, slots: 5, paths: 2, done: false });

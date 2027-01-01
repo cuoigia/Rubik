@@ -21,8 +21,8 @@ test('mỗi cụm cha mở ra thành cụm con đứng trước nó trong cùng 
   cs.filter((c) => c.group.startsWith('Nhà') && !/^r/.test(c.alg)).forEach((c, i, a) => { const first = a.find((x) => x.group === c.group); assert.ok(c === first || by[c.name].includes(first.name)); });
 });
 test('cụm nối liền nhau, đủ mọi nước, và cụm nào cũng được dạy', () => {
-  for (const f of R.FLOWS) { const line = []; for (let x = f; x; x = R.FLOWS.find((y) => y.id === x.after)) line.push(...x.steps.flatMap((s) => s.teach || [])); assert.equal(new Set(line).size, line.length, f.id + ': mỗi nhánh dạy một cụm đúng một lần'); }
-  assert.deepEqual([...new Set(R.FLOWS.flatMap((f) => f.steps).flatMap((s) => s.teach || []))].sort(), [...R.CHUNK_NAMES].sort()); assert.deepEqual(TR.map((c) => c.name).sort(), [...R.CHUNK_NAMES].sort());
+  for (const f of R.FLOWS) { const line = []; for (let x = f; x; x = R.FLOWS.find((y) => y.id === x.after)) line.push(...(x.teach || [])); assert.equal(new Set(line).size, line.length, f.id + ': mỗi nhánh ghi một cụm là mới đúng một lần'); }
+  assert.deepEqual([...new Set(R.FLOWS.flatMap((f) => f.teach || []))].sort(), [...R.CHUNK_NAMES].sort()); assert.deepEqual(TR.map((c) => c.name).sort(), [...R.CHUNK_NAMES].sort());
   // Cụm dính nhau phải cho đúng kết quả của hai cụm làm liền
   const seqOf = Object.fromEntries(TR.map((c) => [c.name, c.alg]));
   let fused = 0;
@@ -46,18 +46,22 @@ test('tên cụm tiếng Việt chỉ một âm tiết và không trùng nhau', 
   for (const n of R.CHUNK_NAMES) assert.match(n, /^\p{Lu}\p{Ll}*$/u); // CHUNK_NAMES đã bỏ trùng
   assert.equal(R.CHUNK_NAMES.length, 16);
 });
-test('cụm được dạy trước khi dùng, cụm con không sau cụm cha, chỉ dạy cụm mà bước đó dùng', () => {
+test('bước 0 dạy đủ cụm của mức, không bước nào khác dạy cụm', () => {
   const names = (alg, only) => { const t = R.parse(alg); return R.chunks(t, 0, t.length, only).flatMap((h) => (h.name ? h.name.split(' + ') : [])); };
-  for (const f of R.FLOWS) for (const s of f.steps) {
-    const got = R.learned(f.id, s.id), used = new Set(s.cases.flatMap((c) => names(c.alg, got)));
-    for (const n of s.teach || []) {
-      const c = TR.find((x) => x.name === n), kids = names(c.alg, minus(c)), parents = (s.teach || []).filter((m) => { const d = TR.find((x) => x.name === m); return d !== c && (names(d.alg, minus(d)).includes(n) || d.alg.replace(/r/g, 'R') === c.alg); }); // cha có thể là bản hai lớp: Búa, Cuốc
-      for (const k of kids) assert.ok(got.has(k), `${s.id}: ${n} cần ${k}`);
-      assert.ok(s.id === 'wide' || used.has(n) || parents.length, `${s.id} dạy ${n} mà không dùng`);
+  for (const f of R.FLOWS) {
+    const [zero, ...rest] = f.steps;
+    if (f.id === 'basics') { assert.ok(f.steps.every((s) => s.id !== 'tri')); continue; }
+    assert.equal(zero.id, 'tri'); const got = zero.cases.map((c) => c.name), all = R.learned(f.id);
+    for (const s of rest) for (const c of s.cases) { assert.ok(!TR.includes(c)); for (const n of names(c.alg, R.learned(f.id, s.id))) assert.ok(got.includes(n), `${f.id} ${c.id} dùng ${n}`); }
+    const used = new Set(rest.flatMap((s) => s.cases.flatMap((c) => names(c.alg, R.learned(f.id, s.id)))));
+    for (const c of zero.cases) {
+      assert.ok(all.has(c.name));
+      const kids = names(c.alg, minus(c)).filter((n) => all.has(n));
+      for (const k of kids) assert.ok(got.includes(k) && got.indexOf(k) < got.indexOf(c.name), `${f.id}: ${k} phải đứng trước ${c.name}`);
+      assert.ok(used.has(c.name) || zero.cases.some((d) => d !== c && names(d.alg, minus(d)).includes(c.name)), `${f.id} dạy ${c.name} mà không dùng`);
     }
-    const k = R.kin(f.id, s), seen = new Set([...k.houses.flatMap((h) => [...h.old, ...h.fresh]), ...k.reuse].map((c) => c.name));
-    for (const n of used) assert.ok(seen.has(n), `${s.id} có ${n} mà không hiện trong dải cụm`);
+    for (const n of f.teach) assert.ok(got.includes(n));
   }
-  assert.equal(R.learned('lbl').size, 8);
+  assert.equal(R.FLOWS.find((f) => f.id === 'lbl').steps[0].cases.length, 8);
   assert.ok(!R.learned('lbl', 'ycross').has('Hé'));
 });

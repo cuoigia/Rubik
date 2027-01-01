@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert');
-require('../js/cube.js'); require('../js/algs.js'); require('../js/solver.js'); require('../js/lessons.js');
+require('../js/cube.js'); require('../js/algs.js'); require('../js/solver.js'); require('../js/chunks.js'); require('../js/lessons.js');
 const R = globalThis.Rubik;
 const AUF = [[], ['U'], ['U2'], ["U'"]];
 const base = R.solved();
@@ -87,7 +87,7 @@ test('chữ thập trắng cơ bản: từng cạnh một, không đụng cạnh
 });
 test('mọi ca trong bài học bắt đầu chưa xong và công thức đưa tới đích', () => {
   const seen = new Set();
-  for (const st of new Set(R.FLOWS.flatMap((f) => f.steps))) for (const c of st.cases) {
+  for (const st of new Set(R.FLOWS.flatMap((f) => f.steps))) if (st.id !== 'tri') for (const c of st.cases) { // bước 0 dùng chung cụm giữa các mức
     assert.ok(!seen.has(c.id), 'trùng id ' + c.id); seen.add(c.id);
     if (!st.goal) continue;
     const s = R.caseState(c), goal = R.GOALS[st.goal];

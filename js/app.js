@@ -263,7 +263,6 @@
   const phone = matchMedia('(max-width:680px)'), tabs = () => phone.matches;
   phone.addEventListener('change', () => { if (mode === 'learn') { if (tabs()) closed = false; panel.classList.remove('up'); panel.scrollTop = 0; render(); } });
   const openStep = () => { const f = flow(), id = store.step[f.id]; return id === '' && !tabs() ? null : f.steps.find((s) => s.id === id) || f.steps[0]; };
-  const items = (st) => [...R.kin(flow().id, st).houses.flatMap((h) => h.fresh), ...st.cases]; // cụm mới rồi tới các ca
   const isTrigger = (c) => R.TRIGGERS.includes(c);
   /** Cụm được khoanh ở bước này: chỉ cụm đã học. Xem một cụm cha thì mở nó ra cho thấy cụm con. */
   const onlyFor = (st, c) => { const s = R.learned(flow().id, st.id); if (isTrigger(c)) s.delete(c.name); return s; };
@@ -275,7 +274,7 @@
       covered: hideAlg, key: isTrigger(c) ? '' : c.aim || st.id, track: c.track, only: onlyFor(st, c),
       onDone(byHand) {
         if (byHand) { store.known[c.id] = 1; save(); render(); }
-        const list = items(st), next = list[list.indexOf(c) + 1];
+        const list = st.cases, next = list[list.indexOf(c) + 1];
         toast(byHand ? (next ? tr('Đúng rồi. Tiếp theo: {x}', { x: trName(next.name) }) : tr('Đúng rồi, hết bước này')) : tr('Giờ thử tự xoay lại xem'), 3000);
       },
     });
@@ -283,7 +282,6 @@
   }
   function markCase() {
     panel.querySelectorAll('.case').forEach((el) => el.classList.toggle('on', !!current && el.dataset.id === current.id));
-    panel.querySelectorAll('.pill').forEach((el) => el.setAttribute('aria-pressed', !!current && el.dataset.case === current.id));
   }
   const pick = (a) => a[(Math.random() * a.length) | 0];
   function startQuiz(st) {
@@ -341,7 +339,7 @@
   document.fonts.ready.then(layoutHead); document.fonts.addEventListener('loadingdone', layoutHead);
   function renderLearn() {
     const f = flow(), st = openStep(), max = Math.max(...R.FLOWS.map((x) => x.moves));
-    const known = (s) => items(s).filter((c) => store.known[c.id]).length;
+    const known = (s) => s.cases.filter((c) => store.known[c.id]).length;
     const n = f.steps.length, at = f.steps.indexOf(st);
     let html = '';
     const level = tabOf(f).levels ? `<div class="levels" role="group" aria-label="${esc(tr(tabOf(f).name))}">${tabOf(f).flows.map((id, i) => `<button type="button" data-flow="${id}" data-level aria-pressed="${id === f.id}">${esc(tr(tabOf(f).levels[i]))}<small>${moves(R.FLOWS.find((x) => x.id === id).moves)}</small></button>`).join('')}</div>` : '';
@@ -352,8 +350,8 @@
     }
     let steps = '';
     for (const s of closed ? [] : f.steps) {
-      const k = known(s), size = items(s).length, open = s === st, full = k === size, status = full ? tr('Đã thuộc') : tr('{k}/{n} đã thuộc', { k, n: size }), title = esc(tr(s.title));
-      steps += `<button type="button" class="shead ${full ? 'full' : ''}" data-step="${s.id}" aria-expanded="${open}" aria-label="${title}, ${status}" title="${title}"><b>${f.steps.indexOf(s) + 1}</b><span class="t">${title}</span><span class="k">${status}</span></button>`;
+      const k = known(s), size = s.cases.length, open = s === st, full = k === size, status = full ? tr('Đã thuộc') : tr('{k}/{n} đã thuộc', { k, n: size }), title = esc(tr(s.title));
+      steps += `<button type="button" class="shead ${full ? 'full' : ''}" data-step="${s.id}" aria-expanded="${open}" aria-label="${title}, ${status}" title="${title}"><b>${f.steps.indexOf(s) + (f.teach ? 0 : 1)}</b><span class="t">${title}</span><span class="k">${status}</span></button>`;
       if (open) {
         steps += `<div class="body" data-body="${f.id + s.id}"><h3>${title}</h3><p class="meta">${esc(tr(f.name))}: ${f.moves ? `${moves(f.moves)}, ${tr(f.time)}` : tr(f.time)}</p>${s.text.map((t) => `<p>${esc(tr(t))}</p>`).join('')}<div class="bar">`;
         if (quiz) steps += `<button type="button" data-act="reveal" class="main">${tr('Xem lời giải')}</button><button type="button" data-act="quit">${tr('Thôi luyện')}</button>`;
@@ -362,22 +360,17 @@
           steps += `<button type="button" data-act="hide" aria-pressed="${hideAlg}">${hideAlg ? tr('Hiện công thức') : tr('Che công thức')}</button>`;
         }
         steps += '</div>';
-        const { houses, reuse } = R.kin(f.id, s), pill = (c, fresh) => `<button type="button" class="pill ${fresh ? 'fresh' : ''}" data-case="${c.id}">${esc(trName(c.name))}</button>`;
         const card = (c) => {
           const m = maskOf(s, c), pic = R.diagram(c.track ? R.solved() : c.from ? R.apply(R.solved(), c.alg) : R.caseState(c), isTrigger(c) ? 'iso' : s.diagram, m);
-          return `<div class="case" data-id="${c.id}"><button type="button" data-case="${c.id}">${pic}<b>${esc(trName(c.name))}</b><small>${esc(noteOf(c))}</small>${c.alg !== c.name ? `<code>${algHtml(R.parse(c.alg), onlyFor(s, c))}</code>` : ''}</button><button type="button" class="tick" data-tick="${c.id}" aria-pressed="${!!store.known[c.id]}" aria-label="${esc(tr('Đánh dấu đã thuộc {x}', { x: trName(c.name) }))}"></button></div>`;
+          return `<div class="case" data-id="${c.id}"><button type="button" data-case="${c.id}">${pic}<b>${esc(trName(c.name))}</b><small>${s.fresh && s.fresh.includes(c.name) ? `<i class="new">${tr('Mới')}</i>` : ''}${esc(noteOf(c))}</small>${c.alg !== c.name ? `<code>${algHtml(R.parse(c.alg), onlyFor(s, c))}</code>` : ''}</button><button type="button" class="tick" data-tick="${c.id}" aria-pressed="${!!store.known[c.id]}" aria-label="${esc(tr('Đánh dấu đã thuộc {x}', { x: trName(c.name) }))}"></button></div>`;
         };
-        // Dải nhà: cụm đã học nối sang cụm mới, bấm nhãn để xem lại ngay tại chỗ
-        let group = null, top = '', cards = '';
-        for (const h of houses) top += `<p class="group">${esc(tr(h.group))}</p>${h.old.length + h.fresh.length > 1 ? `<div class="kin">${h.old.map((c) => pill(c)).join('')}${h.old.length ? '<i aria-hidden="true">→</i>' : ''}${h.fresh.map((c) => pill(c, true)).join('<i aria-hidden="true">→</i>')}</div>` : ''}<div class="cases">${h.fresh.map(card).join('')}</div>`;
-        if (reuse.length) top += `<p class="group">${tr('Cụm dùng lại')}</p><div class="kin">${reuse.map((c) => pill(c)).join('')}</div>`;
-        if (top && !s.cases[0].group) top += `<p class="group">${tr('Các trường hợp')} (${s.cases.length})</p>`;
+        let group = null, cards = '';
         for (const c of s.cases) {
           if (c.group && c.group !== group) { group = c.group; cards += `${cards ? '</div>' : ''}<p class="group">${esc(tr(group))} (${s.cases.filter((x) => x.group === group).length})</p><div class="cases">`; }
           else if (!cards) cards = '<div class="cases">';
           cards += card(c);
         }
-        steps += `<div class="${hideAlg || quiz ? 'hidealg' : ''}">${top}${cards}</div></div></div>`;
+        steps += `<div class="${hideAlg || quiz ? 'hidealg' : ''}">${cards}</div></div></div>`;
       }
     }
     // Vẽ lại cùng một bước thì giữ nguyên chỗ đang cuộn.
@@ -391,7 +384,7 @@
   }
   function enterLearn() {
     const st = openStep() || flow().steps[0];
-    const list = items(st); openCase(st, list.includes(current) ? current : list[0]);
+    const list = st.cases; openCase(st, list.includes(current) ? current : list[0]);
     render();
   }
 
@@ -572,7 +565,7 @@
       if (same) render(); else enterLearn();
       const el = panel.querySelector(`[data-step="${d.step}"]`); if (el) el.focus({ preventScroll: true });
     }
-    else if (d.case) { const was = quiz; quiz = null; if (was) render(); openCase(st, [...st.cases, ...R.TRIGGERS].find((c) => c.id === d.case)); }
+    else if (d.case) { const was = quiz; quiz = null; if (was) render(); openCase(st, st.cases.find((c) => c.id === d.case)); }
     else if (d.tick) { if (store.known[d.tick]) delete store.known[d.tick]; else store.known[d.tick] = 1; save(); b.setAttribute('aria-pressed', !!store.known[d.tick]); }
     else if (d.plan) useFlow(d.plan);
     else if (d.stage) goStage(+d.stage);
