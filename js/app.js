@@ -5,7 +5,7 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const panel = $('panel');
   const KEY = 'rubik-trainer-v1';
-  const store = { flow: 'basics', step: {}, known: {}, times: [], speed: 4, solveFlow: 'lbl', timerMode: 'virtual' };
+  const store = { flow: 'basics', step: {}, known: {}, times: [], speed: 4, solveFlow: 'lbl', timerMode: 'virtual', level: {} };
   try { Object.assign(store, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { /* bộ nhớ bị chặn: vẫn chạy bình thường */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { /* như trên */ } };
 
@@ -164,7 +164,7 @@
   function load(tokens, start, m, opt = {}) {
     quiz = null; quizAgain = null;
     setState(start, m);
-    player = { tokens, i: 0, pending: 0, start, byHand: 0, ...opt, intent: opt.track ? R.trackPiece(start, tokens, opt.track) : opt.key ? R.intent(start, tokens, opt.key) : null };
+    player = { tokens, i: 0, pending: 0, start, byHand: 0, ...opt, intent: opt.track ? R.trackPiece(start, tokens, opt.track) : opt.key ? R.intent(start, tokens, opt.key, opt.back) : null };
     renderPlayer(); refreshIntent();
   }
   function advance() {
@@ -255,8 +255,9 @@
 
   // ---------- Lộ trình ----------
   let current = null, hideAlg = false, closed = false, quizAgain = null;
-  /** Mục ở menu đang mở, và flow sẽ mở khi bấm vào một mục: CFOP nhớ mức đang học. */
-  const tabOf = (f) => R.TABS.find((t) => t.flows.includes(f.id)), lastOf = (t) => R.FLOWS.find((f) => f.id === (t.flows.includes(store.flow) ? store.flow : t.flows.includes(store.cfop) ? store.cfop : t.flows[0]));
+  /** Mục ở menu đang mở, và flow sẽ mở khi bấm vào một mục: CFOP và Roux nhớ mức đang học. */
+  const tabOf = (f) => R.TABS.find((t) => t.flows.includes(f.id)), lastOf = (t) => R.FLOWS.find((f) => f.id === (t.flows.includes(store.flow) ? store.flow : t.flows.includes(store.level[t.flows[0]]) ? store.level[t.flows[0]] : t.flows[0]));
+  const noteOf = (c) => (c.note ? tr(c.note) : c.same ? tr('Giống {c}', { c: c.same }) : '');
   const flow = () => R.FLOWS.find((f) => f.id === store.flow) || R.FLOWS[0];
   /** Điện thoại: tiêu đề là hàng tab nên luôn có một mục mở, bấm lại không đóng. */
   const phone = matchMedia('(max-width:680px)'), tabs = () => phone.matches;
@@ -269,7 +270,7 @@
   const maskOf = (st, c) => { if (c && isTrigger(c)) return null; const m = (c && c.mask) || st.mask; return m ? new Set(m) : null; };
   function openCase(st, c) {
     current = c;
-    caption(trName(c.name), tr(c.note || (st.title !== c.name ? st.title : '')));
+    caption(trName(c.name), noteOf(c) || (st.title !== c.name ? tr(st.title) : ''));
     load(R.parse(c.alg), R.caseState(c), maskOf(st, c), {
       covered: hideAlg, key: isTrigger(c) ? '' : c.aim || st.id, track: c.track, only: onlyFor(st, c),
       onDone(byHand) {
@@ -346,7 +347,7 @@
         const { houses, reuse } = R.kin(f.id, s), pill = (c, fresh) => `<button type="button" class="pill ${fresh ? 'fresh' : ''}" data-case="${c.id}">${esc(trName(c.name))}</button>`;
         const card = (c) => {
           const m = maskOf(s, c), pic = R.diagram(c.track ? R.solved() : c.from ? R.apply(R.solved(), c.alg) : R.caseState(c), isTrigger(c) ? 'iso' : s.diagram, m);
-          return `<div class="case" data-id="${c.id}"><button type="button" data-case="${c.id}">${pic}<b>${esc(trName(c.name))}</b><small>${esc(tr(c.note || ''))}</small>${c.alg !== c.name ? `<code>${algHtml(R.parse(c.alg), onlyFor(s, c))}</code>` : ''}</button><button type="button" class="tick" data-tick="${c.id}" aria-pressed="${!!store.known[c.id]}" aria-label="${esc(tr('Đánh dấu đã thuộc {x}', { x: trName(c.name) }))}"></button></div>`;
+          return `<div class="case" data-id="${c.id}"><button type="button" data-case="${c.id}">${pic}<b>${esc(trName(c.name))}</b><small>${esc(noteOf(c))}</small>${c.alg !== c.name ? `<code>${algHtml(R.parse(c.alg), onlyFor(s, c))}</code>` : ''}</button><button type="button" class="tick" data-tick="${c.id}" aria-pressed="${!!store.known[c.id]}" aria-label="${esc(tr('Đánh dấu đã thuộc {x}', { x: trName(c.name) }))}"></button></div>`;
         };
         // Dải nhà: cụm đã học nối sang cụm mới, bấm nhãn để xem lại ngay tại chỗ
         let group = null, top = '', cards = '';
@@ -375,7 +376,7 @@
   }
 
   // ---------- Giải khối ----------
-  const SOLVERS = ['lbl', 'cfop2', 'cfop', 'cfopx', 'roux'];
+  const SOLVERS = ['lbl', 'cfop2', 'cfop', 'cfopx', 'roux', 'rouxf', 'rouxx'];
   let solve = null; // {scramble, start, plans, at, states}
   function newSolve(tokens) {
     const start = R.apply(R.solved(), tokens);
@@ -403,14 +404,14 @@
     } else {
       const g = plan[n];
       caption(stageTitle(g), tr(g.why));
-      load(g.moves, solve.states[n], null, { key: g.key, only: R.learned(store.solveFlow, g.key), onDone() { goStage(n + 1); if (n + 1 < plan.length) toast(tr('Xong {a}. Tiếp: {b}', { a: stageTitle(g), b: stageTitle(plan[n + 1]) })); else toast(tr('Khối đã giải xong'), 4000); } });
+      load(g.moves, solve.states[n], null, { key: g.key, back: g.back, only: R.learned(store.solveFlow, g.key), onDone() { goStage(n + 1); if (n + 1 < plan.length) toast(tr('Xong {a}. Tiếp: {b}', { a: stageTitle(g), b: stageTitle(plan[n + 1]) })); else toast(tr('Khối đã giải xong'), 4000); } });
     }
     render(); renderPlayer();
   }
   const total = (p) => p.reduce((a, g) => a + R.countMoves(g.moves), 0);
   function renderSolve() {
     const plan = solve.plans[store.solveFlow], totals = SOLVERS.map((f) => total(solve.plans[f])), max = Math.max(1, ...totals);
-    panel.innerHTML = `<h2>${tr('Cùng một khối, năm cách giải')}</h2><p>${tr('Chọn cách giải rồi xoay theo từng chặng. Xoay sai thì lớp tự bật lại.')}</p>
+    panel.innerHTML = `<h2>${tr('Cùng một khối, bảy cách giải')}</h2><p>${tr('Chọn cách giải rồi xoay theo từng chặng. Xoay sai thì lớp tự bật lại.')}</p>
       <div class="flows">${SOLVERS.map((f, i) => `<button type="button" data-plan="${f}" aria-pressed="${f === store.solveFlow}"><b>${tr(R.FLOWS.find((x) => x.id === f).name)}</b><span>${moves(totals[i])}</span><span></span><i style="width:${(totals[i] / max) * 100}%"></i></button>`).join('')}</div>
       <div class="bar"><button type="button" data-act="scramble" class="main">${tr('Xáo khối mới')}</button>${player ? `<button type="button" data-act="free">${tr('Tự giải tiếp')}</button>` : `<button type="button" data-act="guide">${tr('Dẫn từ thế này')}</button>`}</div>
       <form class="field" id="own"><input type="text" id="scr-in" aria-label="${tr('Chuỗi xáo')}" placeholder="${esc(tr('Dán chuỗi xáo, ví dụ {x}', { x: "R U2 F' D" }))}" autocomplete="off" spellcheck="false" value="${esc(solve.scramble.join(' '))}"><button>${tr('Dùng')}</button></form>
@@ -527,7 +528,7 @@
     if (d.tab || d.flow) {
       const same = !!d.tab && !closed && d.tab === tabOf(flow()).flows[0];
       closed = same; quiz = null;
-      if (same) render(); else { store.flow = d.flow || lastOf(R.TABS.find((t) => t.flows[0] === d.tab)).id; if (tabOf(flow()).levels) store.cfop = store.flow; save(); enterLearn(); }
+      if (same) render(); else { store.flow = d.flow || lastOf(R.TABS.find((t) => t.flows[0] === d.tab)).id; if (tabOf(flow()).levels) store.level[tabOf(flow()).flows[0]] = store.flow; save(); enterLearn(); }
       panel.querySelector(d.tab ? `[data-tab="${d.tab}"]` : `[data-flow="${d.flow}"]`).focus({ preventScroll: true });
     }
     else if (d.step !== undefined) {

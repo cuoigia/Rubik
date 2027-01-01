@@ -22,6 +22,9 @@
   const oll = (n, name) => ({ ...R.OLL[n - 1], id: '2l-oll' + n, name });
   const pll = (k, name, note) => ({ ...R.PLL.find((p) => p.id === 'pll' + k), id: '2l-pll' + k, ...(name && { name }), note });
 
+  // CMLL: ghi rõ ca nào đã học ở bản rút gọn
+  const known = [21, 22, 23, 24, 25, 26, 27].map((n) => R.OLL[n - 1].alg).concat(['T', 'Y'].map((n) => R.PLL.find((p) => p.id === 'pll' + n).alg));
+  const CMLL = R.CMLL.map((x) => (known.includes(x.alg) ? { ...x, note: 'Đã học ở bản rút gọn' } : x));
   // 9 hình định hướng cạnh của Roux: số cạnh sai ở trên, ở đáy
   const EO = [
     [1, 1, "M U' M U' M' U' M'"], [3, 1, "M U' M'", 'Hình mũi tên'], [2, 0, "M' U' M' U2 M' U' M'", 'Hai cạnh sai kề nhau'], [2, 0, "M U M' U' M U' M'", 'Hai cạnh sai đối nhau'],
@@ -267,9 +270,54 @@
         },
       ],
     },
+    {
+      id: 'rouxf', after: 'roux', name: 'Roux đầy đủ', moves: 46, time: '15 đến 30 giây', level: 'Nâng cao',
+      intro: 'Hai khối và các cạnh cuối vẫn làm như bản rút gọn. Cái mới là CMLL: cả 4 góc xong chỉ bằng một công thức thay vì hai, bớt khoảng 10 nước.',
+      steps: [
+        {
+          id: 'cmll1', title: 'CMLL phần 1', diagram: 'pll', mask: mask.cmll, goal: 'rxcp',
+          text: ['CMLL vừa lật vừa đưa 4 góc về đúng chỗ. Có 42 trường hợp, chia làm hai phần, học dần từng nhóm. Ca nào chưa thuộc thì cứ làm hai công thức như cũ.', 'Nhận hình góc vàng trước, rồi so màu mặt bên của các góc. Cạnh có thể đang nằm lung tung, không cần nhìn tới.', 'Công thức được phép xáo các cạnh nên nhiều ca ngắn hơn COLL. Ca nào trùng với công thức đã học hoặc với COLL thì trên thẻ có ghi.'],
+          cases: CMLL.slice(0, 18),
+        },
+        {
+          id: 'cmll2', teach: ['Kìm'], title: 'CMLL phần 2', diagram: 'pll', mask: mask.cmll, goal: 'rxcp',
+          text: ['Bốn hình còn lại: chữ T, nơ, Sune và Antisune. Hai nhóm cuối khó phân biệt nhất, nên để sau khi mắt đã quen.'],
+          cases: CMLL.slice(18),
+        },
+      ],
+    },
+    {
+      id: 'rouxx', after: 'rouxf', name: 'Roux nâng cao', moves: 43, time: '8 đến 15 giây', level: 'Chuyên sâu',
+      intro: 'Hầu như không thêm công thức, chỉ thêm cách nhìn: gộp hai bước cạnh làm một, và có nhiều khối hơn để chọn. Nên học khi đã thuộc CMLL.',
+      steps: [
+        {
+          id: 'rx-eolr', title: 'EOLR', diagram: 'six', goal: 'rxeolr',
+          text: ['Bình thường phải định hướng 6 cạnh rồi mới đưa hai cạnh trái phải về chỗ. EOLR làm cả hai trong một chuỗi, bớt khoảng 2 đến 3 nước mỗi lần giải.', 'Trước khi lật cạnh, tìm xem hai cạnh trái phải đang ở đâu. Có nhiều cách lật cùng một hình, chọn cách đưa luôn hai cạnh đó lên đúng chỗ. Học hình mũi tên trước, vì các hình khác thường đi qua mũi tên.', 'Tâm trắng ở trên cũng được: lúc đó chỉ cần ô vàng, trắng quay lên hoặc xuống như thường. Bước cuối sẽ trả tâm vàng về trên.'],
+          cases: [
+            g('Hình mũi tên', 'el-1', 'EO 3/1', "M U' M' U", 'Hai cạnh bên đang ở trên'), g('Hình mũi tên', 'el-2', 'EO 3/1', "U M U' M'", 'Hai cạnh bên: một trên, một dưới'),
+            g('Hình mũi tên', 'el-3', 'EO 3/1', "M' U M2 U' M'", 'Hai cạnh bên nằm chồng nhau ở phía sau'), g('Hình mũi tên', 'el-4', 'EO 3/1', "U' M2 U2 M' U' M'", 'Hai cạnh bên: một trên, một dưới'),
+            g('Hình khác', 'el-5', 'EO 2/2', "M2 U M' U' M'", 'Hai cạnh bên đang ở trên'), g('Hình khác', 'el-6', 'EO 1/1', "M U' M U2 M' U' M'", 'Hai cạnh bên: một trên, một dưới'), g('Hình khác', 'el-7', 'EO 2/0', "M' U' M' U2 M' U' M'", 'Hai cạnh bên đang ở trên'),
+            ...[['el-8', "M U M U'"], ['el-9', "M' U M' U'"], ['el-10', "M U' M U"]].map(([id, alg]) => c(id, 'EO 3/1', alg, 'Hai cạnh bên: một trên, một dưới', { group: 'Kết thúc với tâm trắng ở trên', after: 'M2' })),
+          ],
+        },
+        {
+          id: 'rx-fb8', title: 'Đáy trắng hoặc vàng', diagram: 'left', mask: mask.blockL, goal: 'rxfb8', drill: 'rx-fb8',
+          text: ['Khối trái không nhất thiết phải có đáy trắng. Cho phép cả đáy vàng thì có tám khối để chọn thay vì bốn, bớt được khoảng nửa nước. Lợi ích chính là hiếm khi gặp khối đầu quá khó.', 'Chọn đáy vàng thì cả lần giải coi trắng là mặt trên: mọi chỗ trong bài ghi vàng sẽ thành trắng. Nên tập riêng đáy vàng vài ngày cho quen mắt trước khi trộn cả hai.'],
+          cases: [['xy-3', 'Ba nước vào ô trước', "L' U' L"], ['xy-pair', 'Cặp đã ghép sẵn', "U' L' U L"], ['xy-all', 'Làm từ đầu', "x2 F2 L F' B R B' U' B", 'Cầm ngược khối rồi làm như thường']].map(([id, name, alg, note]) => c(id, name, alg, note, { after: 'x2', mask: [...centres, ...ids.blockL.map((p) => R.apply(all, 'x2')[p])] })),
+        },
+        {
+          id: 'rx-nm', title: 'Khối lệch màu', diagram: 'iso', mask: mask.cmll, goal: 'rxcp',
+          text: ['Khối phải có thể làm lệch nửa vòng so với khối trái: đáy vàng cạnh đáy trắng, trước và sau ngược màu. Giải góc và cạnh như bình thường, tới cuối xoay R2 là khớp.', 'Có thêm một khối để chọn, nên khi khối đúng màu quá dài thì làm khối lệch. Tính cả nước R2 thì trung bình chỉ bớt khoảng nửa nước, nên đây là kỹ thuật học sau cùng.', 'Khi hai khối lệch nhau, hai góc trên bên phải có ô trắng thay cho ô vàng. Coi trắng và vàng là một, rồi nhận hình CMLL như thường.'],
+          cases: [
+            c('nm-r2', 'Chỉ còn R2', 'R2', 'Hai khối lệch trông như thế này'), c('nm-pair', 'Cặp cuối vào khối lệch', "F' U' F R2"),
+            ...[['T1', 'Chữ T'], ['T2', 'Chữ T'], ['U5', 'Đèn pha'], ['S4', 'Sune']].map(([k, shape]) => c('nm-' + k, 'CMLL ' + k, R.CMLL.find((x) => x.id === 'cmll' + k).alg + ' R2', shape)),
+          ],
+        },
+      ],
+    },
   ];
   /** Các mục ở menu: hai nhánh CFOP và Roux đều đi tiếp từ Từng tầng. */
-  R.TABS = [{ flows: ['basics'] }, { flows: ['lbl'] }, { name: 'CFOP', flows: ['cfop2', 'cfop', 'cfopx'], levels: ['Rút gọn', 'Đầy đủ', 'Nâng cao'] }, { flows: ['roux'] }];
+  R.TABS = [{ flows: ['basics'] }, { flows: ['lbl'] }, { name: 'CFOP', flows: ['cfop2', 'cfop', 'cfopx'], levels: ['Rút gọn', 'Đầy đủ', 'Nâng cao'] }, { name: 'Roux', flows: ['roux', 'rouxf', 'rouxx'], levels: ['Rút gọn', 'Đầy đủ', 'Nâng cao'] }];
   const yellow = (s, spots) => spots.every((p) => R.colorOf(s[p]) === 'U');
   const f2l = (s) => R.placed(s, ids.f2l);
   const auf = (test) => (s) => ['', 'U', 'U2', "U'"].some((u) => test(R.apply(s, u)));
@@ -280,6 +328,7 @@
     yedges: auf((s) => R.placed(s, [...ids.f2l, ...ids.topEdges])), solved: auf(R.isSolved),
     coll: auf((s) => f2l(s) && yellow(s, ids.topFace) && R.placed(s, ids.topCorners)),
     rxfb: (s) => R.homeCentres(s) && R.filled(s, ids.blockL), rxsb: R.blocksDone, rxco: (s) => R.blocksDone(s) && yellow(s, [0, 2, 6, 8]), rxcp: R.cmllDone, rxeo: (s) => R.cmllDone(s) && R.edgesOriented(s),
+    rxfb8: (s) => R.filled(s, ids.blockL), rxeolr: R.sidesAny,
   };
   /** Cụm đã học tính tới bước này, gồm cả các flow đứng trước trên cùng nhánh. Bộ giải có chặng không trùng tên bước: lấy hết flow. */
   R.learned = function (flowId, stepId) {

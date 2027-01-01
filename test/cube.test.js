@@ -63,7 +63,7 @@ test('bộ giải giải được mọi khối xáo và flow khó thì ít nư�
   for (let i = 0; i < N; i++) {
     let s = R.apply(base, R.scramble(25, rnd));
     if (i % 3 === 0) s = R.apply(s, ['x', "z'", 'M', 'y'].slice(0, 1 + (i % 4)));
-    for (const flow of ['lbl', 'cfop2', 'cfop', 'cfopx', 'roux']) {
+    for (const flow of ['lbl', 'cfop2', 'cfop', 'cfopx', 'roux', 'rouxf', 'rouxx']) {
       let t = s, n = 0;
       for (const g of R.solve(s, flow)) { t = R.apply(t, g.moves); n += R.countMoves(g.moves); }
       assert.ok(R.isSolved(t), flow);
@@ -71,7 +71,7 @@ test('bộ giải giải được mọi khối xáo và flow khó thì ít nư�
     }
   }
   console.log('số nước trung bình', avg);
-  assert.ok(avg.lbl > avg.cfop2 && avg.cfop2 > avg.cfop && avg.cfop > avg.cfopx && avg.roux < avg.cfop2);
+  assert.ok(avg.lbl > avg.cfop2 && avg.cfop2 > avg.cfop && avg.cfop > avg.cfopx && avg.roux < avg.cfop2 && avg.rouxf < avg.roux && avg.rouxx < avg.rouxf);
   for (const f of R.FLOWS.slice(1)) assert.ok(Math.abs(f.moves - avg[f.id]) < 2.5, `${f.id}: menu ghi ${f.moves}, đo được ${avg[f.id]}`);
   assert.deepEqual(R.solve(base, 'cfop'), []);
 });
@@ -116,4 +116,27 @@ test('Roux: 9 hình định hướng cạnh là đủ, khối phải không đ�
   // y và y' đưa cạnh đáy trước, sau ra hai bên nên chỉ nhận các thế có số cạnh sai chẵn
   for (let i = 1; i < 64; i++) { const k = i.toString(2).padStart(6, '0'); if ([...k].filter((x) => x === '1').length % 2 === 0) assert.ok(have.has(k), k); }
   for (let i = 0; i < 40; i++) { const s = R.DRILLS['rx-sb'].start(); assert.ok(R.filled(s, R.ids.blockL) && R.homeCentres(s)); const m = R.DRILLS['rx-sb'].solve(s); assert.ok(R.blocksDone(R.apply(s, m))); assert.ok(m.every((x) => 'RrUM'.includes(x[0]))); }
+});
+test('42 CMLL phủ kín mọi thế góc, chỉ giữ hai khối', () => {
+  const C = ['UFR', 'UFL', 'UBL', 'UBR'].map(R.spot).flat(), key = (s) => AUF.flatMap((u) => AUF.map((v) => { const m = R.apply(base, v), t = R.apply(s, u); return C.map((p) => m[t[p]]).join(); })).sort()[0];
+  const seen = new Set([key(base)]), coll = new Map(R.COLL.map((c) => [c.name.slice(5), key(R.caseState(c))]));
+  for (const c of R.CMLL) {
+    const s = R.caseState(c), k = key(s), n = c.name.slice(5);
+    assert.ok(R.blocksDone(s) && !R.cmllDone(s) && R.cmllDone(R.apply(s, c.alg)), c.name); assert.ok(!seen.has(k), c.name); seen.add(k);
+    if (coll.has(n)) assert.equal(k, coll.get(n), c.name + ' phải cùng thế góc với COLL cùng tên');
+    if (c.same) assert.equal(c.alg, R.COLL.find((x) => x.name === c.same).alg);
+  }
+  assert.equal(seen.size, 43);
+});
+test('Roux nâng cao: đáy vàng, khối lệch và tâm trắng ở trên đều giải xong', () => {
+  let flip = 0, skew = 0, white = 0;
+  for (let i = 0; i < 40; i++) {
+    let s = R.apply(base, R.scramble());
+    for (const g of R.solve(s, 'rouxx')) {
+      if (g.moves[0] === 'x2' && g.key === 'rx-fb') flip++; if (g.key === 'rx-nm') skew++;
+      s = R.apply(s, g.moves); if (g.key === 'rx-eolr' && R.colorOf(s[4]) !== R.colorOf(g.back ? g.back[4] : 4)) white++;
+    }
+    assert.ok(R.isSolved(s));
+  }
+  assert.ok(flip && skew && white, [flip, skew, white].join());
 });

@@ -297,6 +297,11 @@
   /** Khối trái: thử cả bốn màu bên trái, lấy cách ngắn nhất. */
   const firstBlock = (s) => bestOf(ROT.map((y) => [...y, ...buildBlock(apply(s, y), BLOCKS.left)]));
   const secondBlock = (s) => buildBlock(s, BLOCKS.right);
+  /* Đổi nhãn các viên để một đích khác cũng được coi là "đã giải". Nhờ vậy mọi bước dùng chung mã:
+     đáy vàng (cầm ngược x2), hoặc hai khối lệch nhau một nước R2. back: nhãn giả → viên thật. */
+  const relabel = (s, turn) => { const h = ref(s).id, t = apply(h, turn), fwd = [], back = []; h.forEach((id, p) => { fwd[t[p]] = id; back[id] = t[p]; }); return { s: s.map((id) => fwd[id]), back }; };
+  /** Khối trái với đáy trắng hoặc vàng: tám lựa chọn. */
+  const firstBlock8 = (s) => bestOf([firstBlock(s), ['x2', ...firstBlock(relabel(apply(s, 'x2'), 'x2').s)]]);
   /** Xét theo ô chứ không theo viên, vì Roux được chọn màu bên trái. */
   const filled = (s, spots) => { const r = ref(s); return spots.every((p) => s[p] === r.id[p]); };
   const blocksDone = (s) => homeCentres(s) && filled(s, ids.blocks);
@@ -315,9 +320,14 @@
     }
     throw new Error('Không tìm được lời giải cho bước này');
   }
+  /** Như sidesDone nhưng tâm trắng ở trên cũng được: so với khối chứ không so với tâm. */
+  const HOLDS = ROT.flatMap((y) => [apply(R.solved(), y), apply(R.solved(), [...y, 'x2'])]);
+  const sidesAny = (s) => 'UD'.includes(colorOf(s[4])) && SIX.every((n) => 'UD'.includes(colorOf(s[spot(n)[0]]))) && HOLDS.some((h) => [...ids.blocks, ...ids.topCorners, ...spot('UL'), ...spot('UR')].every((p) => s[p] === h[p]));
   const MU = ['M', "M'", 'M2', 'U', "U'", 'U2'], up4 = (s) => SIX.map((n) => +'UD'.includes(colorOf(s[spot(n)[0]]))).join('') + s[4];
   const orientEdges = (s) => bfsMU(s, MU, up4, edgesOriented);
-  const sideEdges = (s) => { const r = ref(s), u = r.id[spot('UL')[0]], v = r.id[spot('UR')[0]], k = r.id[spot('UFR')[0]]; return bfsMU(s, MU, (t) => [up4(t), where(t, u), where(t, v), where(t, k)].join(), sidesDone); };
+  const sideEdges = (s, goal = sidesDone) => { const r = ref(s), u = r.id[spot('UL')[0]], v = r.id[spot('UR')[0]], k = r.id[spot('UFR')[0]]; return bfsMU(s, MU, (t) => [up4(t), where(t, u), where(t, v), where(t, k)].join(), goal); };
+  /** EOLR: định hướng 6 cạnh và đưa hai cạnh trái phải về chỗ trong một chuỗi, tâm nào ở trên cũng được. */
+  const eolr = (s) => [sidesDone, sidesAny].map((g) => sideEdges(s, g)).map((m) => [m.length + lastEdges(apply(s, m)).length, m]).reduce((a, b) => (b[0] < a[0] ? b : a))[1];
   const lastEdges = (s) => bfsMU(s, ['M', "M'", 'M2', 'U2'], (t) => t.join(), R.isSolved);
 
   // ---- CFOP nâng cao: chọn cách chèn cặp cuối, COLL ----
@@ -348,11 +358,12 @@
   function solve(state, flow) {
     const stages = [];
     let s = state;
+    let back = null; // khi đang giải trên nhãn giả
     const step = (key, title, why, moves, n) => {
       moves = simplify(moves, flow === 'lbl' ? 'Uxyz' : undefined);
       if (!moves.length) return;
       s = apply(s, moves);
-      stages.push({ key, title, why, moves, n });
+      stages.push({ key, title, why, moves, n, back });
     };
     if (R.isSolved(s)) return stages;
     step('orient', 'Cầm khối', 'Đưa tâm vàng lên trên, tâm trắng xuống dưới.', orient(s));
@@ -364,6 +375,26 @@
       step('yedges', 'Khớp cạnh vàng', "Dùng R U R' U R U2 R' để đổi chỗ các cạnh tới khi khớp hết tâm.", macro(s, ROT, [A.sune], edgesMatch));
       step('ycorners', 'Đặt góc vàng', "Dùng U R U' L' U R' U' L để đưa 4 góc về đúng chỗ, chưa cần đúng chiều.", macro(s, ROT, [A.corners], cornersHome));
       step('twist', 'Xoay góc vàng', "Lặp R' D' R D cho từng góc, chỉ xoay U để đổi góc. Đừng xoay cả khối.", twistCorners(s));
+      return stages;
+    }
+    if (flow === 'rouxf' || flow === 'rouxx') {
+      const pro = flow === 'rouxx', view = (turn) => { const v = relabel(s, turn), b = back; s = v.s; back = b ? v.back.map((id) => b[id]) : v.back; };
+      if (pro) {
+        const m = firstBlock8(s);
+        step('rx-fb', 'Khối trái', 'Đáy trắng hay vàng đều được nên có tám khối để chọn, lấy khối ngắn nhất.', m);
+        if (m[0] === 'x2') view('x2');
+      } else step('rx-fb', 'Khối trái', 'Ghép cạnh đáy với một cặp thành ô vuông, rồi thêm cặp còn lại. Chọn màu bên trái nào cho ngắn nhất.', firstBlock(s));
+      const even = secondBlock(s), odd = pro && !blocksDone(s) ? secondBlock(relabel(s, 'R2').s) : null, before = back, skew = !!odd && R.countMoves(odd) + 1 < R.countMoves(even);
+      if (skew) view('R2');
+      step('rx-sb', 'Khối phải', skew ? 'Khối lệch màu ngắn hơn nên làm khối đó trước. Cuối cùng một nước R2 sẽ khớp hai khối lại.' : 'Làm khối bên phải chỉ bằng R, r, U và M để không đụng khối trái.', skew ? odd : even);
+      if (!cmllDone(s)) { const c = lookup(s, R.CMLL, (t) => (cmllDone(t) ? [] : null)); step('rx-cmll', c.name, 'Nhận hình góc vàng rồi so màu mặt bên: một công thức là xong cả 4 góc.', c.moves); }
+      if (pro) step('rx-eolr', 'EOLR', 'Vừa lật các cạnh sai vừa đưa hai cạnh trái phải về chỗ, tâm trắng hay vàng ở trên đều được.', eolr(s));
+      else {
+        step('rx-eo', 'Định hướng cạnh', 'Chỉ dùng M và U, đưa ô vàng và trắng của 6 cạnh còn lại quay lên hoặc xuống.', orientEdges(s));
+        step('rx-lr', 'Hai cạnh trái phải', 'Gom hai cạnh bên xuống đáy rồi đưa lên cùng lúc, tầng trên khớp luôn với tâm.', sideEdges(s));
+      }
+      step('rx-ep', 'Bốn cạnh giữa', 'Chỉ còn M và U2.', lastEdges(s));
+      if (skew) { const real = back; s = s.map((id) => real[id]); if (before) { const fwd = []; before.forEach((id, v) => (fwd[id] = v)); s = s.map((id) => fwd[id]); } back = before; step('rx-nm', 'Khớp lại hai khối', 'Mọi thứ đã xong, chỉ còn khối phải lệch nửa vòng.', ['R2']); }
       return stages;
     }
     if (flow === 'roux') {
@@ -429,8 +460,9 @@
   R.DRILLS = {
     cross: { start: () => apply(R.solved(), R.scramble()), solve: crossOptimal },
     'rx-fb': { start: () => apply(R.solved(), R.scramble()), solve: firstBlock },
+    'rx-fb8': { start: () => apply(R.solved(), R.scramble()), solve: firstBlock8 },
     // Xáo mà giữ khối trái và tâm
     'rx-sb': { start: () => apply(R.solved(), Array.from({ length: 14 }, () => ['R', "R'", 'U', "U'", "M' U M", "M U' M'", "r U r'", "r' U' r"][(Math.random() * 8) | 0]).join(' ')), solve: secondBlock },
   };
-  Object.assign(R, { solve, filled, blocksDone, cmllDone, edgesOriented, sidesDone, homeCentres, F2L: buildF2L(), ids, topAlgs: A, EDGE_RIGHT, EDGE_LEFT, crossOptimal });
+  Object.assign(R, { solve, filled, blocksDone, cmllDone, edgesOriented, sidesDone, sidesAny, homeCentres, F2L: buildF2L(), ids, topAlgs: A, EDGE_RIGHT, EDGE_LEFT, crossOptimal });
 })((globalThis.Rubik = globalThis.Rubik || {}));

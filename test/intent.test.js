@@ -11,6 +11,7 @@ function check(it, tokens, name) {
     // Hết chặng thì viên mục tiêu phải thật sự nằm ở ô đích
     const s = it.states[g.to], t = R.intentTargets(it, g, g.to);
     if (g.target) g.units.forEach((u, i) => u.forEach((id, j) => assert.equal(s[t[i][j]], id, name)));
+    else if (/đồng thời|^Đưa 2 cạnh về đúng ô$|R2/.test(g.text)) { const spots = (/R2/.test(g.text) ? ['DR', 'DFR', 'DBR', 'FR', 'BR'] : ['UL', 'UR']).flatMap(R.spot); g.units.slice(0, /R2/.test(g.text) ? 5 : 2).flat().forEach((id) => assert.ok(spots.includes(s.indexOf(id)), name)); }
     else if (!/^Xoay tầng trên/.test(g.text)) g.ids.forEach((id) => assert.ok((/vàng, trắng/.test(g.text) ? 'UD' : 'U').includes(R.facelets[s.indexOf(id)].face), name));
   }
 }
@@ -19,9 +20,9 @@ test('mọi ca sau phần Làm quen đều có mục tiêu đúng', () => {
 });
 test('mọi chặng giải khối đều có mục tiêu đúng', () => {
   let seed = 11; const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
-  for (let i = 0; i < 25; i++) for (const flow of ['lbl', 'cfop2', 'cfop', 'cfopx', 'roux']) {
+  for (let i = 0; i < 25; i++) for (const flow of ['lbl', 'cfop2', 'cfop', 'cfopx', 'roux', 'rouxf', 'rouxx']) {
     let s = R.apply(R.solved(), R.scramble(25, rnd));
-    for (const g of R.solve(s, flow)) { if (g.key !== 'orient') check(R.intent(s, g.moves, g.key), g.moves, flow + ' ' + g.title); s = R.apply(s, g.moves); }
+    for (const g of R.solve(s, flow)) { if (g.key !== 'orient') check(R.intent(s, g.moves, g.key, g.back), g.moves, flow + ' ' + g.title); s = R.apply(s, g.moves); }
   }
 });
 test('lời mô tả đúng với các ca quen thuộc', () => {

@@ -20,12 +20,14 @@
     bs: ['place', PAIRS], keep: ['place', PAIRS], coll42: ['top', TOP_C],
     'rx-fb': ['place', BLOCK('L'), true], 'rx-sb': ['place', BLOCK('R'), true], 'rx-co': ['face', TOP_C], 'rx-cp': ['top', TOP_C], 'rx-eo': ['eo', SIX],
     'rx-lr': ['place', list('UL UR'), true], 'rx-ep': ['place', list('UF UB DF DB'), true], 'rx-last': ['place', SIX, true],
+    'rx-fb8': ['place', BLOCK('L'), true], 'rx-cmll': ['top', TOP_C], cmll1: ['top', TOP_C], cmll2: ['top', TOP_C], 'rx-eolr': ['eo', SIX], 'rx-nm': ['skew', BLOCK('R'), true],
   });
   const face = (p) => R.facelets[p].face;
   /** Chỗ của ô dán so với các tâm: không đổi khi chỉ xoay cả khối. */
   const rel = (s, id) => ref(s).id[s.indexOf(id)];
   const sameSpot = (a, b, unit) => unit.every((id) => rel(a, id) === rel(b, id));
-  const colors = (unit) => unit.map((i) => tr(COLOR[R.colorOf(i)])).join('-');
+  let real = null; // nhãn giả → viên thật, khi bộ giải đang giải trên nhãn giả
+  const colors = (unit) => unit.map((i) => tr(COLOR[R.colorOf(real ? real[i] : i)])).join('-');
   const colorName = (unit) => tr(unit.length === 3 ? 'góc {c}' : 'cạnh {c}', { c: colors(unit) });
   const cap = (s) => s[0].toUpperCase() + s.slice(1);
   const slotName = (s, unit) => tr('ô {p}', { p: R.placeName(unit.map((id) => face(s.indexOf(id))).join('')) });
@@ -56,7 +58,17 @@
   }
 
   /** key: mã bước (của bài học hoặc của bộ giải). Trả về null khi chuỗi không có viên mục tiêu. */
-  function intent(start, alg, key) {
+  function intent(start, alg, key, back) {
+    if (!back) return read(start, alg, key);
+    const fwd = []; back.forEach((id, v) => (fwd[id] = v));
+    real = back;
+    try {
+      const it = read(start.map((id) => fwd[id]), alg, key), to = (u) => u.map((id) => back[id]);
+      if (it) { it.segments.forEach((g) => { g.units = g.units.map(to); g.ids = to(g.ids); }); it.states = it.states.map(to); it.bright = new Set(to([...it.bright])); }
+      return it;
+    } finally { real = null; }
+  }
+  function read(start, alg, key) {
     const tokens = R.parse(alg), aim = AIMS[key];
     if (!aim || !tokens.length) return null;
     const [kind, , bySpot] = aim;
@@ -64,6 +76,7 @@
     const states = [start], n = tokens.length;
     tokens.forEach((t) => states.push(apply(states[states.length - 1], [t])));
     const end = states[n], segments = [];
+    if (kind === 'eo') units = units.map((u) => u.map((p) => end[p])); // 6 viên của lớp giữa và hai bên, tuỳ màu khối trái
     if (bySpot) units = units.map((u) => u.map((p) => ref(end).id[p]));
     const seg = (from, to, focus, text, done, extra) => segments.push({ from, to, units: focus, ids: focus.flat(), text, done, target: true, ...extra });
     if (kind === 'face') {
@@ -73,11 +86,16 @@
       if (focus.length) seg(0, n, focus.map((u) => [u[0]]), tr(what, { e, k }), e && !k ? tr('Đã thành chữ thập vàng') : tr('Mặt trên đã vàng hết'), { target: false });
     } else if (kind === 'eo') {
       const wrong = units.filter((u) => !'UD'.includes(face(start.indexOf(u[0]))));
-      if (wrong.length) seg(0, n, wrong.map((u) => [u[0]]), tr('Lật {n} cạnh cho ô vàng, trắng quay lên hoặc xuống', { n: wrong.length }), tr('Cả 6 cạnh đã đúng chiều'), { target: false });
+      if (key === 'rx-eolr') {
+        const sides = [spot('UL'), spot('UR')].map((u) => u.map((p) => end[p])), flip = wrong.filter((u) => !sides.some((x) => x.includes(u[0]))).map((u) => [u[0]]);
+        seg(0, n, [...sides, ...flip], wrong.length ? tr('Lật {n} cạnh, đồng thời đưa hai cạnh trái phải về chỗ', { n: wrong.length }) : tr('Đưa {n} cạnh về đúng ô', { n: 2 }), tr('Hai mặt bên đã hoàn chỉnh'), { target: false });
+      } else if (wrong.length) seg(0, n, wrong.map((u) => [u[0]]), tr('Lật {n} cạnh cho ô vàng, trắng quay lên hoặc xuống', { n: wrong.length }), tr('Cả 6 cạnh đã đúng chiều'), { target: false });
+    } else if (kind === 'skew') {
+      seg(0, n, units, n === 1 ? tr('Xoay R2 để khối phải khớp màu với khối trái') : tr('Làm như bình thường, nước R2 cuối cùng khớp hai khối lại'), tr('Hai khối đã khớp màu'), { target: false });
     } else if (kind === 'top') {
       // Bỏ qua phần chỉ do xoay cả tầng trên
       // Góc của bước cạnh (hoặc cạnh của bước góc) chưa xong thì không lấy làm mốc
-      const cornersOnly = key === 'cpll' || key === 'coll42' || key === 'rx-cp', mark = key === 'yedges' || cornersOnly ? units : [...TOP_E, ...TOP_C];
+      const cornersOnly = key === 'cpll' || key === 'coll42' || key === 'rx-cp' || /cmll/.test(key), mark = key === 'yedges' || cornersOnly ? units : [...TOP_E, ...TOP_C];
       const best = ['', 'U', 'U2', "U'"].map((u) => { const s = apply(start, u); return { u, s, off: mark.filter((x) => !sameSpot(s, end, x)).length, moved: units.filter((x) => !sameSpot(s, end, x)) }; }).reduce((a, b) => (b.off < a.off ? b : a));
       const e = best.moved.filter((u) => u.length === 2), k = best.moved.filter((u) => u.length === 3);
       const parts = [...describe(cycles(best.s, end, k), 'góc'), ...describe(cycles(best.s, end, e), 'cạnh')];

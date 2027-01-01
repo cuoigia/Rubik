@@ -42,4 +42,16 @@
     S: ["R U R' U R U2 R'", "R U' L' U R' U' L U", "L' R U R' U' L U2 R U2 R'", "R U R' U R2 D R' U2 R D' R2", "R U R' U R U' R D R' U' R D' R2", "R U R' F' R U R' U R U2 R' F R U' R'"],
     AS: ["R U2 R' U' R U' R'", "L' U R U' L U R'", "F U R' U' R F' U' R' U2 R", "R U2 R' U2 L' U R U' L R'", "R' U' R U' L U' R' U L' U2 R", "R2 D R' U R D' R' U R' U' R U' R'"],
   }).flatMap(([k, algs]) => algs.map((alg, i) => ({ id: 'coll' + k + (i + 1), name: `COLL ${k}${i + 1}`, alg, group: SETS[k] })));
+  /* CMLL của Roux: cùng 40 thế góc, cộng 2 thế góc đã ngửa. Không cần giữ các cạnh trên và lớp giữa nên nhiều ca ngắn hơn;
+     ca không có trong bảng thì dùng luôn công thức COLL. */
+  const SHORT = {
+    H4: "R U2 R2 F R F' U2 R' F R F'", Pi4: "R' F R U F U' R U R' U' F'", Pi5: "R' U' R' F R F' R U' R' U2 R", Pi6: "R U2 R' U' R U R' U2 R' F R F'",
+    U3: "r U' r' U r' D' r U' r' D r", U4: "R2 F U' F U F2 R2 U' R' F R", U5: "F R U R' U' F'", U6: "F R2 D R' U R D' R2 U' F'",
+    T1: "R U R' U' R' F R F'", T3: "r' U r U2 R2 F R F' R", T5: "r' D' r U r' D r U' r U r'", T6: "F R' F R2 U' R' U' R U R' F2",
+    L5: "R U2 R2 F R F' R U2 R'", S3: "F R' F' R U2 R U2 R'", S4: "R' F2 r U2 R U' r' F", S6: "R U R' U R' F R F' R U2 R'",
+    AS3: "F' r U R' U2 r' F2 R", AS4: "R U2 R' U2 R' F R F'", AS5: "R U2 R' F R' F' R U' R U' R'",
+  };
+  const perm = (k) => R.PLL.find((p) => p.id === 'pll' + k).alg;
+  R.CMLL = [['O1', perm('T')], ['O2', perm('Y')]].map(([k, alg]) => ({ id: 'cmll' + k, name: 'CMLL ' + k, alg, group: 'Góc đã ngửa' }))
+    .concat(R.COLL.map((c) => { const k = c.name.slice(5); return { id: 'cmll' + k, name: 'CMLL ' + k, alg: SHORT[k] || c.alg, group: c.group, ...(!SHORT[k] && { same: c.name }) }; }));
 })((globalThis.Rubik = globalThis.Rubik || {}));
