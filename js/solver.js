@@ -208,7 +208,7 @@
   // ---- Tầng trên ----
   const A = {
     line: "F R U R' U' F'", hook: "f R U R' U' f'", sune: "R U R' U R U2 R'", antisune: "R U2 R' U' R U' R'",
-    corners: "U R U' L' U R' U' L", twist: "R' D' R D",
+    corners: "U R U' L' U R' U' L", cornersBack: "L' U R U' L U R' U'", twist: "R' D' R D",
   };
   const EDGE_OLL = [A.line, A.hook, A.line + ' ' + A.hook];
   const CORNER_OLL = [21, 22, 23, 24, 25, 26, 27].map((n) => R.OLL[n - 1].alg);
@@ -373,7 +373,7 @@
       step('middle', 'Tầng giữa', 'Tìm cạnh không có màu vàng ở tầng trên, khớp với tâm rồi đẩy sang phải hoặc trái.', middleEdges(s));
       step('ycross', 'Chữ thập vàng', "Lặp F R U R' U' F' cho tới khi thành chữ thập.", macro(s, AUF, [A.line], topCross));
       step('yedges', 'Khớp cạnh vàng', "Dùng R U R' U R U2 R' để đổi chỗ các cạnh tới khi khớp hết tâm.", macro(s, ROT, [A.sune], edgesMatch));
-      step('ycorners', 'Đặt góc vàng', "Dùng U R U' L' U R' U' L để đưa 4 góc về đúng chỗ, chưa cần đúng chiều.", macro(s, ROT, [A.corners], cornersHome));
+      step('ycorners', 'Đặt góc vàng', "Dùng U R U' L' U R' U' L (Đan) hoặc làm ngược lại (Gỡ) để đưa 4 góc về đúng chỗ, chưa cần đúng chiều.", macro(s, ROT, [A.corners, A.cornersBack], cornersHome));
       step('twist', 'Xoay góc vàng', "Lặp R' D' R D cho từng góc, chỉ xoay U để đổi góc. Đừng xoay cả khối.", twistCorners(s));
       return stages;
     }

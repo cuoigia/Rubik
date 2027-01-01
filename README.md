@@ -7,7 +7,7 @@ Web app tập giải khối Rubik 3x3 với khối 3D xoay được bằng tay. 
 | Flow | Số nước trung bình | Phải nhớ |
 | --- | --- | --- |
 | Làm quen | – | Cấu tạo khối và ký hiệu |
-| Từng tầng | khoảng 151 | 7 bước, vài công thức ngắn |
+| Từng tầng | khoảng 146 | 7 bước, vài công thức ngắn |
 | CFOP cơ bản | khoảng 69 | F2L trực giác và 16 công thức |
 | CFOP trung cấp | khoảng 56 | 41 F2L, 57 OLL, 21 PLL |
 | CFOP nâng cao | khoảng 51 | chèn vào ô sau, giữ chữ thập khi chèn cặp cuối, 40 COLL |

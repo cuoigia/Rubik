@@ -44,7 +44,7 @@ test('độ phủ của cụm', () => {
 });
 test('tên cụm tiếng Việt chỉ một âm tiết và không trùng nhau', () => {
   for (const n of R.CHUNK_NAMES) assert.match(n, /^\p{Lu}\p{Ll}*$/u); // CHUNK_NAMES đã bỏ trùng
-  assert.equal(R.CHUNK_NAMES.length, 16);
+  assert.equal(R.CHUNK_NAMES.length, 18);
 });
 test('bước 0 dạy đủ cụm của mức, không bước nào khác dạy cụm', () => {
   const names = (alg, only) => { const t = R.parse(alg); return R.chunks(t, 0, t.length, only).flatMap((h) => (h.name ? h.name.split(' + ') : [])); };
@@ -62,6 +62,16 @@ test('bước 0 dạy đủ cụm của mức, không bước nào khác dạy c
     }
     for (const n of f.teach) assert.ok(got.includes(n));
   }
-  assert.equal(R.FLOWS.find((f) => f.id === 'lbl').steps[0].cases.length, 8);
+  assert.equal(R.FLOWS.find((f) => f.id === 'lbl').steps[0].cases.length, 10);
   assert.ok(!R.learned('lbl', 'ycross').has('Hé'));
+});
+test('đặt góc vàng: dấu hiệu chọn Đan hay Gỡ, và thế chưa góc nào đúng', () => {
+  const of = (id) => R.FLOWS.find((f) => f.id === 'lbl').steps.find((s) => s.id === 'ycorners').cases.find((c) => c.id === id);
+  const at = {}; R.facelets.forEach((f, i) => { if (f.pos.filter((v) => v).length === 3 && f.pos[1] === 1) (at[f.pos.join()] = at[f.pos.join()] || []).push(i); });
+  const spots = Object.values(at), where = (s, slot) => spots.find((g) => g.includes(s[slot[0]])), slot = (x, z) => at[[x, 1, z].join()];
+  const a = R.caseState(of('g-one')), b = R.caseState(of('g-back'));
+  assert.equal(where(a, slot(-1, 1)), slot(1, -1), 'Đan: góc trước trái thuộc sau phải'); assert.equal(where(b, slot(-1, 1)), slot(-1, -1), 'Gỡ: góc trước trái thuộc sau trái');
+  for (const s of [a, b]) assert.equal(where(s, slot(1, 1)), slot(1, 1));
+  let s = R.caseState(of('g-none')); while (R.colorOf(s[22]) !== R.colorOf(22)) s = R.apply(s, 'y');
+  assert.ok(spots.every((g) => where(s, g) !== g), 'chưa góc nào đúng');
 });

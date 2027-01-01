@@ -62,6 +62,8 @@
     k('Nhấc ở ô khác', 't-lift-b', 'Nhún', "R' U' R", 'Tay phải nhún xuống rồi lên, cho ô phía sau bên phải'),
     k('Nhấc ở ô khác', 't-lift-f', 'Hé', "F' U' F", 'Hé mặt trước ra rồi khép lại, cùng ô với Nhấc'),
     k('Nhà Múc, tầng đáy', 't-scoop', 'Múc', "R' D' R D", 'Múc góc từ đáy lên rồi trả về. Cứ lặp lại thì góc xoay tại chỗ'),
+    k('Hai tay đan nhau', 't-weave', 'Đan', A.corners, "Hai tay đan xen: phải lên, trái lên, phải xuống, trái xuống, ở giữa là U rồi U' luân phiên. Quốc tế: Niklas"),
+    k('Hai tay đan nhau', 't-weave-r', 'Gỡ', A.cornersBack, "Đan làm ngược: bắt đầu từ tay trái"),
   ];
   /** Bài ký hiệu dùng chung cho hai nhánh CFOP và Roux. */
   const WIDE = {
@@ -95,7 +97,7 @@
       ],
     },
     {
-      id: 'lbl', teach: ['Nhấc', 'Vẫy', 'Rút', 'Cá', 'Giơ', 'Lui', 'Hé', 'Múc'], name: 'Từng tầng', moves: 151, time: '1,5 đến 3 phút',
+      id: 'lbl', teach: ['Nhấc', 'Vẫy', 'Rút', 'Cá', 'Giơ', 'Lui', 'Hé', 'Múc', 'Đan', 'Gỡ'], name: 'Từng tầng', moves: 146, time: '1,5 đến 3 phút',
       intro: 'Giải từ tầng trắng lên tầng vàng. Ít thứ phải nhớ, đổi lại phải xoay nhiều.',
       steps: [
         {
@@ -125,8 +127,8 @@
         },
         {
           id: 'ycorners', title: 'Đặt góc vàng', diagram: 'pll', goal: 'solved',
-          text: ['Tìm góc đã ở đúng chỗ, tức là ba màu của nó trùng ba tâm xung quanh, chưa cần đúng chiều. Cầm góc đó ở trước bên phải.', 'Làm công thức 1 hoặc 2 lần để ba góc còn lại chạy vòng về chỗ. Nếu chưa góc nào đúng, làm một lần rồi tìm lại.'],
-          cases: [c('g-one', 'Đi một vòng', A.corners), c('g-two', 'Đi hai vòng', rep(A.corners, 2), 'Làm 2 lần')],
+          text: ['Tìm góc đã ở đúng chỗ, tức là ba màu của nó trùng ba tâm xung quanh, chưa cần đúng chiều. Cầm góc đó ở trước bên phải.', "Ba góc còn lại chạy vòng. Nhìn góc ở trước bên trái: nếu chỗ của nó ở chéo góc, tức là sau bên phải, thì làm Đan. Nếu chỗ của nó ở thẳng phía sau, tức là sau bên trái, thì làm Gỡ.", "Chưa góc nào đúng chỗ thì cầm mặt nào ở trước cũng được, làm Đan một lần. Sẽ có đúng một góc về chỗ, đưa nó về trước bên phải rồi nhìn lại như trên."],
+          cases: [c('g-one', 'Đi vòng xuôi', A.corners, "Góc trước trái cần đi chéo ra sau bên phải"), c('g-back', 'Đi vòng ngược', A.cornersBack, "Góc trước trái cần đi thẳng ra sau. Chưa thuộc Gỡ thì làm Đan 2 lần"), c('g-none', 'Chưa góc nào đúng', `${A.corners} y' ${A.corners}`, "Đan, đưa góc vừa đúng về trước bên phải, rồi làm tiếp")],
         },
         {
           id: 'twist', title: 'Xoay góc vàng', diagram: 'top', goal: 'solved',
