@@ -611,5 +611,9 @@
     "Vẫy 2 lần": "Sexy move 2 बार",
     "Làm Đường ngang, xoay U2, rồi làm Chữ L": "आड़ी रेखा करें, U2 घुमाएँ, फिर L आकृति करें",
     "Mở bằng F, làm R U R' U' một hoặc hai lần, rồi đóng bằng F'. Chỉ có tâm thì làm lần lượt cả hai.": "F से शुरू करें, R U R' U' एक या दो बार करें, फिर F' से ख़त्म करें। सिर्फ़ सेंटर हो तो दोनों बारी-बारी से करें।",
+    "Hai góc chéo": "दो तिरछे कॉर्नर",
+    "U2 để đưa góc kia tới": "U2 से दूसरा कॉर्नर यहाँ लाएँ",
+    "Bốn góc": "चारों कॉर्नर",
+    "Làm lần lượt từng góc": "एक-एक करके हर कॉर्नर करें",
   };
 })((globalThis.Rubik = globalThis.Rubik || {}));

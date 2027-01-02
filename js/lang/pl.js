@@ -611,5 +611,9 @@
     "Vẫy 2 lần": "Sexy move 2 razy",
     "Làm Đường ngang, xoay U2, rồi làm Chữ L": "Zrób Pozioma linia, obróć U2, potem zrób Kształt L",
     "Mở bằng F, làm R U R' U' một hoặc hai lần, rồi đóng bằng F'. Chỉ có tâm thì làm lần lượt cả hai.": "Zacznij od F, zrób R U R' U' raz lub dwa razy i zakończ F'. Gdy jest sam środek, zrób oba po kolei.",
+    "Hai góc chéo": "Dwa rogi po przekątnej",
+    "U2 để đưa góc kia tới": "U2 sprowadza drugi róg",
+    "Bốn góc": "Cztery rogi",
+    "Làm lần lượt từng góc": "Rób rogi po kolei",
   };
 })((globalThis.Rubik = globalThis.Rubik || {}));

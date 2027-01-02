@@ -611,5 +611,9 @@
     "Vẫy 2 lần": "右手法 2 次",
     "Làm Đường ngang, xoay U2, rồi làm Chữ L": "先做横线，转 U2，再做 L 形",
     "Mở bằng F, làm R U R' U' một hoặc hai lần, rồi đóng bằng F'. Chỉ có tâm thì làm lần lượt cả hai.": "以 F 开头，做 R U R' U' 一次或两次，再以 F' 结尾。只有中心时，两种依次都做。",
+    "Hai góc chéo": "两个对角",
+    "U2 để đưa góc kia tới": "用 U2 把另一个角转过来",
+    "Bốn góc": "四个角",
+    "Làm lần lượt từng góc": "一个角一个角地做",
   };
 })((globalThis.Rubik = globalThis.Rubik || {}));

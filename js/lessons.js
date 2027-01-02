@@ -133,7 +133,7 @@
         {
           id: 'twist', title: 'Xoay góc vàng', diagram: 'top', goal: 'solved',
           text: ["Đặt góc chưa đúng ở trước bên phải, lặp R' D' R D (Múc) cho tới khi mặt vàng ngửa lên (2 hoặc 4 lần).", 'Chỉ xoay U để đưa góc sai kế tiếp vào chỗ đó, không xoay cả khối. Hai tầng dưới sẽ rối giữa chừng, đừng dừng lại: xong góc cuối cùng chúng tự về.'],
-          cases: [c('x-two', 'Hai góc kề', `${rep(A.twist, 2)} U ${rep(A.twist, 4)} U'`), c('x-three', 'Ba góc', `${rep(A.twist, 2)} U ${rep(A.twist, 2)} U ${rep(A.twist, 2)} U2`)],
+          cases: [c('x-two', 'Hai góc kề', `${rep(A.twist, 2)} U ${rep(A.twist, 4)} U'`), c('t-diag', 'Hai góc chéo', `${rep(A.twist, 2)} U2 ${rep(A.twist, 4)} U2`, 'U2 để đưa góc kia tới'), c('x-three', 'Ba góc', `${rep(A.twist, 2)} U ${rep(A.twist, 2)} U ${rep(A.twist, 2)} U2`), c('t-four', 'Bốn góc', `${rep(A.twist, 2)} U ${rep(A.twist, 4)} U ${rep(A.twist, 2)} U ${rep(A.twist, 4)} U`, 'Làm lần lượt từng góc')],
         },
       ],
     },

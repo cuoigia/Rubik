@@ -611,5 +611,9 @@
     "Vẫy 2 lần": "Sexy move 2 kali",
     "Làm Đường ngang, xoay U2, rồi làm Chữ L": "Kerjakan Garis mendatar, putar U2, lalu kerjakan Bentuk L",
     "Mở bằng F, làm R U R' U' một hoặc hai lần, rồi đóng bằng F'. Chỉ có tâm thì làm lần lượt cả hai.": "Buka dengan F, lakukan R U R' U' sekali atau dua kali, lalu tutup dengan F'. Kalau hanya ada center, kerjakan keduanya berurutan.",
+    "Hai góc chéo": "Dua corner diagonal",
+    "U2 để đưa góc kia tới": "U2 membawa corner satunya",
+    "Bốn góc": "Empat corner",
+    "Làm lần lượt từng góc": "Kerjakan corner satu per satu",
   };
 })((globalThis.Rubik = globalThis.Rubik || {}));

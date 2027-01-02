@@ -611,5 +611,9 @@
     "Vẫy 2 lần": "セクシームーブ 2回",
     "Làm Đường ngang, xoay U2, rồi làm Chữ L": "横線を行い、U2 を回してから、L字を行う",
     "Mở bằng F, làm R U R' U' một hoặc hai lần, rồi đóng bằng F'. Chỉ có tâm thì làm lần lượt cả hai.": "F で始め、R U R' U' を1回か2回行い、F' で終えます。センターだけのときは両方を順に行います。",
+    "Hai góc chéo": "対角の2コーナー",
+    "U2 để đưa góc kia tới": "U2 でもう一方のコーナーを持ってくる",
+    "Bốn góc": "4コーナー",
+    "Làm lần lượt từng góc": "コーナーを1つずつ順に行う",
   };
 })((globalThis.Rubik = globalThis.Rubik || {}));

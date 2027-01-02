@@ -611,5 +611,9 @@
     "Vẫy 2 lần": "Sexy move 2 vezes",
     "Làm Đường ngang, xoay U2, rồi làm Chữ L": "Faça Linha horizontal, gire U2 e depois faça Forma de L",
     "Mở bằng F, làm R U R' U' một hoặc hai lần, rồi đóng bằng F'. Chỉ có tâm thì làm lần lượt cả hai.": "Comece com F, faça R U R' U' uma ou duas vezes e termine com F'. Só com o centro, faça as duas em seguida.",
+    "Hai góc chéo": "Duas quinas na diagonal",
+    "U2 để đưa góc kia tới": "U2 traz a outra quina",
+    "Bốn góc": "Quatro quinas",
+    "Làm lần lượt từng góc": "Faça as quinas uma por uma",
   };
 })((globalThis.Rubik = globalThis.Rubik || {}));

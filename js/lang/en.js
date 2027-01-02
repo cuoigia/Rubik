@@ -611,5 +611,9 @@
     "Vẫy 2 lần": "Sexy move twice",
     "Làm Đường ngang, xoay U2, rồi làm Chữ L": "Do Horizontal line, turn U2, then do L shape",
     "Mở bằng F, làm R U R' U' một hoặc hai lần, rồi đóng bằng F'. Chỉ có tâm thì làm lần lượt cả hai.": "Open with F, do R U R' U' once or twice, then close with F'. For the dot, do both in turn.",
+    "Hai góc chéo": "Two diagonal corners",
+    "U2 để đưa góc kia tới": "U2 brings the other corner over",
+    "Bốn góc": "Four corners",
+    "Làm lần lượt từng góc": "Do the corners one after another",
   };
 })((globalThis.Rubik = globalThis.Rubik || {}));

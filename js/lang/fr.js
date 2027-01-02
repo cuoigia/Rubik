@@ -611,5 +611,9 @@
     "Vẫy 2 lần": "Sexy move 2 fois",
     "Làm Đường ngang, xoay U2, rồi làm Chữ L": "Faites Ligne horizontale, tournez U2, puis faites Forme en L",
     "Mở bằng F, làm R U R' U' một hoặc hai lần, rồi đóng bằng F'. Chỉ có tâm thì làm lần lượt cả hai.": "Commencez par F, faites R U R' U' une ou deux fois, puis finissez par F'. Avec le centre seul, faites les deux à la suite.",
+    "Hai góc chéo": "Deux coins en diagonale",
+    "U2 để đưa góc kia tới": "U2 amène l'autre coin",
+    "Bốn góc": "Quatre coins",
+    "Làm lần lượt từng góc": "Faites les coins un par un",
   };
 })((globalThis.Rubik = globalThis.Rubik || {}));
