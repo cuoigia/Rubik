@@ -204,7 +204,7 @@ const parts = {
   async cuon({ p }) {
   // Điện thoại: cuộn xuống chỉ còn hàng bước, cuộn lên thì hàng mục và hàng mức hiện lại
   const look = () => p.evaluate(() => { const P = document.getElementById('panel').getBoundingClientRect(), see = (s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return b.bottom > P.top + 4 && b.top >= P.top - 1 && b.bottom <= P.bottom; }, top = (s) => Math.round(document.querySelector(s).getBoundingClientRect().top - P.top); return { tab: see('.fhead'), level: see('.levels'), step: see('.shead'), at: top('.shead'), title: top('.body h3') - Math.round(document.querySelector('.shead').getBoundingClientRect().bottom - P.top) }; });
-  const wheel = async (dy) => { await p.mouse.wheel(0, dy); await p.waitForTimeout(450); };
+  const wheel = async (dy) => { await p.mouse.wheel(0, dy); await p.waitForTimeout(450); await p.waitForFunction(() => !document.getAnimations().some((a) => a.playState === 'running')); }; // máy bận thì thanh bước trượt lâu hơn
   for (const [w, h] of [[390, 844], [360, 640]]) {
     await p.setViewportSize({ width: w, height: h }); await p.goto(url + '#learn');
     for (const [f, step] of [['lbl', 'middle'], ['rouxf', 'cmll2'], ['cfop2', 'coll']]) {

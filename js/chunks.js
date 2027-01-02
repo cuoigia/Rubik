@@ -6,7 +6,7 @@
     'Vẫy': "R U R' U'", 'Chào': "L' U' L U", 'Búa': "R' F R F'", 'Gõ': "R' F R", 'Cá': "R U R' U R U2 R'",
     'Rút': "U R U' R'", 'Lui': "U' L' U L", 'Kìm': "F R' F' R", 'Tôm': "R U2 R' U' R U' R'",
     'Quạt': "r U R' U'", 'Rìu': "r' F R F'", 'Múc': "R' D' R D",
-    'Đan': "U R U' L' U R' U' L",
+    'Xe': "U R U' L' U R' U' L",
   };
   const list = Object.entries(NAMED).map(([name, alg]) => ({ name, seq: alg.split(' ') }));
   const NAMED_MID = { 'Nhấc': 'U', 'Nhún': "U'", 'Giơ': "U'", 'Hé': "U'" }; // nước giữa của cụm gốc; khác đi thì ghi kèm trong ngoặc

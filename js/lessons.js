@@ -62,7 +62,7 @@
     k('Nhấc ở ô khác', 't-lift-b', 'Nhún', "R' U' R", 'Tay phải nhún xuống rồi lên, cho ô phía sau bên phải'),
     k('Nhấc ở ô khác', 't-lift-f', 'Hé', "F' U' F", 'Hé mặt trước ra rồi khép lại, cùng ô với Nhấc'),
     k('Nhà Múc, tầng đáy', 't-scoop', 'Múc', "R' D' R D", 'Múc góc từ đáy lên rồi trả về. Cứ lặp lại thì góc xoay tại chỗ'),
-    k('Hai tay đan nhau', 't-weave', 'Đan', A.corners, "Hai tay đan xen: phải lên, trái lên, phải xuống, trái xuống, ở giữa là U rồi U' luân phiên. Quốc tế: Niklas"),
+    k('Hai tay thay phiên', 't-weave', 'Xe', A.corners, "Như lắp bánh xe: bánh phải tới, bánh trái tới, bánh phải lui, bánh trái lui. Xen giữa là U rồi U' luân phiên. Quốc tế: Niklas"),
   ];
   /** Bài ký hiệu dùng chung cho hai nhánh CFOP và Roux. */
   const WIDE = {
@@ -96,7 +96,7 @@
       ],
     },
     {
-      id: 'lbl', teach: ['Nhấc', 'Vẫy', 'Rút', 'Cá', 'Giơ', 'Lui', 'Múc', 'Đan'], name: 'Từng tầng', moves: 148, time: '1,5 đến 3 phút',
+      id: 'lbl', teach: ['Nhấc', 'Vẫy', 'Rút', 'Cá', 'Giơ', 'Lui', 'Múc', 'Xe'], name: 'Từng tầng', moves: 148, time: '1,5 đến 3 phút',
       intro: 'Giải từ tầng trắng lên tầng vàng. Ít thứ phải nhớ, đổi lại phải xoay nhiều.',
       steps: [
         {
@@ -126,8 +126,8 @@
         },
         {
           id: 'ycorners', look: 'corners', title: 'Đặt góc vàng', diagram: 'place', goal: 'ycorners', drill: 'ycorners',
-          text: ['Tìm góc đã ở đúng chỗ, tức là ba màu của nó trùng ba tâm xung quanh, chưa cần đúng chiều. Cầm góc đó ở trước bên phải.', "Làm Đan rồi nhìn lại. Nếu chưa xong thì làm Đan thêm một lần, vẫn cầm góc đúng ở trước bên phải.", "Chưa góc nào đúng chỗ thì cầm mặt nào ở trước cũng được, làm Đan một lần. Sẽ có đúng một góc về chỗ, đưa nó về trước bên phải rồi nhìn lại như trên."],
-          cases: [c('g-one', 'Một góc đúng', A.corners, 'Đan 1 hoặc 2 lần'), c('g-none', 'Chưa góc nào đúng', `${A.corners} y' ${A.corners}`, "Đan, đưa góc vừa đúng về trước bên phải, rồi làm tiếp")],
+          text: ['Tìm góc đã ở đúng chỗ, tức là ba màu của nó trùng ba tâm xung quanh, chưa cần đúng chiều. Cầm góc đó ở trước bên phải.', "Làm Xe rồi nhìn lại. Nếu chưa xong thì làm Xe thêm một lần, vẫn cầm góc đúng ở trước bên phải.", "Chưa góc nào đúng chỗ thì cầm mặt nào ở trước cũng được, làm Xe một lần. Sẽ có đúng một góc về chỗ, đưa nó về trước bên phải rồi nhìn lại như trên."],
+          cases: [c('g-one', 'Một góc đúng', A.corners, 'Xe 1 hoặc 2 lần'), c('g-none', 'Chưa góc nào đúng', `${A.corners} y' ${A.corners}`, "Xe, đưa góc vừa đúng về trước bên phải, rồi làm tiếp")],
         },
         {
           id: 'twist', look: 'one', title: 'Xoay góc vàng', diagram: 'place', goal: 'solved', drill: 'twist',

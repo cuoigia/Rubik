@@ -374,7 +374,7 @@
       step('middle', 'Tầng giữa', 'Tìm cạnh không có màu vàng ở tầng trên, khớp với tâm rồi đẩy sang phải hoặc trái.', middleEdges(s));
       step('ycross', 'Chữ thập vàng - mặt trên', "Mở bằng F, làm R U R' U' một hoặc hai lần, rồi đóng bằng F'. Chỉ có tâm thì làm lần lượt cả hai.", macro(s, AUF, [A.line, A.line2], topCross));
       step('yedges', 'Chữ thập vàng - mặt bên', "Dùng R U R' U R U2 R' để đổi chỗ các cạnh tới khi khớp hết tâm.", macro(s, ROT, [A.sune], edgesMatch));
-      step('ycorners', 'Đặt góc vàng', "Cầm góc đã đúng chỗ ở trước bên phải, làm U R U' L' U R' U' L (Đan) 1 hoặc 2 lần. Chưa góc nào đúng thì làm Đan một lần trước. Chưa cần đúng chiều.", placeCorners(s));
+      step('ycorners', 'Đặt góc vàng', "Cầm góc đã đúng chỗ ở trước bên phải, làm U R U' L' U R' U' L (Xe) 1 hoặc 2 lần. Chưa góc nào đúng thì làm Xe một lần trước. Chưa cần đúng chiều.", placeCorners(s));
       step('twist', 'Xoay góc vàng', "Lặp R' D' R D cho từng góc, chỉ xoay U để đổi góc. Đừng xoay cả khối.", twistCorners(s));
       return stages;
     }
@@ -461,7 +461,7 @@
   R.DRILLS = {
     // Mỗi góc trên vặn ngẫu nhiên, góc cuối bù cho tổng chia hết cho 3 thì hai tầng dưới mới về đúng
     twist: { start: () => { let s = R.solved(), sum = 0; for (let i = 0; i < 4; i++) { const n = i < 3 ? (Math.random() * 3) | 0 : (3 - sum % 3) % 3; sum += n; for (let k = 2 * n; k--;) s = apply(s, A.twist); s = apply(s, 'U'); } return s; }, solve: twistCorners },
-    // Cụm Đan làm 1 đến 3 lần ở các thế cầm ngẫu nhiên: gặp đủ thế một góc đúng lẫn chưa góc nào đúng
+    // Cụm Xe làm 1 đến 3 lần ở các thế cầm ngẫu nhiên: gặp đủ thế một góc đúng lẫn chưa góc nào đúng
     ycorners: { start: () => { let s = R.solved(); for (let n = 3; n--;) { const y = ROT[(Math.random() * 4) | 0]; s = apply(s, [...y, ...parse(A.corners), ...R.invert(y)]); } return s; }, solve: placeCorners },
     cross: { start: () => apply(R.solved(), R.scramble()), solve: crossOptimal },
     'rx-fb': { start: () => apply(R.solved(), R.scramble()), solve: firstBlock },

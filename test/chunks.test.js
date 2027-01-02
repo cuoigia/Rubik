@@ -69,7 +69,7 @@ test('bước 0 dạy đủ cụm của mức, không bước nào khác dạy c
     assert.deepEqual(R.chunks(a, 0, a.length, R.learned('lbl', 'middle')).map((h) => h.name || a.slice(h.from, h.to).join(' ')), want);
   }
 });
-test('đặt góc vàng: cầm góc đúng ở trước bên phải và làm Đan thì xong sau nhiều nhất 3 lần', () => {
+test('đặt góc vàng: cầm góc đúng ở trước bên phải và làm Xe thì xong sau nhiều nhất 3 lần', () => {
   const D = R.DRILLS.ycorners, seen = {}, weave = "U R U' L' U R' U' L", spots = ['UFR', 'UFL', 'UBL', 'UBR'];
   // Góc ở ô n đúng chỗ khi ba màu của nó trùng ba tâm quanh ô đó
   const centre = (f) => R.facelets.findIndex((x) => x.face === f && x.pos.filter((v) => v).length === 1), face = (s, f) => R.colorOf(s[centre(f)]);
