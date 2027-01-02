@@ -121,14 +121,14 @@
           cases: [c('y-line', 'Đường ngang', A.line, 'Vẫy 1 lần'), c('y-L', 'Chữ L', A.line2, 'Vẫy 2 lần'), c('y-dot', 'Chỉ có tâm', `${A.line} U2 ${A.line2}`, 'Làm Đường ngang, xoay U2, rồi làm Chữ L')],
         },
         {
-          id: 'yedges', look: 'edges', title: 'Khớp cạnh vàng', diagram: 'pll', mask: mask.yedges, goal: 'yedges',
+          id: 'yedges', look: 'edges', title: 'Khớp cạnh vàng', diagram: 'place', mask: mask.yedges, goal: 'yedges',
           text: ['Xoay U để tìm vị trí có nhiều cạnh khớp tâm nhất. Luôn có ít nhất 2 cạnh khớp.', 'Hai cạnh khớp nằm kề nhau: cầm chúng ở phía sau và bên phải, làm công thức rồi xoay U. Nằm đối nhau: làm công thức một lần để đưa về trường hợp kề.'],
           cases: [c('e-adj', 'Hai cạnh kề đã khớp', A.sune + ' U'), c('e-opp', 'Hai cạnh đối đã khớp', `${A.sune} U y2 ${A.sune}`, 'Làm 2 lần')],
         },
         {
-          id: 'ycorners', title: 'Đặt góc vàng', diagram: 'pll', goal: 'solved',
+          id: 'ycorners', look: 'corners', title: 'Đặt góc vàng', diagram: 'place', goal: 'solved',
           text: ['Tìm góc đã ở đúng chỗ, tức là ba màu của nó trùng ba tâm xung quanh, chưa cần đúng chiều. Cầm góc đó ở trước bên phải.', "Ba góc còn lại chạy vòng. Nhìn góc ở trước bên trái: nếu chỗ của nó ở chéo góc, tức là sau bên phải, thì làm Đan. Nếu chỗ của nó ở thẳng phía sau, tức là sau bên trái, thì làm Gỡ.", "Chưa góc nào đúng chỗ thì cầm mặt nào ở trước cũng được, làm Đan một lần. Sẽ có đúng một góc về chỗ, đưa nó về trước bên phải rồi nhìn lại như trên."],
-          cases: [c('g-one', 'Đi vòng xuôi', A.corners, "Góc trước trái cần đi chéo ra sau bên phải", { look: ['UBL', 'UBR'] }), c('g-back', 'Đi vòng ngược', A.cornersBack, "Góc trước trái cần đi thẳng ra sau. Chưa thuộc Gỡ thì làm Đan 2 lần", { look: ['UBL', 'UBR'] }), c('g-none', 'Chưa góc nào đúng', `${A.corners} y' ${A.corners}`, "Đan, đưa góc vừa đúng về trước bên phải, rồi làm tiếp")],
+          cases: [c('g-one', 'Đi vòng xuôi', A.corners, "Góc trước trái cần đi chéo ra sau bên phải"), c('g-back', 'Đi vòng ngược', A.cornersBack, "Góc trước trái cần đi thẳng ra sau. Chưa thuộc Gỡ thì làm Đan 2 lần"), c('g-none', 'Chưa góc nào đúng', `${A.corners} y' ${A.corners}`, "Đan, đưa góc vừa đúng về trước bên phải, rồi làm tiếp")],
         },
         {
           id: 'twist', title: 'Xoay góc vàng', diagram: 'top', goal: 'solved',

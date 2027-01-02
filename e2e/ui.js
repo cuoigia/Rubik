@@ -152,9 +152,12 @@ const parts = {
   // Hình nhỏ: chữ thập vàng chỉ tô cạnh và tâm, và không hai thẻ nào trong một bước trông giống nhau
   const pics = await p.evaluate(() => { const R = Rubik, yellow = (c, s) => (R.diagram(R.caseState(c), s.diagram, null, c.look || s.look).match(/<rect/g) || []).length, out = { rects: [], same: [] };
     for (const f of R.FLOWS) for (const s of f.steps) { if (s.look === 'edges' && s.diagram === 'top') for (const c of s.cases) out.rects.push(yellow(c, s));
-      if (!['top', 'pll'].includes(s.diagram)) continue; const seen = {}; for (const c of s.cases) { const m = c.mask || s.mask, d = R.diagram(R.caseState(c), s.diagram, m ? new Set(m) : null, c.look || s.look); if (seen[d]) out.same.push(`${s.id}: ${seen[d]} = ${c.name}`); seen[d] = c.name; } }
+      if (!['top', 'pll', 'place'].includes(s.diagram)) continue; const seen = {}; for (const c of s.cases) { const m = c.mask || s.mask, d = R.diagram(R.caseState(c), s.diagram, m ? new Set(m) : null, c.look || s.look); if (seen[d]) out.same.push(`${s.id}: ${seen[d]} = ${c.name}`); seen[d] = c.name; } }
     return out; });
   assert.deepEqual(pics.rects, Array(6).fill(10)); assert.deepEqual(pics.same, []);
+  // Hình đúng chỗ: dấu tích xanh, dấu nhân đỏ, mũi tên trắng
+  const marks = await p.evaluate(() => Object.fromEntries(Rubik.FLOWS.flatMap((f) => f.steps).filter((s) => s.diagram === 'place').flatMap((s) => s.cases.map((c) => { const d = Rubik.diagram(Rubik.caseState(c), 'place', null, s.look), n = (re) => (d.match(re) || []).length; return [c.id, [n(/#0b7a3b/g), n(/#8a2b2f/g), n(/<circle/g)].join()]; }))));
+  assert.deepEqual(marks, { 'e-adj': '2,2,0', 'e-opp': '2,2,0', 'g-one': '1,0,1', 'g-back': '1,0,1', 'g-none': '0,4,0' });
   // Cuối bước có dấu hiệu xong và nút sang bước sau
   const at = await p.textContent('.shead[aria-expanded=true]'); assert.ok((await p.textContent('.fin')).length > 30); await p.click('[data-next]'); await p.waitForTimeout(400); assert.notEqual(await p.textContent('.shead[aria-expanded=true]'), at);
   },
