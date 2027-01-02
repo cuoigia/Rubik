@@ -63,7 +63,6 @@
     k('Nhấc ở ô khác', 't-lift-f', 'Hé', "F' U' F", 'Hé mặt trước ra rồi khép lại, cùng ô với Nhấc'),
     k('Nhà Múc, tầng đáy', 't-scoop', 'Múc', "R' D' R D", 'Múc góc từ đáy lên rồi trả về. Cứ lặp lại thì góc xoay tại chỗ'),
     k('Hai tay đan nhau', 't-weave', 'Đan', A.corners, "Hai tay đan xen: phải lên, trái lên, phải xuống, trái xuống, ở giữa là U rồi U' luân phiên. Quốc tế: Niklas"),
-    k('Hai tay đan nhau', 't-weave-r', 'Gỡ', A.cornersBack, "Đan làm ngược: bắt đầu từ tay trái"),
   ];
   /** Bài ký hiệu dùng chung cho hai nhánh CFOP và Roux. */
   const WIDE = {
@@ -97,7 +96,7 @@
       ],
     },
     {
-      id: 'lbl', teach: ['Nhấc', 'Vẫy', 'Rút', 'Cá', 'Giơ', 'Lui', 'Múc', 'Đan', 'Gỡ'], name: 'Từng tầng', moves: 145, time: '1,5 đến 3 phút',
+      id: 'lbl', teach: ['Nhấc', 'Vẫy', 'Rút', 'Cá', 'Giơ', 'Lui', 'Múc', 'Đan'], name: 'Từng tầng', moves: 148, time: '1,5 đến 3 phút',
       intro: 'Giải từ tầng trắng lên tầng vàng. Ít thứ phải nhớ, đổi lại phải xoay nhiều.',
       steps: [
         {
@@ -126,9 +125,9 @@
           cases: [c('e-adj', 'Hai cạnh kề đã khớp', A.sune + ' U'), c('e-opp', 'Hai cạnh đối đã khớp', `${A.sune} U y2 ${A.sune}`, 'Làm 2 lần')],
         },
         {
-          id: 'ycorners', look: 'corners', title: 'Đặt góc vàng', diagram: 'place', goal: 'solved',
-          text: ['Tìm góc đã ở đúng chỗ, tức là ba màu của nó trùng ba tâm xung quanh, chưa cần đúng chiều. Cầm góc đó ở trước bên phải.', "Ba góc còn lại chạy vòng. Nhìn góc ở trước bên trái: nếu chỗ của nó ở chéo góc, tức là sau bên phải, thì làm Đan. Nếu chỗ của nó ở thẳng phía sau, tức là sau bên trái, thì làm Gỡ.", "Chưa góc nào đúng chỗ thì cầm mặt nào ở trước cũng được, làm Đan một lần. Sẽ có đúng một góc về chỗ, đưa nó về trước bên phải rồi nhìn lại như trên."],
-          cases: [c('g-one', 'Một góc đúng, góc trái đi chéo', A.corners, "Góc trước trái cần đi chéo ra sau bên phải"), c('g-back', 'Một góc đúng, góc trái đi thẳng', A.cornersBack, "Góc trước trái cần đi thẳng ra sau. Chưa thuộc Gỡ thì làm Đan 2 lần"), c('g-none', 'Chưa góc nào đúng', `${A.corners} y' ${A.corners}`, "Đan, đưa góc vừa đúng về trước bên phải, rồi làm tiếp")],
+          id: 'ycorners', look: 'corners', title: 'Đặt góc vàng', diagram: 'place', goal: 'ycorners', drill: 'ycorners',
+          text: ['Tìm góc đã ở đúng chỗ, tức là ba màu của nó trùng ba tâm xung quanh, chưa cần đúng chiều. Cầm góc đó ở trước bên phải.', "Làm Đan rồi nhìn lại. Nếu chưa xong thì làm Đan thêm một lần, vẫn cầm góc đúng ở trước bên phải.", "Chưa góc nào đúng chỗ thì cầm mặt nào ở trước cũng được, làm Đan một lần. Sẽ có đúng một góc về chỗ, đưa nó về trước bên phải rồi nhìn lại như trên."],
+          cases: [c('g-one', 'Một góc đúng', A.corners, 'Đan 1 hoặc 2 lần'), c('g-none', 'Chưa góc nào đúng', `${A.corners} y' ${A.corners}`, "Đan, đưa góc vừa đúng về trước bên phải, rồi làm tiếp")],
         },
         {
           id: 'twist', title: 'Xoay góc vàng', diagram: 'top', goal: 'solved',
@@ -327,7 +326,7 @@
   R.GOALS = {
     cross: (s) => R.placed(s, ids.cross), layer1: (s) => R.placed(s, [...ids.cross, ...ids.corners1]), f2l,
     ycross: (s) => f2l(s) && yellow(s, [1, 3, 5, 7]), oll: (s) => f2l(s) && yellow(s, ids.topFace),
-    yedges: auf((s) => R.placed(s, [...ids.f2l, ...ids.topEdges])), solved: auf(R.isSolved),
+    yedges: auf((s) => R.placed(s, [...ids.f2l, ...ids.topEdges])), solved: auf(R.isSolved), ycorners: R.cornersHome,
     coll: auf((s) => f2l(s) && yellow(s, ids.topFace) && R.placed(s, ids.topCorners)),
     rxfb: (s) => R.homeCentres(s) && R.filled(s, ids.blockL), rxsb: R.blocksDone, rxco: (s) => R.blocksDone(s) && yellow(s, [0, 2, 6, 8]), rxcp: R.cmllDone, rxeo: (s) => R.cmllDone(s) && R.edgesOriented(s),
     rxfb8: (s) => R.filled(s, ids.blockL), rxeolr: R.sidesAny,
@@ -380,6 +379,7 @@
       if (!steps.length) continue;
       let best = { flow: f.id, step: steps[0].id, case: null }, size = 2; // khớp dưới hai nước thì chưa nói lên điều gì
       for (const s of steps) for (const c of s.cases) { const k = core(c.alg), n = k.trim().split(' ').length; if (n >= size && (n > size || !best.case) && text.includes(k)) { best = { flow: f.id, step: s.id, case: c.id }; size = n; } }
+      if (stage.key === 'ycorners' && /L y/.test(text)) best.case = 'g-none'; // phải đổi thế cầm giữa chừng nghĩa là lúc đầu chưa góc nào đúng
       return best;
     }
     return null;

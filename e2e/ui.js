@@ -155,9 +155,9 @@ const parts = {
       if (!['top', 'pll', 'place'].includes(s.diagram)) continue; const seen = {}; for (const c of s.cases) { const m = c.mask || s.mask, d = R.diagram(R.caseState(c), s.diagram, m ? new Set(m) : null, c.look || s.look); if (seen[d]) out.same.push(`${s.id}: ${seen[d]} = ${c.name}`); seen[d] = c.name; } }
     return out; });
   assert.deepEqual(pics.rects, Array(6).fill(10)); assert.deepEqual(pics.same, []);
-  // Hình đúng chỗ: dấu tích xanh, dấu nhân đỏ, mũi tên trắng
+  // Hình đúng chỗ: dấu tích xanh, dấu nhân đỏ, không mũi tên
   const marks = await p.evaluate(() => Object.fromEntries(Rubik.FLOWS.flatMap((f) => f.steps).filter((s) => s.diagram === 'place').flatMap((s) => s.cases.map((c) => { const d = Rubik.diagram(Rubik.caseState(c), 'place', null, s.look), n = (re) => (d.match(re) || []).length; return [c.id, [n(/#0b7a3b/g), n(/#8a2b2f/g), n(/<circle/g)].join()]; }))));
-  assert.deepEqual(marks, { 'e-adj': '2,2,0', 'e-opp': '2,2,0', 'g-one': '1,0,1', 'g-back': '1,0,1', 'g-none': '0,4,0' });
+  assert.deepEqual(marks, { 'e-adj': '2,2,0', 'e-opp': '2,2,0', 'g-one': '1,3,0', 'g-none': '0,4,0' });
   // Cuối bước có dấu hiệu xong và nút sang bước sau
   const at = await p.textContent('.shead[aria-expanded=true]'); assert.ok((await p.textContent('.fin')).length > 30); await p.click('[data-next]'); await p.waitForTimeout(400); assert.notEqual(await p.textContent('.shead[aria-expanded=true]'), at);
   },
@@ -243,8 +243,8 @@ const parts = {
   assert.equal(await p.evaluate(() => document.getElementById('cube').clientHeight), tall, 'khối không nhảy cỡ');
   await drag([1, 1, 1.5], [-1, 1, 1.5]); assert.ok(await same('R U'));
   await p.click('#prev'); await p.waitForTimeout(60); await idle(); assert.ok(await same('R')); assert.match(await p.textContent('#finger'), /^U:/);
-  // Các bước khác không còn cụm, bước 0 có đủ 9 cụm
-  assert.equal(await p.locator('.case[data-id^=t-]').count(), 9); assert.equal(await p.locator('.new').count(), 0);
+  // Các bước khác không còn cụm, bước 0 có đủ 8 cụm
+  assert.equal(await p.locator('.case[data-id^=t-]').count(), 8); assert.equal(await p.locator('.new').count(), 0);
   await p.click('[data-step=yedges]'); await p.waitForTimeout(450); assert.equal(await p.locator('.case[data-id^=t-]').count(), 0); await p.click('[data-step=tri]'); await p.waitForTimeout(450);
   await p.click('.case [data-case=t-sune]'); await p.click('#play'); await p.waitForFunction(() => Rubik.app.player.i === 7); await idle(); assert.ok(await same("R U R' U R U2 R'"));
   await p.click('#prev'); await p.waitForTimeout(60); await idle(); await p.click('#prev'); await p.waitForTimeout(60); await idle();

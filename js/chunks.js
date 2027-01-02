@@ -1,12 +1,12 @@
 /* Cụm tay: nhận ra trong công thức dài những cụm người học đã tập, để nhớ vài cụm thay vì cả dãy nước. */
 (function (R) {
   'use strict';
-  // Tên một âm tiết, gợi đúng động tác. Cặp xuôi/ngược: Vẫy/Rút, Chào/Lui, Búa/Kìm, Cá/Tôm, Đan/Gỡ. Bản hai lớp: Quạt, Rìu.
+  // Tên một âm tiết, gợi đúng động tác. Cặp xuôi/ngược: Vẫy/Rút, Chào/Lui, Búa/Kìm, Cá/Tôm. Bản hai lớp: Quạt, Rìu.
   const NAMED = {
     'Vẫy': "R U R' U'", 'Chào': "L' U' L U", 'Búa': "R' F R F'", 'Gõ': "R' F R", 'Cá': "R U R' U R U2 R'",
     'Rút': "U R U' R'", 'Lui': "U' L' U L", 'Kìm': "F R' F' R", 'Tôm': "R U2 R' U' R U' R'",
     'Quạt': "r U R' U'", 'Rìu': "r' F R F'", 'Múc': "R' D' R D",
-    'Đan': "U R U' L' U R' U' L", 'Gỡ': "L' U R U' L U R' U'",
+    'Đan': "U R U' L' U R' U' L",
   };
   const list = Object.entries(NAMED).map(([name, alg]) => ({ name, seq: alg.split(' ') }));
   const NAMED_MID = { 'Nhấc': 'U', 'Nhún': "U'", 'Giơ': "U'", 'Hé': "U'" }; // nước giữa của cụm gốc; khác đi thì ghi kèm trong ngoặc

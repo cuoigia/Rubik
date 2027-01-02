@@ -208,7 +208,7 @@
   // ---- Tầng trên ----
   const A = {
     line: "F R U R' U' F'", line2: "F R U R' U' R U R' U' F'", hook: "f R U R' U' f'", sune: "R U R' U R U2 R'", antisune: "R U2 R' U' R U' R'",
-    corners: "U R U' L' U R' U' L", cornersBack: "L' U R U' L U R' U'", twist: "R' D' R D",
+    corners: "U R U' L' U R' U' L", twist: "R' D' R D",
   };
   const EDGE_OLL = [A.line, A.hook, A.line + ' ' + A.hook];
   const CORNER_OLL = [21, 22, 23, 24, 25, 26, 27].map((n) => R.OLL[n - 1].alg);
@@ -222,6 +222,7 @@
       return sp.every((p) => home.includes(s[p]));
     }) ? [] : null;
   };
+  const placeCorners = (s) => macro(s, ROT, [A.corners], cornersHome);
   function twistCorners(s) {
     const out = [], [up] = spot('UFR'), alg = parse(A.twist);
     for (let i = 0; i < 4; i++) {
@@ -373,7 +374,7 @@
       step('middle', 'Tầng giữa', 'Tìm cạnh không có màu vàng ở tầng trên, khớp với tâm rồi đẩy sang phải hoặc trái.', middleEdges(s));
       step('ycross', 'Chữ thập vàng - mặt trên', "Mở bằng F, làm R U R' U' một hoặc hai lần, rồi đóng bằng F'. Chỉ có tâm thì làm lần lượt cả hai.", macro(s, AUF, [A.line, A.line2], topCross));
       step('yedges', 'Chữ thập vàng - mặt bên', "Dùng R U R' U R U2 R' để đổi chỗ các cạnh tới khi khớp hết tâm.", macro(s, ROT, [A.sune], edgesMatch));
-      step('ycorners', 'Đặt góc vàng', "Dùng U R U' L' U R' U' L (Đan) hoặc làm ngược lại (Gỡ) để đưa 4 góc về đúng chỗ, chưa cần đúng chiều.", macro(s, ROT, [A.corners, A.cornersBack], cornersHome));
+      step('ycorners', 'Đặt góc vàng', "Cầm góc đã đúng chỗ ở trước bên phải, làm U R U' L' U R' U' L (Đan) 1 hoặc 2 lần. Chưa góc nào đúng thì làm Đan một lần trước. Chưa cần đúng chiều.", placeCorners(s));
       step('twist', 'Xoay góc vàng', "Lặp R' D' R D cho từng góc, chỉ xoay U để đổi góc. Đừng xoay cả khối.", twistCorners(s));
       return stages;
     }
@@ -458,11 +459,13 @@
     return out.map((c, i) => ({ id: 'f2l' + (i + 1), name: 'F2L ' + (i + 1), ...c }));
   }
   R.DRILLS = {
+    // Cụm Đan làm 1 đến 3 lần ở các thế cầm ngẫu nhiên: gặp đủ thế một góc đúng lẫn chưa góc nào đúng
+    ycorners: { start: () => { let s = R.solved(); for (let n = 3; n--;) { const y = ROT[(Math.random() * 4) | 0]; s = apply(s, [...y, ...parse(A.corners), ...R.invert(y)]); } return s; }, solve: placeCorners },
     cross: { start: () => apply(R.solved(), R.scramble()), solve: crossOptimal },
     'rx-fb': { start: () => apply(R.solved(), R.scramble()), solve: firstBlock },
     'rx-fb8': { start: () => apply(R.solved(), R.scramble()), solve: firstBlock8 },
     // Xáo mà giữ khối trái và tâm
     'rx-sb': { start: () => apply(R.solved(), Array.from({ length: 14 }, () => ['R', "R'", 'U', "U'", "M' U M", "M U' M'", "r U r'", "r' U' r"][(Math.random() * 8) | 0]).join(' ')), solve: secondBlock },
   };
-  Object.assign(R, { solve, filled, blocksDone, cmllDone, edgesOriented, sidesDone, sidesAny, homeCentres, F2L: buildF2L(), ids, topAlgs: A, EDGE_RIGHT, EDGE_LEFT, crossOptimal });
+  Object.assign(R, { solve, filled, blocksDone, cmllDone, edgesOriented, sidesDone, sidesAny, homeCentres, cornersHome: (s) => !!cornersHome(s), F2L: buildF2L(), ids, topAlgs: A, EDGE_RIGHT, EDGE_LEFT, crossOptimal });
 })((globalThis.Rubik = globalThis.Rubik || {}));

@@ -44,7 +44,7 @@ test('độ phủ của cụm', () => {
 });
 test('tên cụm tiếng Việt chỉ một âm tiết và không trùng nhau', () => {
   for (const n of R.CHUNK_NAMES) assert.match(n, /^\p{Lu}\p{Ll}*$/u); // CHUNK_NAMES đã bỏ trùng
-  assert.equal(R.CHUNK_NAMES.length, 18);
+  assert.equal(R.CHUNK_NAMES.length, 17);
 });
 test('bước 0 dạy đủ cụm của mức, không bước nào khác dạy cụm', () => {
   const names = (alg, only) => { const t = R.parse(alg); return R.chunks(t, 0, t.length, only).flatMap((h) => (h.name ? h.name.split(' + ') : [])); };
@@ -62,22 +62,31 @@ test('bước 0 dạy đủ cụm của mức, không bước nào khác dạy c
     }
     for (const n of f.teach) assert.ok(got.includes(n));
   }
-  assert.equal(R.FLOWS.find((f) => f.id === 'lbl').steps[0].cases.length, 9);
+  assert.equal(R.FLOWS.find((f) => f.id === 'lbl').steps[0].cases.length, 8);
   // Tầng giữa chỉ ghép hai cụm đã học, không có nước F
   for (const [id, want] of [['m-right', ['Rút', 'y', 'Lui']], ['m-left', ['Lui', "y'", 'Rút']]]) {
     const a = R.parse(R.FLOWS.find((f) => f.id === 'lbl').steps.find((s) => s.id === 'middle').cases.find((c) => c.id === id).alg);
     assert.deepEqual(R.chunks(a, 0, a.length, R.learned('lbl', 'middle')).map((h) => h.name || a.slice(h.from, h.to).join(' ')), want);
   }
 });
-test('đặt góc vàng: dấu hiệu chọn Đan hay Gỡ, và thế chưa góc nào đúng', () => {
-  const of = (id) => R.FLOWS.find((f) => f.id === 'lbl').steps.find((s) => s.id === 'ycorners').cases.find((c) => c.id === id);
-  const at = {}; R.facelets.forEach((f, i) => { if (f.pos.filter((v) => v).length === 3 && f.pos[1] === 1) (at[f.pos.join()] = at[f.pos.join()] || []).push(i); });
-  const spots = Object.values(at), where = (s, slot) => spots.find((g) => g.includes(s[slot[0]])), slot = (x, z) => at[[x, 1, z].join()];
-  const a = R.caseState(of('g-one')), b = R.caseState(of('g-back'));
-  assert.equal(where(a, slot(-1, 1)), slot(1, -1), 'Đan: góc trước trái thuộc sau phải'); assert.equal(where(b, slot(-1, 1)), slot(-1, -1), 'Gỡ: góc trước trái thuộc sau trái');
-  for (const s of [a, b]) assert.equal(where(s, slot(1, 1)), slot(1, 1));
-  let s = R.caseState(of('g-none')); while (R.colorOf(s[22]) !== R.colorOf(22)) s = R.apply(s, 'y');
-  assert.ok(spots.every((g) => where(s, g) !== g), 'chưa góc nào đúng');
+test('đặt góc vàng: cầm góc đúng ở trước bên phải và làm Đan thì xong sau nhiều nhất 3 lần', () => {
+  const D = R.DRILLS.ycorners, seen = {}, weave = "U R U' L' U R' U' L", spots = ['UFR', 'UFL', 'UBL', 'UBR'];
+  // Góc ở ô n đúng chỗ khi ba màu của nó trùng ba tâm quanh ô đó
+  const centre = (f) => R.facelets.findIndex((x) => x.face === f && x.pos.filter((v) => v).length === 1), face = (s, f) => R.colorOf(s[centre(f)]);
+  const home = (s, n) => { const has = R.spot(n).map((k) => R.colorOf(s[k])); return [...n].every((f) => has.includes(face(s, f))); };
+  for (let i = 0; i < 400; i++) {
+    let s = D.start(), n = 0; const first = s;
+    if (R.cornersHome(s)) continue;
+    while (!R.cornersHome(s)) {
+      assert.ok(++n <= 3, 'quá 3 lần');
+      if (spots.some((k) => home(s, k))) while (!home(s, 'UFR')) s = R.apply(s, 'y'); // như lời bài học
+      s = R.apply(s, weave);
+    }
+    seen[n] = 1;
+    const m = D.solve(first); assert.ok(R.cornersHome(R.apply(first, m)));
+    assert.equal(R.lessonOf('lbl', { key: 'ycorners', moves: m }).case, spots.some((k) => home(first, k)) ? 'g-one' : 'g-none');
+  }
+  assert.deepEqual(Object.keys(seen), ['1', '2', '3']);
 });
 test('thẻ ca viết bằng tên cụm: đọc ngược lại đúng từng nước, cụm lặp gộp lại, không có nước triệt tiêu nhau', () => {
   const lbl = R.learned('lbl', 'ycross'), say = (a, only) => R.spell(R.parse(a), only).map((h) => h.text + (h.times > 1 ? ' ×' + h.times : '')).join(' ');
