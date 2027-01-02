@@ -371,8 +371,8 @@
       step('cross', 'Chữ thập trắng', 'Đưa từng cạnh trắng xuống đáy, mặt bên khớp với tâm. Xong cạnh nào giữ nguyên cạnh đó.', crossByEdge(s));
       step('corners', '4 góc trắng', "Đưa góc lên ngay trên ô của nó rồi lặp R U R' U' đến khi vào đúng.", firstCorners(s));
       step('middle', 'Tầng giữa', 'Tìm cạnh không có màu vàng ở tầng trên, khớp với tâm rồi đẩy sang phải hoặc trái.', middleEdges(s));
-      step('ycross', 'Chữ thập vàng', "Mở bằng F, làm R U R' U' một hoặc hai lần, rồi đóng bằng F'. Chỉ có tâm thì làm lần lượt cả hai.", macro(s, AUF, [A.line, A.line2], topCross));
-      step('yedges', 'Khớp cạnh vàng', "Dùng R U R' U R U2 R' để đổi chỗ các cạnh tới khi khớp hết tâm.", macro(s, ROT, [A.sune], edgesMatch));
+      step('ycross', 'Chữ thập vàng - mặt trên', "Mở bằng F, làm R U R' U' một hoặc hai lần, rồi đóng bằng F'. Chỉ có tâm thì làm lần lượt cả hai.", macro(s, AUF, [A.line, A.line2], topCross));
+      step('yedges', 'Chữ thập vàng - mặt bên', "Dùng R U R' U R U2 R' để đổi chỗ các cạnh tới khi khớp hết tâm.", macro(s, ROT, [A.sune], edgesMatch));
       step('ycorners', 'Đặt góc vàng', "Dùng U R U' L' U R' U' L (Đan) hoặc làm ngược lại (Gỡ) để đưa 4 góc về đúng chỗ, chưa cần đúng chiều.", macro(s, ROT, [A.corners, A.cornersBack], cornersHome));
       step('twist', 'Xoay góc vàng', "Lặp R' D' R D cho từng góc, chỉ xoay U để đổi góc. Đừng xoay cả khối.", twistCorners(s));
       return stages;

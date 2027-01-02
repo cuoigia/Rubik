@@ -116,12 +116,12 @@
           cases: [{ ...c('m-right', 'Đẩy sang phải', R.EDGE_RIGHT, 'Rút, xoay cả khối qua trái, rồi Lui'), after: ['y'] }, { ...c('m-left', 'Đẩy sang trái', R.EDGE_LEFT, 'Lui, xoay cả khối qua phải, rồi Rút'), after: ["y'"] }],
         },
         {
-          id: 'ycross', look: 'edges', title: 'Chữ thập vàng', diagram: 'top', mask: mask.ycross, goal: 'ycross',
+          id: 'ycross', look: 'edges', title: 'Chữ thập vàng - mặt trên', diagram: 'top', mask: mask.ycross, goal: 'ycross',
           text: ["Chỉ nhìn 4 cạnh vàng ở mặt trên, kệ các góc. Cả ba hình đều mở bằng F và đóng bằng F', chỉ khác số lần làm Vẫy ở giữa. Chỉ có tâm thì làm lần lượt cả hai hình kia.", 'Cầm chữ L ở góc sau bên trái, đường thẳng nằm ngang.'],
           cases: [c('y-line', 'Đường ngang', A.line, 'Vẫy 1 lần'), c('y-L', 'Chữ L', A.line2, 'Vẫy 2 lần'), c('y-dot', 'Chỉ có tâm', `${A.line} U2 ${A.line2}`, 'Làm Đường ngang, xoay U2, rồi làm Chữ L')],
         },
         {
-          id: 'yedges', look: 'edges', title: 'Khớp cạnh vàng', diagram: 'place', mask: mask.yedges, goal: 'yedges',
+          id: 'yedges', look: 'edges', title: 'Chữ thập vàng - mặt bên', diagram: 'place', mask: mask.yedges, goal: 'yedges',
           text: ['Xoay U để tìm vị trí có nhiều cạnh khớp tâm nhất. Luôn có ít nhất 2 cạnh khớp.', 'Hai cạnh khớp nằm kề nhau: cầm chúng ở phía sau và bên phải, làm công thức rồi xoay U. Nằm đối nhau: làm công thức một lần để đưa về trường hợp kề.'],
           cases: [c('e-adj', 'Hai cạnh kề đã khớp', A.sune + ' U'), c('e-opp', 'Hai cạnh đối đã khớp', `${A.sune} U y2 ${A.sune}`, 'Làm 2 lần')],
         },
