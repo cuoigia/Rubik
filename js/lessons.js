@@ -128,7 +128,7 @@
         {
           id: 'ycorners', look: 'corners', title: 'Đặt góc vàng', diagram: 'place', goal: 'solved',
           text: ['Tìm góc đã ở đúng chỗ, tức là ba màu của nó trùng ba tâm xung quanh, chưa cần đúng chiều. Cầm góc đó ở trước bên phải.', "Ba góc còn lại chạy vòng. Nhìn góc ở trước bên trái: nếu chỗ của nó ở chéo góc, tức là sau bên phải, thì làm Đan. Nếu chỗ của nó ở thẳng phía sau, tức là sau bên trái, thì làm Gỡ.", "Chưa góc nào đúng chỗ thì cầm mặt nào ở trước cũng được, làm Đan một lần. Sẽ có đúng một góc về chỗ, đưa nó về trước bên phải rồi nhìn lại như trên."],
-          cases: [c('g-one', 'Đi vòng xuôi', A.corners, "Góc trước trái cần đi chéo ra sau bên phải"), c('g-back', 'Đi vòng ngược', A.cornersBack, "Góc trước trái cần đi thẳng ra sau. Chưa thuộc Gỡ thì làm Đan 2 lần"), c('g-none', 'Chưa góc nào đúng', `${A.corners} y' ${A.corners}`, "Đan, đưa góc vừa đúng về trước bên phải, rồi làm tiếp")],
+          cases: [c('g-one', 'Một góc đúng, góc trái đi chéo', A.corners, "Góc trước trái cần đi chéo ra sau bên phải"), c('g-back', 'Một góc đúng, góc trái đi thẳng', A.cornersBack, "Góc trước trái cần đi thẳng ra sau. Chưa thuộc Gỡ thì làm Đan 2 lần"), c('g-none', 'Chưa góc nào đúng', `${A.corners} y' ${A.corners}`, "Đan, đưa góc vừa đúng về trước bên phải, rồi làm tiếp")],
         },
         {
           id: 'twist', title: 'Xoay góc vàng', diagram: 'top', goal: 'solved',

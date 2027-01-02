@@ -301,23 +301,32 @@
   R.diagram = function (state, kind, mask, look) {
     if (kind === 'left') return R.diagram(R.apply(state, "y'"), 'iso', mask); // mặt trái quay ra phía nhìn thấy
     if (kind === 'place') {
-      // Viên nào đã đúng chỗ (dấu tích), viên nào chưa (dấu nhân), góc trước trái cần đi đâu (mũi tên). Không dùng màu vì màu nào cũng cùng một cách làm.
+      // Viên nào đã đúng chỗ (dấu tích), viên nào chưa (dấu nhân), góc trước trái cần đi đâu (mũi tên). Viên cần nhìn để xám vì màu nào cũng cùng một cách làm; các ô khác tô màu như khối thật.
+      // Khối nhìn từ trên, hơi lệch phải: xoay 25°, ngả 55°
       // Chỗ đúng tính theo các tâm đang nằm đâu, vì thế mẫu có thể đã xoay cả khối
       const centres = R.facelets.map((f, i) => ({ f, was: R.facelets[state[i]].pos })).filter(({ f }) => f.pos.filter((v) => v).length === 1);
       const place = (pos) => [0, 1, 2].map((k) => centres.reduce((sum, { f, was }) => sum + (was.some((v, j) => v && v === pos[j]) ? f.pos[k] : 0), 0));
       const cells = R.facelets.map((f, i) => ({ f, i })).filter(({ f }) => f.face === 'U').map(({ f, i }) => {
         const [x, , z] = f.pos, home = place(R.facelets[state[i]].pos);
-        return { x, z, home, on: seen(look, f.pos), mid: !x && !z, ok: home.every((v, k) => v === f.pos[k]) };
+        return { i, x, z, home, on: seen(look, f.pos), mid: !x && !z, ok: home.every((v, k) => v === f.pos[k]) };
       });
+      const rest = (c, i) => (look === 'edges' && c.x && c.z ? '#3d424e' : COLORS[R.colorOf(state[i])]); // khi khớp cạnh, góc không liên quan
       const at = cells.find((c) => c.x === -1 && c.z === 1), go = look === 'corners' && !at.ok && cells.some((c) => c.on && !c.mid && c.ok);
       const mark = (c) => (c.ok ? `<path d="M${c.x - 0.24} ${c.z + 0.02}l.17.18.31-.38" stroke="#0b7a3b"/>` : go ? '' : `<path d="M${c.x - 0.18} ${c.z - 0.18}l.36.36m0-.36l-.36.36" stroke="#8a2b2f"/>`);
-      let out = cells.map((c) => `<rect x="${c.x - 0.45}" y="${c.z - 0.45}" width=".9" height=".9" rx=".12" fill="${c.mid ? COLORS.U : c.on ? '#b9bec9' : '#3d424e'}"/>${c.on && !c.mid ? mark(c) : ''}`).join('');
+      let out = cells.map((c) => `<rect x="${c.x - 0.45}" y="${c.z - 0.45}" width=".9" height=".9" rx=".12" fill="${c.on && !c.mid ? '#b9bec9' : rest(c, c.i)}"/>${c.on && !c.mid ? mark(c) : ''}`).join('');
       if (go) {
         const dx = at.home[0] - at.x, dz = at.home[2] - at.z, n = Math.hypot(dx, dz), u = dx / n, v = dz / n, ex = at.home[0] + u * 0.2, ez = at.home[2] + v * 0.2;
         const d = `M${at.x} ${at.z}L${ex.toFixed(2)} ${ez.toFixed(2)}M${(ex - u * 0.5 - v * 0.4).toFixed(2)} ${(ez - v * 0.5 + u * 0.4).toFixed(2)}L${ex.toFixed(2)} ${ez.toFixed(2)}L${(ex - u * 0.5 + v * 0.4).toFixed(2)} ${(ez - v * 0.5 - u * 0.4).toFixed(2)}`;
         out += `<path d="${d}" stroke="#15171c" stroke-width=".42"/><path d="${d}" stroke="#fff"/><circle cx="${at.x}" cy="${at.z}" r=".2" fill="#fff" stroke="#15171c" stroke-width=".1"/>`;
       }
-      return `<svg viewBox="-2.05 -2.05 4.1 4.1" aria-hidden="true" fill="none" stroke-width=".2" stroke-linecap="round" stroke-linejoin="round"><rect x="-1.56" y="-1.56" width="3.12" height="3.12" rx=".2" fill="#15171c"/>${out}</svg>`;
+      const [ca, sa, cb, sb] = [0.906, 0.423, 0.574, 0.819], flat = (a) => a.map((v) => v.toFixed(3)).join(' ');
+      const sides = R.facelets.map((f, i) => {
+        if (!'FR'.includes(f.face)) return '';
+        const [x, y, z] = f.pos, top = y === 1, lit = top && seen(look, f.pos);
+        return `<rect x="${(f.face === 'F' ? x : -z) - 0.45}" y="${-y - 0.45}" width=".9" height=".9" rx=".12" fill="${lit ? '#b9bec9' : top ? rest({ x, z }, i) : COLORS[R.colorOf(state[i])]}" data-f="${f.face}"/>`;
+      });
+      const face = (n) => sides.filter((s) => s.includes(`data-f="${n}"`)).join('').replace(/ data-f="."/g, ''), plate = '<rect x="-1.54" y="-1.54" width="3.08" height="3.08" rx=".12" fill="#15171c"/>';
+      return `<svg class="big" viewBox="-2.1 -2.55 4.2 5.1" aria-hidden="true" fill="none" stroke-width=".24" stroke-linecap="round" stroke-linejoin="round"><g transform="matrix(${flat([ca, sa * sb, 0, cb, -1.5 * sa, 1.5 * ca * sb])})">${plate}${face('F')}</g><g transform="matrix(${flat([sa, -ca * sb, 0, cb, 1.5 * ca, 1.5 * sa * sb])})">${plate}${face('R')}</g><g transform="matrix(${flat([ca, sa * sb, -sa, ca * sb, 0, -1.5 * cb])})">${plate}${out}</g></svg>`;
     }
     if (kind === 'six') {
       // Mặt trên và hai cạnh đáy trước, sau: cạnh sai chiều tô đậm
