@@ -148,7 +148,7 @@ const parts = {
   // Khối chỉ còn OLL, PLL: mở đúng thẻ
   const late = await p.evaluate(() => Rubik.colorsOf(Rubik.apply(Rubik.solved(), Rubik.invert("R U R' U R U2 R'"))));
   await p.click('.bar [data-own="1"]'); await dye(late); await p.click('[data-act=check]'); await p.click('[data-plan=cfop]'); await idle(); await p.click('[data-lesson]'); await p.waitForTimeout(400);
-  assert.ok(p.url().endsWith('#learn')); assert.match(await p.textContent('.case.on code'), /R U R' U R U2 R'/);
+  assert.ok(p.url().endsWith('#learn')); assert.match(await p.textContent('.case.on code'), /^Cá$/);
   // Cuối bước có dấu hiệu xong và nút sang bước sau
   const at = await p.textContent('.shead[aria-expanded=true]'); assert.ok((await p.textContent('.fin')).length > 30); await p.click('[data-next]'); await p.waitForTimeout(400); assert.notEqual(await p.textContent('.shead[aria-expanded=true]'), at);
   },

@@ -79,3 +79,15 @@ test('đặt góc vàng: dấu hiệu chọn Đan hay Gỡ, và thế chưa góc
   let s = R.caseState(of('g-none')); while (R.colorOf(s[22]) !== R.colorOf(22)) s = R.apply(s, 'y');
   assert.ok(spots.every((g) => where(s, g) !== g), 'chưa góc nào đúng');
 });
+test('thẻ ca viết bằng tên cụm: đọc ngược lại đúng từng nước, cụm lặp gộp lại, không có nước triệt tiêu nhau', () => {
+  const lbl = R.learned('lbl', 'ycross'), say = (a, only) => R.spell(R.parse(a), only).map((h) => h.text + (h.times > 1 ? ' ×' + h.times : '')).join(' ');
+  assert.equal(say("F R U R' U' R U R' U' F'", lbl), "F Vẫy ×2 F'");
+  assert.equal(say("R U' R' U R U R'"), "Nhấc(U') U Nhấc"); assert.equal(say("F' U F"), 'Hé(U)'); assert.equal(say("R' F R2 U' R'"), "Gõ + Nhấc(U')");
+  const mean = {}; // cùng tên thì luôn cùng dãy nước
+  for (const f of R.FLOWS) for (const s of f.steps) for (const c of s.cases) {
+    const a = R.parse(c.alg), sp = R.spell(a, R.learned(f.id, s.id));
+    assert.deepEqual(sp.flatMap((h) => Array(h.times).fill(h.moves)).join(' '), a.join(' '), c.id);
+    for (const h of sp) if (h.chunk) { const k = h.moves.replace(/2'/g, '2'); assert.equal(mean[h.text] = mean[h.text] || k, k, h.text); }
+    assert.equal(R.simplify(c.alg).length, a.length, `${f.id} ${c.id}: ${c.alg}`);
+  }
+});

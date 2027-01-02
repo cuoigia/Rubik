@@ -232,6 +232,8 @@
   const chunksOf = (tokens, g) => R.chunks(tokens, g.from, g.to, (player || {}).only);
   /** Công thức dạng chữ, mỗi cụm đã học được khoanh lại. */
   const algHtml = (tokens, only) => R.chunks(tokens, 0, tokens.length, only).map((h) => { const s = esc(tokens.slice(h.from, h.to).join(' ')); return h.name ? `<span class="ch" title="${esc(trName(h.name))}">${s}</span>` : s; }).join(' ');
+  /** Công thức trên thẻ ca: cụm đã học viết bằng tên, rê chuột thấy từng nước. */
+  const spellHtml = (tokens, only) => R.spell(tokens, only).map((h) => (h.chunk ? `<span class="ch" title="${esc(h.moves)}">${esc(h.text)}${h.times > 1 ? ` ×${h.times}` : ''}</span>` : esc(h.text))).join(' ');
   /** Nước thứ i có kết thúc một cụm không: xem mẫu sẽ ngắt nhịp ở đó. */
   const endsChunk = (p, i) => (p.intent ? p.intent.phases : [{ from: 0, to: p.tokens.length }]).some((g) => i > g.from && i <= g.to && chunksOf(p.tokens, g).some((h) => h.name ? i === h.to || i === h.from : false));
   function renderPlayer() {
@@ -247,7 +249,7 @@
     const cell = (t, i) => `<button type="button" data-i="${i}" class="${i < player.i ? 'done' : i === player.i ? 'now' : ''}" ${i === player.i ? 'aria-current="step"' : ''}>${player.covered && i >= player.i ? '?' : t}</button>`;
     // Mỗi cụm là một việc: nhãn cho biết các nước đó để làm gì
     const parts = player.intent ? player.intent.phases : [{ from: 0, to: player.tokens.length, label: '' }];
-    list.innerHTML = parts.map((g) => `<li class="${player.i >= g.to ? 'past' : player.i >= g.from ? 'on' : ''}">${g.label ? `<small>${g.label}</small>` : ''}<div>${chunksOf(player.tokens, g).map((h) => { const cells = player.tokens.slice(h.from, h.to).map((t, k) => cell(t, h.from + k)).join(''); return h.name && !player.covered ? `<span class="chunk ${player.i >= h.from && player.i < h.to ? 'on' : ''}"><span>${cells}</span><em>${trName(h.name)}</em></span>` : cells; }).join('')}</div></li>`).join('');
+    list.innerHTML = parts.map((g) => `<li class="${player.i >= g.to ? 'past' : player.i >= g.from ? 'on' : ''}">${g.label ? `<small>${g.label}</small>` : ''}<div>${chunksOf(player.tokens, g).map((h) => { const cells = player.tokens.slice(h.from, h.to).map((t, k) => cell(t, h.from + k)).join(''); return h.name && !player.covered ? `<span class="chunk ${player.i >= h.from && player.i < h.to ? 'on' : ''}"><span>${cells}</span><em>${esc(R.chunkLabel(h))}</em></span>` : cells; }).join('')}</div></li>`).join('');
     const now = list.querySelector('.now');
     if (now) { const a = now.getBoundingClientRect(), b = list.getBoundingClientRect(); list.scrollLeft += a.left - b.left - b.width / 2 + 20; list.scrollTop += a.top - b.top - 44; }
     $('play').textContent = playing ? tr('Dừng') : player.i && player.i < player.tokens.length ? tr('Chạy tiếp') : tr('Xem mẫu');
@@ -376,7 +378,7 @@
         steps += '</div>';
         const card = (c) => {
           const m = maskOf(s, c), pic = R.diagram(c.track ? R.solved() : c.from ? R.apply(R.solved(), c.alg) : R.caseState(c), isTrigger(c) ? 'iso' : s.diagram, m);
-          return `<div class="case" data-id="${c.id}"><button type="button" data-case="${c.id}">${pic}<b>${esc(trName(c.name))}</b><small>${s.fresh && s.fresh.includes(c.name) ? `<i class="new">${tr('Mới')}</i>` : ''}${esc(noteOf(c))}</small>${c.alg !== c.name ? `<code>${algHtml(R.parse(c.alg), onlyFor(s, c))}</code>` : ''}</button><button type="button" class="tick" data-tick="${c.id}" aria-pressed="${!!store.known[c.id]}" aria-label="${esc(tr('Đánh dấu đã thuộc {x}', { x: trName(c.name) }))}"></button></div>`;
+          return `<div class="case" data-id="${c.id}"><button type="button" data-case="${c.id}">${pic}<b>${esc(trName(c.name))}</b><small>${s.fresh && s.fresh.includes(c.name) ? `<i class="new">${tr('Mới')}</i>` : ''}${esc(noteOf(c))}</small>${c.alg !== c.name ? `<code>${(isTrigger(c) ? algHtml : spellHtml)(R.parse(c.alg), onlyFor(s, c))}</code>` : ''}</button><button type="button" class="tick" data-tick="${c.id}" aria-pressed="${!!store.known[c.id]}" aria-label="${esc(tr('Đánh dấu đã thuộc {x}', { x: trName(c.name) }))}"></button></div>`;
         };
         let group = null, cards = '';
         for (const c of s.cases) {

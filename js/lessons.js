@@ -97,7 +97,7 @@
       ],
     },
     {
-      id: 'lbl', teach: ['Nhấc', 'Vẫy', 'Rút', 'Cá', 'Giơ', 'Lui', 'Múc', 'Đan', 'Gỡ'], name: 'Từng tầng', moves: 147, time: '1,5 đến 3 phút',
+      id: 'lbl', teach: ['Nhấc', 'Vẫy', 'Rút', 'Cá', 'Giơ', 'Lui', 'Múc', 'Đan', 'Gỡ'], name: 'Từng tầng', moves: 145, time: '1,5 đến 3 phút',
       intro: 'Giải từ tầng trắng lên tầng vàng. Ít thứ phải nhớ, đổi lại phải xoay nhiều.',
       steps: [
         {
@@ -117,8 +117,8 @@
         },
         {
           id: 'ycross', title: 'Chữ thập vàng', diagram: 'top', mask: mask.ycross, goal: 'ycross',
-          text: ['Chỉ nhìn 4 cạnh vàng ở mặt trên, kệ các góc. Một công thức dùng cho cả ba hình: chấm thành chữ L, chữ L thành đường ngang, đường ngang thành chữ thập.', 'Cầm chữ L ở góc sau bên trái, đường thẳng nằm ngang.'],
-          cases: [c('y-line', 'Đường ngang', A.line, 'Làm 1 lần'), c('y-L', 'Chữ L', rep(A.line, 2), 'Làm 2 lần'), c('y-dot', 'Chỉ có tâm', `${A.line} U2 ${A.line} ${A.line}`, 'Làm 3 lần, sau lần đầu xoay U2 để đặt lại chữ L')],
+          text: ["Chỉ nhìn 4 cạnh vàng ở mặt trên, kệ các góc. Cả ba hình đều mở bằng F và đóng bằng F', chỉ khác số lần làm Vẫy ở giữa. Chỉ có tâm thì làm lần lượt cả hai hình kia.", 'Cầm chữ L ở góc sau bên trái, đường thẳng nằm ngang.'],
+          cases: [c('y-line', 'Đường ngang', A.line, 'Vẫy 1 lần'), c('y-L', 'Chữ L', A.line2, 'Vẫy 2 lần'), c('y-dot', 'Chỉ có tâm', `${A.line} U2 ${A.line2}`, 'Làm Đường ngang, xoay U2, rồi làm Chữ L')],
         },
         {
           id: 'yedges', title: 'Khớp cạnh vàng', diagram: 'pll', mask: mask.yedges, goal: 'yedges',
@@ -347,8 +347,8 @@
     f.steps.unshift({
       id: 'tri', title: 'Cụm tay', diagram: 'iso', fresh: f.after ? f.teach : [], cases: R.TRIGGERS.filter((c) => need.has(c.name)),
       text: [
-        ...(f.after ? [] : ['Cụm tay là đoạn ngắn gặp lại trong nhiều công thức. Tập ở đây tới khi tay tự chạy, rồi nhớ công thức dài bằng tên cụm. Ở các bước sau, cụm nằm trong công thức nào cũng được khoanh lại và ghi tên.', 'Mỗi nhà đi từ cụm con tới cụm cha: thuộc cụm đầu rồi thì các cụm sau chỉ thêm một hai nước.']), // các mức sau đã đọc ở Từng tầng
-        ...(!f.after ? [] : [f.teach.length ? 'Đây là tất cả cụm mà mức này dùng. Cụm có nhãn Mới là chưa gặp ở mức trước, các cụm còn lại để ôn.' : 'Mức này không có cụm mới. Đây là các cụm sẽ gặp lại.']),
+        ...(f.after ? [] : ['Cụm tay là đoạn ngắn gặp lại trong nhiều công thức. Tập ở đây tới khi tay tự chạy, rồi nhớ công thức dài bằng tên cụm. Ở các bước sau, công thức trên thẻ được viết bằng tên cụm, còn từng nước nằm ở hàng dưới khối 3D.', 'Mỗi nhà đi từ cụm con tới cụm cha: thuộc cụm đầu rồi thì các cụm sau chỉ thêm một hai nước.']), // các mức sau đã đọc ở Từng tầng
+        ...(!f.after ? [] : [f.teach.length ? 'Đây là tất cả cụm mà mức này dùng. Cụm có nhãn Mới là chưa gặp ở mức trước, các cụm còn lại để ôn.' : 'Mức này không có cụm mới. Đây là các cụm sẽ gặp lại.', "(U') sau tên cụm nghĩa là đổi nước ở giữa thành U'. Ví dụ R U R' đổi thành R U' R'."]),
         ...(f.teach.includes('Quạt') ? ['Quạt và Rìu mở đầu bằng r, tức là xoay lớp phải cùng với lớp giữa. Bước 1 nói kỹ về ký hiệu này.'] : []),
       ],
     });
