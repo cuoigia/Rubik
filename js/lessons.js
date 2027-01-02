@@ -116,19 +116,19 @@
           cases: [{ ...c('m-right', 'Đẩy sang phải', R.EDGE_RIGHT, 'Rút, xoay cả khối qua trái, rồi Lui'), after: ['y'] }, { ...c('m-left', 'Đẩy sang trái', R.EDGE_LEFT, 'Lui, xoay cả khối qua phải, rồi Rút'), after: ["y'"] }],
         },
         {
-          id: 'ycross', title: 'Chữ thập vàng', diagram: 'top', mask: mask.ycross, goal: 'ycross',
+          id: 'ycross', look: 'edges', title: 'Chữ thập vàng', diagram: 'top', mask: mask.ycross, goal: 'ycross',
           text: ["Chỉ nhìn 4 cạnh vàng ở mặt trên, kệ các góc. Cả ba hình đều mở bằng F và đóng bằng F', chỉ khác số lần làm Vẫy ở giữa. Chỉ có tâm thì làm lần lượt cả hai hình kia.", 'Cầm chữ L ở góc sau bên trái, đường thẳng nằm ngang.'],
           cases: [c('y-line', 'Đường ngang', A.line, 'Vẫy 1 lần'), c('y-L', 'Chữ L', A.line2, 'Vẫy 2 lần'), c('y-dot', 'Chỉ có tâm', `${A.line} U2 ${A.line2}`, 'Làm Đường ngang, xoay U2, rồi làm Chữ L')],
         },
         {
-          id: 'yedges', title: 'Khớp cạnh vàng', diagram: 'pll', mask: mask.yedges, goal: 'yedges',
+          id: 'yedges', look: 'edges', title: 'Khớp cạnh vàng', diagram: 'pll', mask: mask.yedges, goal: 'yedges',
           text: ['Xoay U để tìm vị trí có nhiều cạnh khớp tâm nhất. Luôn có ít nhất 2 cạnh khớp.', 'Hai cạnh khớp nằm kề nhau: cầm chúng ở phía sau và bên phải, làm công thức rồi xoay U. Nằm đối nhau: làm công thức một lần để đưa về trường hợp kề.'],
           cases: [c('e-adj', 'Hai cạnh kề đã khớp', A.sune + ' U'), c('e-opp', 'Hai cạnh đối đã khớp', `${A.sune} U y2 ${A.sune}`, 'Làm 2 lần')],
         },
         {
           id: 'ycorners', title: 'Đặt góc vàng', diagram: 'pll', goal: 'solved',
           text: ['Tìm góc đã ở đúng chỗ, tức là ba màu của nó trùng ba tâm xung quanh, chưa cần đúng chiều. Cầm góc đó ở trước bên phải.', "Ba góc còn lại chạy vòng. Nhìn góc ở trước bên trái: nếu chỗ của nó ở chéo góc, tức là sau bên phải, thì làm Đan. Nếu chỗ của nó ở thẳng phía sau, tức là sau bên trái, thì làm Gỡ.", "Chưa góc nào đúng chỗ thì cầm mặt nào ở trước cũng được, làm Đan một lần. Sẽ có đúng một góc về chỗ, đưa nó về trước bên phải rồi nhìn lại như trên."],
-          cases: [c('g-one', 'Đi vòng xuôi', A.corners, "Góc trước trái cần đi chéo ra sau bên phải"), c('g-back', 'Đi vòng ngược', A.cornersBack, "Góc trước trái cần đi thẳng ra sau. Chưa thuộc Gỡ thì làm Đan 2 lần"), c('g-none', 'Chưa góc nào đúng', `${A.corners} y' ${A.corners}`, "Đan, đưa góc vừa đúng về trước bên phải, rồi làm tiếp")],
+          cases: [c('g-one', 'Đi vòng xuôi', A.corners, "Góc trước trái cần đi chéo ra sau bên phải", { look: ['UBL', 'UBR'] }), c('g-back', 'Đi vòng ngược', A.cornersBack, "Góc trước trái cần đi thẳng ra sau. Chưa thuộc Gỡ thì làm Đan 2 lần", { look: ['UBL', 'UBR'] }), c('g-none', 'Chưa góc nào đúng', `${A.corners} y' ${A.corners}`, "Đan, đưa góc vừa đúng về trước bên phải, rồi làm tiếp")],
         },
         {
           id: 'twist', title: 'Xoay góc vàng', diagram: 'top', goal: 'solved',
@@ -157,7 +157,7 @@
           ],
         },
         {
-          id: 'eoll', title: 'OLL cạnh', diagram: 'top', mask: mask.ycross, goal: 'ycross',
+          id: 'eoll', look: 'edges', title: 'OLL cạnh', diagram: 'top', mask: mask.ycross, goal: 'ycross',
           text: ['Tạo chữ thập vàng chỉ trong một lần nhìn. Chữ L nay có công thức riêng với f (hai lớp trước), không phải lặp nữa.'],
           cases: [c('2e-line', 'Đường ngang', A.line), c('2e-L', 'Chữ L', A.hook), c('2e-dot', 'Chỉ có tâm', `${A.line} ${A.hook}`, 'Hai công thức nối nhau')],
         },
@@ -167,7 +167,7 @@
           cases: [oll(27, 'Sune'), oll(26, 'Antisune'), oll(21, 'Chữ H'), oll(22, 'Pi'), oll(23, 'Đèn pha'), oll(24, 'Chữ T'), oll(25, 'Nơ')],
         },
         {
-          id: 'cpll', title: 'PLL góc', diagram: 'pll', goal: 'solved',
+          id: 'cpll', look: 'corners', title: 'PLL góc', diagram: 'pll', goal: 'solved',
           text: ['Nhìn hai góc trên cùng một mặt bên. Nếu có mặt mà hai góc cùng màu, cầm mặt đó bên trái và làm T perm. Không có mặt nào như thế thì làm Y perm.', "Khi hai cụm dính nhau, hai nước giống nhau ở chỗ nối được viết gộp: R' rồi R' thành R2."],
           cases: [pll('T', '', 'Có một cặp góc cùng màu'), pll('Y', '', 'Không có cặp nào')],
         },
@@ -226,7 +226,7 @@
           ],
         },
         {
-          id: 'coll42', title: 'COLL, 40 trường hợp', diagram: 'pll', mask: mask.coll, goal: 'coll',
+          id: 'coll42', look: 'corners', title: 'COLL, 40 trường hợp', diagram: 'pll', mask: mask.coll, goal: 'coll',
           text: ['Khi đã có chữ thập vàng, COLL vừa lật vừa đưa 4 góc về đúng chỗ. Sau đó chỉ còn 4 cạnh, tức là Ua, Ub, H, Z hoặc xong luôn, đều là những ca PLL dễ nhìn nhất.', 'Nhận hình như OLL góc trước, rồi so màu mặt bên của các góc để biết là ca nào. Học theo thứ tự chữ H, Pi, đèn pha, chữ T, nơ. Nhóm Sune và Antisune để sau cùng, nhiều người bỏ qua vì OLL của chúng vốn đã rất nhanh.'],
           cases: R.COLL,
         },
@@ -248,12 +248,12 @@
           cases: [c('xr-3', 'Ba nước vào ô trước', "R U R'"), c('xr-pair', 'Cặp đã ghép sẵn', "U R U' R'"), c('xr-back', 'Ba nước vào ô sau', "R' U' R"), c('xr-dr', 'Chỉ còn cạnh đáy', "R2 U' M2 U r2", 'Cạnh đang nằm ở đáy phía trước')],
         },
         {
-          id: 'rx-co', title: 'Lật 4 góc', diagram: 'top', mask: mask.cmll, goal: 'rxco',
+          id: 'rx-co', look: 'corners', title: 'Lật 4 góc', diagram: 'top', mask: mask.cmll, goal: 'rxco',
           text: ['Chỉ nhìn 4 góc ở mặt trên, kệ các cạnh. Có 7 hình, dùng chung công thức với OLL góc của CFOP cơ bản.', 'Cạnh vàng có thể đang nằm lung tung, đó là chuyện bình thường ở Roux.'],
           cases: [27, 26, 21, 22, 23, 24, 25].map((n, i) => ({ ...oll(n, ['Sune', 'Antisune', 'Chữ H', 'Pi', 'Đèn pha', 'Chữ T', 'Nơ'][i]), id: 'rx-oll' + n })),
         },
         {
-          id: 'rx-cp', title: 'Đổi chỗ 4 góc', diagram: 'pll', mask: mask.cmll, goal: 'rxcp',
+          id: 'rx-cp', look: 'corners', title: 'Đổi chỗ 4 góc', diagram: 'pll', mask: mask.cmll, goal: 'rxcp',
           text: ['Nhìn hai góc trên cùng một mặt bên. Nếu có mặt mà hai góc cùng màu, cầm mặt đó bên trái và làm T perm. Không có mặt nào như thế thì làm Y perm.', "Khi hai cụm dính nhau, hai nước giống nhau ở chỗ nối được viết gộp: R' rồi R' thành R2."],
           cases: [{ ...pll('T', '', 'Có một cặp góc cùng màu'), id: 'rx-pllT' }, { ...pll('Y', '', 'Không có cặp nào'), id: 'rx-pllY' }],
         },
@@ -277,12 +277,12 @@
       intro: 'Hai khối và các cạnh cuối vẫn làm như bản cơ bản. Cái mới là CMLL: cả 4 góc xong chỉ bằng một công thức thay vì hai, bớt khoảng 10 nước.',
       steps: [
         {
-          id: 'cmll1', title: 'CMLL phần 1', diagram: 'pll', mask: mask.cmll, goal: 'rxcp',
+          id: 'cmll1', look: 'corners', title: 'CMLL phần 1', diagram: 'pll', mask: mask.cmll, goal: 'rxcp',
           text: ['CMLL vừa lật vừa đưa 4 góc về đúng chỗ. Có 42 trường hợp, chia làm hai phần, học dần từng nhóm. Ca nào chưa thuộc thì cứ làm hai công thức như cũ.', 'Nhận hình góc vàng trước, rồi so màu mặt bên của các góc. Cạnh có thể đang nằm lung tung, không cần nhìn tới.', 'Công thức được phép xáo các cạnh nên nhiều ca ngắn hơn COLL. Ca nào trùng với công thức đã học hoặc với COLL thì trên thẻ có ghi.'],
           cases: CMLL.slice(0, 18),
         },
         {
-          id: 'cmll2', title: 'CMLL phần 2', diagram: 'pll', mask: mask.cmll, goal: 'rxcp',
+          id: 'cmll2', look: 'corners', title: 'CMLL phần 2', diagram: 'pll', mask: mask.cmll, goal: 'rxcp',
           text: ['Bốn hình còn lại: chữ T, nơ, Sune và Antisune. Hai nhóm cuối khó phân biệt nhất, nên để sau khi mắt đã quen.'],
           cases: CMLL.slice(18),
         },

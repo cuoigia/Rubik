@@ -149,6 +149,12 @@ const parts = {
   const late = await p.evaluate(() => Rubik.colorsOf(Rubik.apply(Rubik.solved(), Rubik.invert("R U R' U R U2 R'"))));
   await p.click('.bar [data-own="1"]'); await dye(late); await p.click('[data-act=check]'); await p.click('[data-plan=cfop]'); await idle(); await p.click('[data-lesson]'); await p.waitForTimeout(400);
   assert.ok(p.url().endsWith('#learn')); assert.match(await p.textContent('.case.on code'), /^Cá$/);
+  // Hình nhỏ: chữ thập vàng chỉ tô cạnh và tâm, và không hai thẻ nào trong một bước trông giống nhau
+  const pics = await p.evaluate(() => { const R = Rubik, yellow = (c, s) => (R.diagram(R.caseState(c), s.diagram, null, c.look || s.look).match(/<rect/g) || []).length, out = { rects: [], same: [] };
+    for (const f of R.FLOWS) for (const s of f.steps) { if (s.look === 'edges' && s.diagram === 'top') for (const c of s.cases) out.rects.push(yellow(c, s));
+      if (!['top', 'pll'].includes(s.diagram)) continue; const seen = {}; for (const c of s.cases) { const m = c.mask || s.mask, d = R.diagram(R.caseState(c), s.diagram, m ? new Set(m) : null, c.look || s.look); if (seen[d]) out.same.push(`${s.id}: ${seen[d]} = ${c.name}`); seen[d] = c.name; } }
+    return out; });
+  assert.deepEqual(pics.rects, Array(6).fill(10)); assert.deepEqual(pics.same, []);
   // Cuối bước có dấu hiệu xong và nút sang bước sau
   const at = await p.textContent('.shead[aria-expanded=true]'); assert.ok((await p.textContent('.fin')).length > 30); await p.click('[data-next]'); await p.waitForTimeout(400); assert.notEqual(await p.textContent('.shead[aria-expanded=true]'), at);
   },

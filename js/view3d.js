@@ -296,7 +296,9 @@
 
   /* Hình nhỏ cho thẻ trường hợp */
   const pal = (id, mask) => (!mask || mask.has(id) ? COLORS[R.colorOf(id)] : '#b9bec9');
-  R.diagram = function (state, kind, mask) {
+  // look: phần cần nhìn để nhận ra hình ở tầng trên: 'edges', 'corners' hoặc danh sách ô bỏ qua. Phần còn lại tô tối, không vẽ vạch bên.
+  const seen = (look, [x, , z]) => !look || (!x && !z) || (look === 'edges' ? !x !== !z : look === 'corners' ? x && z : !look.includes('U' + (z > 0 ? 'F' : z < 0 ? 'B' : '') + (x > 0 ? 'R' : x < 0 ? 'L' : '')));
+  R.diagram = function (state, kind, mask, look) {
     if (kind === 'left') return R.diagram(R.apply(state, "y'"), 'iso', mask); // mặt trái quay ra phía nhìn thấy
     if (kind === 'six') {
       // Mặt trên và hai cạnh đáy trước, sau: cạnh sai chiều tô đậm
@@ -318,9 +320,10 @@
     const fill = (id) => (yellowOnly ? (R.colorOf(id) === 'U' ? COLORS.U : '#b9bec9') : pal(id, mask));
     let out = '';
     R.facelets.forEach((f, i) => {
-      const [x, y, z] = f.pos;
-      if (f.face === 'U') out += `<rect x="${x - 0.45}" y="${z - 0.45}" width=".9" height=".9" rx=".12" fill="${fill(state[i])}"/>`;
+      const [x, y, z] = f.pos, on = seen(look, f.pos);
+      if (f.face === 'U') out += `<rect x="${x - 0.45}" y="${z - 0.45}" width=".9" height=".9" rx=".12" fill="${on ? fill(state[i]) : '#3d424e'}"/>`;
       else if (y === 1 && f.face !== 'D') {
+        if (!on || (yellowOnly && look === 'edges')) return; // hình của cạnh chỉ cần nhìn mặt trên
         if (yellowOnly && R.colorOf(state[i]) !== 'U') return;
         const [nx, , nz] = f.normal, w = nx ? 0.26 : 0.8, h = nx ? 0.8 : 0.26;
         out += `<rect x="${x + nx * 0.76 - w / 2}" y="${z + nz * 0.76 - h / 2}" width="${w}" height="${h}" rx=".08" fill="${fill(state[i])}" ${'stroke="#15171c" stroke-width=".05"'}/>`;
