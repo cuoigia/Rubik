@@ -296,13 +296,13 @@
 
   /* Hình nhỏ cho thẻ trường hợp */
   const pal = (id, mask) => (!mask || mask.has(id) ? COLORS[R.colorOf(id)] : '#b9bec9');
-  // look: phần cần nhìn để nhận ra hình ở tầng trên: 'edges' hoặc 'corners'. Phần còn lại tô tối, không vẽ vạch bên.
-  const seen = (look, [x, , z]) => !look || (!x && !z) || (look === 'edges' ? !x !== !z : x && z);
+  // look: phần cần nhìn để nhận ra hình ở tầng trên: 'edges', 'corners' hoặc 'one' (chỉ góc trước bên phải). Phần còn lại tô tối, không vẽ vạch bên.
+  const seen = (look, [x, , z]) => !look || (!x && !z) || (look === 'edges' ? !x !== !z : look === 'one' ? x === 1 && z === 1 : x && z);
   R.diagram = function (state, kind, mask, look) {
     if (kind === 'left') return R.diagram(R.apply(state, "y'"), 'iso', mask); // mặt trái quay ra phía nhìn thấy
     if (kind === 'place') {
       // Viên nào đã đúng chỗ (dấu tích), viên nào chưa (dấu nhân). Viên cần nhìn để xám vì màu nào cũng cùng một cách làm; các ô khác tô màu như khối thật.
-      // Khối nhìn từ trên, hơi lệch phải: xoay 25°, ngả 55°
+      // Khối nhìn từ trên, hơi lệch phải: xoay 25°, ngả 55°. Riêng hình một góc xoay 42°, ngả 50° để thấy rõ cả mặt trước lẫn mặt phải
       // Chỗ đúng tính theo các tâm đang nằm đâu, vì thế mẫu có thể đã xoay cả khối
       const centres = R.facelets.map((f, i) => ({ f, was: R.facelets[state[i]].pos })).filter(({ f }) => f.pos.filter((v) => v).length === 1);
       const place = (pos) => [0, 1, 2].map((k) => centres.reduce((sum, { f, was }) => sum + (was.some((v, j) => v && v === pos[j]) ? f.pos[k] : 0), 0));
@@ -310,17 +310,18 @@
         const [x, , z] = f.pos, home = place(R.facelets[state[i]].pos);
         return { i, x, z, home, on: seen(look, f.pos), mid: !x && !z, ok: home.every((v, k) => v === f.pos[k]) };
       });
-      const rest = (c, i) => (look === 'edges' && c.x && c.z ? '#3d424e' : COLORS[R.colorOf(state[i])]); // khi khớp cạnh, góc không liên quan
+      const rest = (c, i) => (look !== 'corners' && c.x && c.z ? '#3d424e' : COLORS[R.colorOf(state[i])]); // góc không liên quan thì tô tối
+      const key = (i) => (look === 'one' && R.colorOf(state[i]) === 'U' ? COLORS.U : '#b9bec9'); // xoay góc: chỉ cần biết ô vàng nằm ở mặt nào
       const mark = (c) => (c.ok ? `<path d="M${c.x - 0.24} ${c.z + 0.02}l.17.18.31-.38" stroke="#0b7a3b"/>` : `<path d="M${c.x - 0.18} ${c.z - 0.18}l.36.36m0-.36l-.36.36" stroke="#8a2b2f"/>`);
-      const out = cells.map((c) => `<rect x="${c.x - 0.45}" y="${c.z - 0.45}" width=".9" height=".9" rx=".12" fill="${c.on && !c.mid ? '#b9bec9' : rest(c, c.i)}"/>${c.on && !c.mid ? mark(c) : ''}`).join('');
-      const [ca, sa, cb, sb] = [0.906, 0.423, 0.574, 0.819], flat = (a) => a.map((v) => v.toFixed(3)).join(' ');
+      const out = cells.map((c) => `<rect x="${c.x - 0.45}" y="${c.z - 0.45}" width=".9" height=".9" rx=".12" fill="${c.on && !c.mid ? key(c.i) : rest(c, c.i)}"/>${c.on && !c.mid && look !== 'one' ? mark(c) : ''}`).join('');
+      const [ca, sa, cb, sb] = look === 'one' ? [0.743, 0.669, 0.643, 0.766] : [0.906, 0.423, 0.574, 0.819], flat = (a) => a.map((v) => v.toFixed(3)).join(' ');
       const sides = R.facelets.map((f, i) => {
         if (!'FR'.includes(f.face)) return '';
         const [x, y, z] = f.pos, top = y === 1, lit = top && seen(look, f.pos);
-        return `<rect x="${(f.face === 'F' ? x : -z) - 0.45}" y="${-y - 0.45}" width=".9" height=".9" rx=".12" fill="${lit ? '#b9bec9' : top ? rest({ x, z }, i) : COLORS[R.colorOf(state[i])]}" data-f="${f.face}"/>`;
+        return `<rect x="${(f.face === 'F' ? x : -z) - 0.45}" y="${-y - 0.45}" width=".9" height=".9" rx=".12" fill="${lit ? key(i) : top ? rest({ x, z }, i) : COLORS[R.colorOf(state[i])]}" data-f="${f.face}"/>`;
       });
       const face = (n) => sides.filter((s) => s.includes(`data-f="${n}"`)).join('').replace(/ data-f="."/g, ''), plate = '<rect x="-1.54" y="-1.54" width="3.08" height="3.08" rx=".12" fill="#15171c"/>';
-      return `<svg class="big" viewBox="-2.1 -2.55 4.2 5.1" aria-hidden="true" fill="none" stroke-width=".24" stroke-linecap="round" stroke-linejoin="round"><g transform="matrix(${flat([ca, sa * sb, 0, cb, -1.5 * sa, 1.5 * ca * sb])})">${plate}${face('F')}</g><g transform="matrix(${flat([sa, -ca * sb, 0, cb, 1.5 * ca, 1.5 * sa * sb])})">${plate}${face('R')}</g><g transform="matrix(${flat([ca, sa * sb, -sa, ca * sb, 0, -1.5 * cb])})">${plate}${out}</g></svg>`;
+      return `<svg class="big" viewBox="-2.2 -2.65 4.4 5.3" aria-hidden="true" fill="none" stroke-width=".24" stroke-linecap="round" stroke-linejoin="round"><g transform="matrix(${flat([ca, sa * sb, 0, cb, -1.5 * sa, 1.5 * ca * sb])})">${plate}${face('F')}</g><g transform="matrix(${flat([sa, -ca * sb, 0, cb, 1.5 * ca, 1.5 * sa * sb])})">${plate}${face('R')}</g><g transform="matrix(${flat([ca, sa * sb, -sa, ca * sb, 0, -1.5 * cb])})">${plate}${out}</g></svg>`;
     }
     if (kind === 'six') {
       // Mặt trên và hai cạnh đáy trước, sau: cạnh sai chiều tô đậm

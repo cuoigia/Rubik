@@ -33,7 +33,7 @@ test('lời mô tả đúng với các ca quen thuộc', () => {
   const aa = of('pllAa'), on = (i) => new Set(R.intentTargets(aa, aa.segments[0], i).map((t) => R.facelets[t[0]].face));
   assert.deepEqual([[...on(0)], [...on(1)]], [['U'], ['B']]);
   assert.match(of('pllH').segments[0].text, /^2 cặp cạnh đổi chỗ$/);
-  assert.match(of('x-two').segments[0].text, /^2 góc xoay tại chỗ$/);
+  assert.match(of('x-right').segments[0].text, /^2 góc xoay tại chỗ$/);
   assert.match(of('m-right').segments[0].text, /^Đưa cạnh xanh lá-cam vào ô trước-phải$/);
   assert.match(of('m-left').segments[0].text, /^Đưa cạnh xanh lá-đỏ vào ô trước-trái$/);
   assert.deepEqual(of('i-1').phases.map((p) => p.label), ['Chèn cặp vào ô']);

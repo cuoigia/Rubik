@@ -378,7 +378,7 @@
         steps += '</div>';
         const card = (c) => {
           const m = maskOf(s, c), pic = R.diagram(c.track ? R.solved() : c.from ? R.apply(R.solved(), c.alg) : R.caseState(c), isTrigger(c) ? 'iso' : s.diagram, m, c.look || s.look);
-          return `<div class="case" data-id="${c.id}"><button type="button" data-case="${c.id}">${pic}<b>${esc(trName(c.name))}</b><small>${s.fresh && s.fresh.includes(c.name) ? `<i class="new">${tr('Mới')}</i>` : ''}${esc(noteOf(c))}</small>${c.alg !== c.name ? `<code>${(isTrigger(c) ? algHtml : spellHtml)(R.parse(c.alg), onlyFor(s, c))}</code>` : ''}</button><button type="button" class="tick" data-tick="${c.id}" aria-pressed="${!!store.known[c.id]}" aria-label="${esc(tr('Đánh dấu đã thuộc {x}', { x: trName(c.name) }))}"></button></div>`;
+          return `<div class="case" data-id="${c.id}"><button type="button" data-case="${c.id}">${pic}<b>${esc(trName(c.name))}</b><small>${s.fresh && s.fresh.includes(c.name) ? `<i class="new">${tr('Mới')}</i>` : ''}${esc(noteOf(c))}</small>${c.alg !== c.name ? `<code>${(isTrigger(c) ? algHtml : spellHtml)(R.parse(c.brief || c.alg), onlyFor(s, c))}</code>` : ''}</button><button type="button" class="tick" data-tick="${c.id}" aria-pressed="${!!store.known[c.id]}" aria-label="${esc(tr('Đánh dấu đã thuộc {x}', { x: trName(c.name) }))}"></button></div>`;
         };
         let group = null, cards = '';
         for (const c of s.cases) {

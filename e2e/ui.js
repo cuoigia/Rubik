@@ -156,7 +156,7 @@ const parts = {
     return out; });
   assert.deepEqual(pics.rects, Array(6).fill(10)); assert.deepEqual(pics.same, []);
   // Hình đúng chỗ: dấu tích xanh, dấu nhân đỏ, không mũi tên
-  const marks = await p.evaluate(() => Object.fromEntries(Rubik.FLOWS.flatMap((f) => f.steps).filter((s) => s.diagram === 'place').flatMap((s) => s.cases.map((c) => { const d = Rubik.diagram(Rubik.caseState(c), 'place', null, s.look), n = (re) => (d.match(re) || []).length; return [c.id, [n(/#0b7a3b/g), n(/#8a2b2f/g), n(/<circle/g)].join()]; }))));
+  const marks = await p.evaluate(() => Object.fromEntries(Rubik.FLOWS.flatMap((f) => f.steps).filter((s) => s.diagram === 'place' && s.look !== 'one').flatMap((s) => s.cases.map((c) => { const d = Rubik.diagram(Rubik.caseState(c), 'place', null, s.look), n = (re) => (d.match(re) || []).length; return [c.id, [n(/#0b7a3b/g), n(/#8a2b2f/g), n(/<circle/g)].join()]; }))));
   assert.deepEqual(marks, { 'e-adj': '2,2,0', 'e-opp': '2,2,0', 'g-one': '1,3,0', 'g-none': '0,4,0' });
   // Cuối bước có dấu hiệu xong và nút sang bước sau
   const at = await p.textContent('.shead[aria-expanded=true]'); assert.ok((await p.textContent('.fin')).length > 30); await p.click('[data-next]'); await p.waitForTimeout(400); assert.notEqual(await p.textContent('.shead[aria-expanded=true]'), at);

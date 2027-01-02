@@ -459,6 +459,8 @@
     return out.map((c, i) => ({ id: 'f2l' + (i + 1), name: 'F2L ' + (i + 1), ...c }));
   }
   R.DRILLS = {
+    // Mỗi góc trên vặn ngẫu nhiên, góc cuối bù cho tổng chia hết cho 3 thì hai tầng dưới mới về đúng
+    twist: { start: () => { let s = R.solved(), sum = 0; for (let i = 0; i < 4; i++) { const n = i < 3 ? (Math.random() * 3) | 0 : (3 - sum % 3) % 3; sum += n; for (let k = 2 * n; k--;) s = apply(s, A.twist); s = apply(s, 'U'); } return s; }, solve: twistCorners },
     // Cụm Đan làm 1 đến 3 lần ở các thế cầm ngẫu nhiên: gặp đủ thế một góc đúng lẫn chưa góc nào đúng
     ycorners: { start: () => { let s = R.solved(); for (let n = 3; n--;) { const y = ROT[(Math.random() * 4) | 0]; s = apply(s, [...y, ...parse(A.corners), ...R.invert(y)]); } return s; }, solve: placeCorners },
     cross: { start: () => apply(R.solved(), R.scramble()), solve: crossOptimal },

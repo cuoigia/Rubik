@@ -130,9 +130,10 @@
           cases: [c('g-one', 'Một góc đúng', A.corners, 'Đan 1 hoặc 2 lần'), c('g-none', 'Chưa góc nào đúng', `${A.corners} y' ${A.corners}`, "Đan, đưa góc vừa đúng về trước bên phải, rồi làm tiếp")],
         },
         {
-          id: 'twist', title: 'Xoay góc vàng', diagram: 'top', goal: 'solved',
+          id: 'twist', look: 'one', title: 'Xoay góc vàng', diagram: 'place', goal: 'solved', drill: 'twist',
           text: ["Đặt góc chưa đúng ở trước bên phải, lặp R' D' R D (Múc) cho tới khi mặt vàng ngửa lên (2 hoặc 4 lần).", 'Mẹo biết trước số lần: nhìn ô vàng của góc đó. Ô vàng ở mặt phải thì Múc 2 lần, ở mặt trước thì Múc 4 lần.', 'Chỉ xoay U để đưa góc sai kế tiếp vào chỗ đó, không xoay cả khối. Hai tầng dưới sẽ rối giữa chừng, đừng dừng lại: xong góc cuối cùng chúng tự về.'],
-          cases: [c('x-two', 'Hai góc kề', `${rep(A.twist, 2)} U ${rep(A.twist, 4)} U'`), c('t-diag', 'Hai góc chéo', `${rep(A.twist, 2)} U2 ${rep(A.twist, 4)} U2`, 'U2 để đưa góc kia tới'), c('x-three', 'Ba góc', `${rep(A.twist, 2)} U ${rep(A.twist, 2)} U ${rep(A.twist, 2)} U2`), c('t-four', 'Bốn góc', `${rep(A.twist, 2)} U ${rep(A.twist, 4)} U ${rep(A.twist, 2)} U ${rep(A.twist, 4)} U`, 'Làm lần lượt từng góc')],
+          // brief: phần cần nhớ ghi trên thẻ; mẫu phải làm thêm góc kế tiếp thì khối mới trọn
+          cases: [[2, 4, 'x-right', 'Vàng ở mặt phải'], [4, 2, 'x-front', 'Vàng ở mặt trước']].map(([n, next, id, name]) => c(id, name, `${rep(A.twist, n)} U ${rep(A.twist, next)} U'`, 'Mẫu làm luôn góc sai kế tiếp', { brief: rep(A.twist, n) })),
         },
       ],
     },
@@ -380,6 +381,7 @@
       let best = { flow: f.id, step: steps[0].id, case: null }, size = 2; // khớp dưới hai nước thì chưa nói lên điều gì
       for (const s of steps) for (const c of s.cases) { const k = core(c.alg), n = k.trim().split(' ').length; if (n >= size && (n > size || !best.case) && text.includes(k)) { best = { flow: f.id, step: s.id, case: c.id }; size = n; } }
       if (stage.key === 'ycorners' && /L y/.test(text)) best.case = 'g-none'; // phải đổi thế cầm giữa chừng nghĩa là lúc đầu chưa góc nào đúng
+      if (stage.key === 'twist') best.case = text.replace(/^( U[2']?)*/, '').split(' U')[0].split("R' D' R D").length > 3 ? 'x-front' : 'x-right'; // góc đầu tiên cần Múc 2 hay 4 lần
       return best;
     }
     return null;

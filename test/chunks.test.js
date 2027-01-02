@@ -107,3 +107,13 @@ test('mẹo xoay góc vàng: ô vàng ở mặt phải thì Múc 2 lần, ở m�
     assert.equal(at(s), face); assert.equal(at(R.apply(s, scoop.repeat(n).trim())), 'U');
   }
 });
+test('xoay góc vàng: thế luyện nào cũng giải được, thẻ gợi ý theo ô vàng của góc đầu tiên', () => {
+  const D = R.DRILLS.twist, got = {};
+  for (let i = 0; i < 200; i++) {
+    const s = D.start(); if (R.GOALS.solved(s)) continue;
+    const m = D.solve(s); assert.ok(R.GOALS.solved(R.apply(s, m)));
+    const u = m.slice(0, m.findIndex((t) => t[0] !== 'U')), t = R.apply(s, u), id = R.lessonOf('lbl', { key: 'twist', moves: m }).case;
+    assert.equal(R.colorOf(t[R.spot('UFR')[id === 'x-right' ? 2 : 1]]), 'U'); got[id] = 1;
+  }
+  assert.equal(Object.keys(got).length, 2);
+});
