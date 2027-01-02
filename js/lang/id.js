@@ -611,5 +611,6 @@
     "Một góc đúng": "Satu corner benar",
     "Đan 1 hoặc 2 lần": "Niklas 1 atau 2 kali",
     "Cầm góc đã đúng chỗ ở trước bên phải, làm U R U' L' U R' U' L (Đan) 1 hoặc 2 lần. Chưa góc nào đúng thì làm Đan một lần trước. Chưa cần đúng chiều.": "Pegang corner yang sudah di tempatnya di depan kanan, lakukan U R U' L' U R' U' L (Niklas) 1 atau 2 kali. Kalau belum ada yang benar, lakukan Niklas sekali dulu. Arahnya belum harus benar.",
+    "Mẹo biết trước số lần: nhìn ô vàng của góc đó. Ô vàng ở mặt phải thì Múc 2 lần, ở mặt trước thì Múc 4 lần.": "Untuk tahu jumlahnya lebih dulu, lihat stiker kuning corner itu. Di sisi kanan, lakukan Trigger bawah 2 kali; di sisi depan, 4 kali.",
   };
 })((globalThis.Rubik = globalThis.Rubik || {}));

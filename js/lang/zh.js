@@ -611,5 +611,6 @@
     "Một góc đúng": "一个角在正确位置",
     "Đan 1 hoặc 2 lần": "Niklas 1 或 2 次",
     "Cầm góc đã đúng chỗ ở trước bên phải, làm U R U' L' U R' U' L (Đan) 1 hoặc 2 lần. Chưa góc nào đúng thì làm Đan một lần trước. Chưa cần đúng chiều.": "把已在正确位置的角放在右前方，做 U R U' L' U R' U' L（Niklas）1 或 2 次。没有角在正确位置时，先做一次 Niklas。朝向暂时不用管。",
+    "Mẹo biết trước số lần: nhìn ô vàng của góc đó. Ô vàng ở mặt phải thì Múc 2 lần, ở mặt trước thì Múc 4 lần.": "想提前知道次数，就看这个角的黄色贴纸：在右面做 2 次底层手法，在前面做 4 次。",
   };
 })((globalThis.Rubik = globalThis.Rubik || {}));

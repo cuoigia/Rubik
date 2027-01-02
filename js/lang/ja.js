@@ -611,5 +611,6 @@
     "Một góc đúng": "正しいコーナー1つ",
     "Đan 1 hoặc 2 lần": "ニクラス 1回か2回",
     "Cầm góc đã đúng chỗ ở trước bên phải, làm U R U' L' U R' U' L (Đan) 1 hoặc 2 lần. Chưa góc nào đúng thì làm Đan một lần trước. Chưa cần đúng chiều.": "すでに正しい位置にあるコーナーを右手前に持ち、U R U' L' U R' U' L（ニクラス）を1回か2回行います。1つもなければ、先にニクラスを1回行います。向きはまだ合っていなくて構いません。",
+    "Mẹo biết trước số lần: nhìn ô vàng của góc đó. Ô vàng ở mặt phải thì Múc 2 lần, ở mặt trước thì Múc 4 lần.": "回数を先に知るには、そのコーナーの黄色いシールを見ます。右面にあれば下トリガーを2回、前面にあれば4回です。",
   };
 })((globalThis.Rubik = globalThis.Rubik || {}));

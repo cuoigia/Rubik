@@ -611,5 +611,6 @@
     "Một góc đúng": "Un coin en place",
     "Đan 1 hoặc 2 lần": "Niklas 1 ou 2 fois",
     "Cầm góc đã đúng chỗ ở trước bên phải, làm U R U' L' U R' U' L (Đan) 1 hoặc 2 lần. Chưa góc nào đúng thì làm Đan một lần trước. Chưa cần đúng chiều.": "Tenez le coin déjà en place à l'avant droite et faites U R U' L' U R' U' L (Niklas) 1 ou 2 fois. Si aucun coin n'est en place, faites d'abord Niklas une fois. L'orientation ne compte pas encore.",
+    "Mẹo biết trước số lần: nhìn ô vàng của góc đó. Ô vàng ở mặt phải thì Múc 2 lần, ở mặt trước thì Múc 4 lần.": "Pour savoir combien de fois, regardez l'autocollant jaune de ce coin. Sur la face droite, faites Trigger du bas 2 fois ; sur la face avant, 4 fois.",
   };
 })((globalThis.Rubik = globalThis.Rubik || {}));

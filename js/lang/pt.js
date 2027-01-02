@@ -611,5 +611,6 @@
     "Một góc đúng": "Uma quina no lugar",
     "Đan 1 hoặc 2 lần": "Niklas 1 ou 2 vezes",
     "Cầm góc đã đúng chỗ ở trước bên phải, làm U R U' L' U R' U' L (Đan) 1 hoặc 2 lần. Chưa góc nào đúng thì làm Đan một lần trước. Chưa cần đúng chiều.": "Segure a quina que já está no lugar na frente à direita e faça U R U' L' U R' U' L (Niklas) 1 ou 2 vezes. Se nenhuma estiver no lugar, faça Niklas uma vez antes. Ainda não precisam estar orientadas.",
+    "Mẹo biết trước số lần: nhìn ô vàng của góc đó. Ô vàng ở mặt phải thì Múc 2 lần, ở mặt trước thì Múc 4 lần.": "Para saber quantas vezes, olhe o adesivo amarelo dessa quina. Se estiver na face direita, faça Gatilho de baixo 2 vezes; se estiver na face da frente, 4 vezes.",
   };
 })((globalThis.Rubik = globalThis.Rubik || {}));

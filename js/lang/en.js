@@ -611,5 +611,6 @@
     "Một góc đúng": "One corner in place",
     "Đan 1 hoặc 2 lần": "Niklas once or twice",
     "Cầm góc đã đúng chỗ ở trước bên phải, làm U R U' L' U R' U' L (Đan) 1 hoặc 2 lần. Chưa góc nào đúng thì làm Đan một lần trước. Chưa cần đúng chiều.": "Hold the corner that is already in place at the front right and do U R U' L' U R' U' L (Niklas) once or twice. If no corner is in place, do Niklas once first. They don't have to be oriented yet.",
+    "Mẹo biết trước số lần: nhìn ô vàng của góc đó. Ô vàng ở mặt phải thì Múc 2 lần, ở mặt trước thì Múc 4 lần.": "To know the count in advance, look at that corner's yellow sticker. On the right face, do Bottom trigger twice; on the front face, do it 4 times.",
   };
 })((globalThis.Rubik = globalThis.Rubik || {}));

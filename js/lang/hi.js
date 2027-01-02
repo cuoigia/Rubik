@@ -611,5 +611,6 @@
     "Một góc đúng": "एक कॉर्नर सही जगह पर",
     "Đan 1 hoặc 2 lần": "Niklas 1 या 2 बार",
     "Cầm góc đã đúng chỗ ở trước bên phải, làm U R U' L' U R' U' L (Đan) 1 hoặc 2 lần. Chưa góc nào đúng thì làm Đan một lần trước. Chưa cần đúng chiều.": "सही जगह वाले कॉर्नर को आगे-दाएँ रखें और U R U' L' U R' U' L (Niklas) 1 या 2 बार करें। कोई कॉर्नर सही न हो तो पहले एक बार Niklas करें। दिशा अभी सही होना ज़रूरी नहीं।",
+    "Mẹo biết trước số lần: nhìn ô vàng của góc đó. Ô vàng ở mặt phải thì Múc 2 lần, ở mặt trước thì Múc 4 lần.": "गिनती पहले से जानने के लिए उस कॉर्नर का पीला स्टिकर देखें। दाएँ फलक पर हो तो निचला ट्रिगर 2 बार, सामने के फलक पर हो तो 4 बार करें।",
   };
 })((globalThis.Rubik = globalThis.Rubik || {}));

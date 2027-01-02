@@ -611,5 +611,6 @@
     "Một góc đúng": "Una esquina en su sitio",
     "Đan 1 hoặc 2 lần": "Niklas 1 o 2 veces",
     "Cầm góc đã đúng chỗ ở trước bên phải, làm U R U' L' U R' U' L (Đan) 1 hoặc 2 lần. Chưa góc nào đúng thì làm Đan một lần trước. Chưa cần đúng chiều.": "Sujeta la esquina que ya está en su sitio delante a la derecha y haz U R U' L' U R' U' L (Niklas) 1 o 2 veces. Si no hay ninguna, haz antes Niklas una vez. Aún no hace falta que estén orientadas.",
+    "Mẹo biết trước số lần: nhìn ô vàng của góc đó. Ô vàng ở mặt phải thì Múc 2 lần, ở mặt trước thì Múc 4 lần.": "Para saber cuántas veces, mira la pegatina amarilla de esa esquina. Si está en la cara derecha, haz Trigger inferior 2 veces; si está en la cara frontal, 4 veces.",
   };
 })((globalThis.Rubik = globalThis.Rubik || {}));

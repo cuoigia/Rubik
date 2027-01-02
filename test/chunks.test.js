@@ -100,3 +100,10 @@ test('thẻ ca viết bằng tên cụm: đọc ngược lại đúng từng nư
     assert.equal(R.simplify(c.alg).length, a.length, `${f.id} ${c.id}: ${c.alg}`);
   }
 });
+test('mẹo xoay góc vàng: ô vàng ở mặt phải thì Múc 2 lần, ở mặt trước thì 4 lần', () => {
+  const at = (s) => 'UFR'[R.spot('UFR').findIndex((i) => R.colorOf(s[i]) === 'U')], scoop = "R' D' R D ";
+  for (const [n, face] of [[2, 'R'], [4, 'F']]) {
+    const s = R.apply(R.solved(), R.invert(scoop.repeat(n).trim()));
+    assert.equal(at(s), face); assert.equal(at(R.apply(s, scoop.repeat(n).trim())), 'U');
+  }
+});

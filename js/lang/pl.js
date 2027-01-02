@@ -611,5 +611,6 @@
     "Một góc đúng": "Jeden róg na miejscu",
     "Đan 1 hoặc 2 lần": "Niklas 1 lub 2 razy",
     "Cầm góc đã đúng chỗ ở trước bên phải, làm U R U' L' U R' U' L (Đan) 1 hoặc 2 lần. Chưa góc nào đúng thì làm Đan một lần trước. Chưa cần đúng chiều.": "Trzymaj róg, który jest już na miejscu, z przodu po prawej i zrób U R U' L' U R' U' L (Niklas) 1 lub 2 razy. Jeśli żaden nie jest na miejscu, zrób najpierw raz Niklas. Rogi nie muszą być jeszcze obrócone.",
+    "Mẹo biết trước số lần: nhìn ô vàng của góc đó. Ô vàng ở mặt phải thì Múc 2 lần, ở mặt trước thì Múc 4 lần.": "Aby z góry znać liczbę powtórzeń, spójrz na żółtą naklejkę tego rogu. Na prawej ścianie: Dolny trigger 2 razy, na przedniej: 4 razy.",
   };
 })((globalThis.Rubik = globalThis.Rubik || {}));
